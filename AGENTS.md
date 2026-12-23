@@ -145,9 +145,11 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    **Confirmed by the user on the phone** (2026-12-24): login kept in the real Sailfish
    Secrets after closing the app, release after a phone restart, opening the app more
    than two hours after the login (renewal) and again after that, logout.
-5. Version 0.1.0 (2026-12-24): review, texts for all names of the library (checked by
+5. ~~Version 0.1.0~~ done (2026-12-24): review, texts for all names of the library (checked by
    `test_rules.py`), a fix for *Use saved login* after a failed login with another account,
-   READMEs and changelog. Only host tests so far. **Open:** RPM, test on the phone.
+   READMEs and changelog. 35 host tests.
+   **Confirmed by the user on the phone** (2026-12-24): update from 0.0.4 with the login
+   kept, status, locate, cover.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
@@ -155,7 +157,7 @@ therefore pause is not offered while returning.
 Later: rooms, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.0.4 for aarch64 was built on 2026-12-23 (`build-aarch64/RPMS`, not in git).
+RPM of 0.1.0 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

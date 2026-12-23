@@ -14,12 +14,21 @@ Page {
     function submit() {
         if (!complete) return
         Qt.inputMethod.hide()
-        app.login(user.text, password.text, regions[region.currentIndex])
+        app.login("dreame", { username: user.text, password: password.text,
+                              region: regions[region.currentIndex] })
     }
 
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height + Theme.paddingLarge
+
+        PullDownMenu {
+            MenuItem {
+                enabled: app.ready && !app.busy
+                text: qsTr("Try with a demo robot")
+                onClicked: app.login("demo", {})
+            }
+        }
 
         Column {
             id: column

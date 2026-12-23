@@ -4,15 +4,19 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Stand: Machbarkeitsversion 0.0.1.** Sie meldet sich an der Dreamehome-Cloud an und
-zeigt den Status des ersten Roboters im Konto. Sie sendet keine Befehle und speichert
-nichts: Passwort und Tokens liegen nur im Arbeitsspeicher, solange die App läuft.
+**Stand: frühe Version 0.0.3.** Sie meldet sich an der Dreamehome-Cloud an, zeigt
+Status und Verschleißteile deiner Roboter und kann sie starten, pausieren, stoppen, orten
+und zur Station schicken. *Start* reinigt die ganze Wohnung mit den aktuellen
+Einstellungen des Roboters.
+Ohne Konto wählst du auf der Anmeldeseite *Try with a demo robot*. Sie speichert nichts: Passwort und Tokens liegen nur im Arbeitsspeicher, solange die App läuft.
 
 ## Aufbau
 | Pfad | Inhalt |
 |---|---|
 | `qml/` | Oberfläche (Silica) |
-| `python/cleanfish/backend.py` | Brücke zwischen QML und Bibliothek (PyOtherSide) |
+| `python/cleanfish/backend.py` | Brücke zwischen QML und Python (PyOtherSide) |
+| `python/cleanfish/core/` | Neutrales Modell für Roboter, Status und Befehle |
+| `python/cleanfish/providers/` | Dreame-Cloud und simulierte Demo-Roboter |
 | `third_party/python-dreame-client` | Bibliothek als Git-Submodul, unverändert benutzt |
 | `python/vendor/` | Python-Pakete, geholt mit `tools/vendor.sh` |
 | `rpm/cleanfish.spec` | Paket; übersetzt pycryptodome für das Telefon |
@@ -24,7 +28,7 @@ Das Submodul ohne `--recursive` holen, sein eigenes Submodul wird nicht gebrauch
 
 Tests mit simulierter Cloud (braucht pycryptodome auf dem Rechner):
 
-    python3 python/tests/test_backend.py
+    python3 -m unittest discover -s python/tests
 
 Bauen und installieren mit dem Sailfish-SDK:
 

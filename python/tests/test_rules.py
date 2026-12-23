@@ -1,0 +1,49 @@
+"""Checks rules of the project that no other test would notice."""
+
+import ast
+import re
+import unittest
+
+from common import ROOT
+
+APP = sorted((ROOT / "python/cleanfish").rglob("*.py"))
+
+
+class RulesTest(unittest.TestCase):
+    """See AGENTS.md, section 3."""
+
+    def test_library_only_in_provider(self):
+        """Only the Dreame provider imports dreame_client."""
+        users = [p.name for p in APP if re.search(r"^\s*(import|from) dreame_client", p.read_text(), re.M)]
+        self.assertEqual(users, ["dreame.py"])
+
+    def test_documentation(self):
+        """Every function describes itself and its parameters."""
+        for path in APP:
+            for node in ast.walk(ast.parse(path.read_text(), feature_version=(3, 11))):
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    doc = ast.get_docstring(node) or ""
+                    self.assertTrue(doc, f"{path.name}: {node.name}")
+                    for arg in [*node.args.args, *node.args.kwonlyargs]:
+                        if arg.arg != "self":
+                            self.assertIn(f"{arg.arg}:", doc, f"{path.name}: {node.name}")
+
+    def test_qml_knows_all_errors(self):
+        """Every error code has a text in QML."""
+        from cleanfish.core import errors
+
+        qml = (ROOT / "qml/cleanfish.qml").read_text()
+        for cls in vars(errors).values():
+            if isinstance(cls, type):
+                self.assertIn(f'case "{cls.code}":', qml)
+
+    def test_versions(self):
+        """App and package have the same version."""
+        import cleanfish
+
+        spec = (ROOT / "rpm/cleanfish.spec").read_text()
+        self.assertIn(f"Version:    {cleanfish.__version__}\n", spec)
+
+
+if __name__ == "__main__":
+    unittest.main()

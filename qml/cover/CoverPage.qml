@@ -3,6 +3,10 @@ import Sailfish.Silica 1.0
 import "../pages"
 
 CoverBackground {
+    id: cover
+
+    readonly property bool continues: app.status.state === "paused" && app.can("start")
+
     CoverPlaceholder {
         visible: !app.loggedIn
         text: "Cleanfish"
@@ -21,7 +25,7 @@ CoverBackground {
             truncationMode: TruncationMode.Fade
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.secondaryColor
-            text: app.vacuum.name || ""
+            text: app.robot.name || ""
         }
         Label {
             font.pixelSize: Theme.fontSizeHuge
@@ -43,8 +47,33 @@ CoverBackground {
         }
     }
 
+    // only one list is enabled at a time
     CoverActionList {
-        enabled: app.loggedIn
+        enabled: app.loggedIn && app.can("pause")
+        CoverAction {
+            iconSource: "image://theme/icon-cover-refresh"
+            onTriggered: app.refresh()
+        }
+        CoverAction {
+            iconSource: "image://theme/icon-cover-pause"
+            onTriggered: app.run("pause")
+        }
+    }
+    // starting from the cover only continues a paused cleaning: a new one would be too
+    // easy to start by accident
+    CoverActionList {
+        enabled: app.loggedIn && cover.continues
+        CoverAction {
+            iconSource: "image://theme/icon-cover-refresh"
+            onTriggered: app.refresh()
+        }
+        CoverAction {
+            iconSource: "image://theme/icon-cover-play"
+            onTriggered: app.run("start")
+        }
+    }
+    CoverActionList {
+        enabled: app.loggedIn && !app.can("pause") && !cover.continues
         CoverAction {
             iconSource: "image://theme/icon-cover-refresh"
             onTriggered: app.refresh()

@@ -1,0 +1,157 @@
+"""Tests of the Dreame and the demo provider; no network, no account."""
+
+import asyncio
+import unittest
+
+import common  # noqa: F401 - sets the import paths
+import dreame_client
+from cleanfish.core import errors
+from cleanfish.core.models import Command, Robot
+from cleanfish.providers.demo import SPEED, DemoProvider
+from cleanfish.providers.dreame import DreameProvider, allowed_actions
+from dreame_client import codes
+from dreame_client.models import parse_status
+
+LOCATE = {Command.LOCATE}
+
+
+class FakeCloud:
+    """Replacement for DreameCloud."""
+
+    def __init__(self, username, password, *, region):
+        """Remember the login data."""
+        self.login_data = (username, password, region)
+        self.error = None
+        self.calls = []
+
+    async def list_vacuums(self):
+        """Return one robot."""
+        return [dreame_client.Device("7", "Robbi", "dreame.vacuum.r2469x", None, True, "")]
+
+    async def get_status(self, device):
+        """Return values of a real robot that has finished."""
+        return parse_status(device.model, {(2, 1): 13, (2, 2): 0, (3, 1): 100, (3, 2): 1,
+                                           (4, 23): 3840, (4, 25): 0, (9, 2): 83, (9, 1): 250})
+
+    def __getattr__(self, name):
+        """Offer every command and remember its use."""
+        async def call(device):
+            """Remember the call or fail."""
+            if self.error:
+                raise self.error
+            self.calls.append((name, device.id))
+        return call
+
+
+class DreameTest(unittest.IsolatedAsyncioTestCase):
+    """Translation between library and app."""
+
+    async def asyncSetUp(self):
+        """Create a provider with a fake client."""
+        self.provider = DreameProvider(
+            {"username": " me ", "password": "pw", "region": "eu"}, FakeCloud)
+        self.cloud = self.provider._cloud
+        [self.robot] = await self.provider.robots()
+
+    async def test_status(self):
+        """Robot and status arrive in the neutral form."""
+        self.assertEqual(self.cloud.login_data, ("me", "pw", "eu"))
+        self.assertEqual(self.robot, Robot("7", "Robbi", "dreame.vacuum.r2469x", "", True))
+        status = (await self.provider.status(self.robot)).to_dict()
+        self.assertEqual((status["state"], status["battery"]), ("charging_completed", 100))
+        self.assertEqual(status["actions"], ["start", "locate"])
+        self.assertEqual(status["consumables"]["main_brush"], {"percent": 83, "hours": 250})
+
+    async def test_commands(self):
+        """Every command calls the right function of the library."""
+        for command in Command:
+            await self.provider.run(self.robot, command)
+        self.assertEqual([c[0] for c in self.cloud.calls],
+                         ["start", "pause", "stop", "return_to_dock", "locate"])
+
+    async def test_errors(self):
+        """Every library error has its counterpart and loses the server text."""
+        for old, new in (
+            (dreame_client.AuthError("secret"), errors.LoginError),
+            (dreame_client.NoConnectionError("secret"), errors.NoConnectionError),
+            (dreame_client.RateLimitedError("secret"), errors.RateLimitedError),
+            (dreame_client.DeviceUnavailableError("secret"), errors.UnavailableError),
+            (dreame_client.NotConfirmedError("secret"), errors.NotConfirmedError),
+            (dreame_client.CommandError("secret"), errors.RefusedError),
+            (dreame_client.ServerError("secret"), errors.RobotError),
+        ):
+            self.cloud.error = old
+            with self.assertRaises(errors.RobotError) as caught:
+                await self.provider.run(self.robot, Command.START)
+            self.assertIs(type(caught.exception), new)
+            self.assertNotIn("secret", str(caught.exception))
+
+    def test_allowed_actions(self):
+        """Pause and stop are blocked while the station works or the robot maps."""
+        for state in codes.STATES.values():
+            for station in ("washing", "clean_add_water", "returning_to_drain", "paused"):
+                self.assertEqual(allowed_actions(state, station, "charging"), LOCATE)
+        for state in ("washing", "auto_emptying", "draining", "building", "returning_to_wash",
+                      "unknown_999", None):
+            self.assertEqual(allowed_actions(state, "idle", "not_charging"), LOCATE)
+        c = Command
+        for state, charging, expected in (
+            ("sweeping_and_mopping", "not_charging", {c.PAUSE, c.STOP, c.DOCK}),
+            ("paused", "not_charging", {c.START, c.STOP, c.DOCK}),
+            ("returning", "return_to_charge", {c.STOP}),
+            ("idle", "not_charging", {c.START, c.DOCK}),
+            ("drying", "charging", {c.START}),
+            ("charging", "charging", {c.START}),
+        ):
+            self.assertEqual(allowed_actions(state, "idle", charging), expected | LOCATE, state)
+
+    def test_known_states(self):
+        """The rules only use names that the library knows."""
+        from cleanfish.providers import dreame
+
+        self.assertLessEqual(dreame._CLEANING | dreame._READY, set(codes.STATES.values()))
+        self.assertLessEqual(dreame._STATION_BUSY, set(codes.STATION_STATES.values()))
+
+
+class DemoTest(unittest.TestCase):
+    """The simulated robots."""
+
+    def test_cleaning(self):
+        """A cleaning runs through all states."""
+        clock = [100.0]
+        provider = DemoProvider({}, lambda: clock[0])
+        robot, _ = asyncio.run(provider.robots())
+
+        def after(minutes):
+            """Return the status after some simulated minutes."""
+            clock[0] += minutes * 60 / SPEED
+            return asyncio.run(provider.status(robot))
+
+        def run(name):
+            """Send a command that has to be allowed."""
+            self.assertIn(Command(name), after(0).actions)
+            asyncio.run(provider.run(robot, Command(name)))
+
+        self.assertEqual(after(5).state, "charging_completed")
+        run("start")
+        status = after(10)
+        self.assertEqual((status.state, status.cleaning_time, status.cleaned_area),
+                         ("sweeping_and_mopping", 10, 9))
+        self.assertLess(status.battery, 100)
+        run("pause")
+        self.assertEqual((after(10).state, after(0).cleaning_time), ("paused", 10))
+        run("start")
+        self.assertEqual(after(5).cleaning_time, 15)
+        run("dock")
+        self.assertEqual(after(1).state, "returning")
+        self.assertEqual((after(2).state, after(0).actions), ("washing", LOCATE))
+        self.assertEqual(after(3).state, "drying")
+        self.assertEqual((after(120).state, after(0).battery), ("charging_completed", 100))
+        run("start")
+        self.assertEqual(after(1).cleaning_time, 1)
+        run("stop")
+        self.assertEqual((after(1).state, Command.DOCK in after(0).actions), ("idle", True))
+
+
+if __name__ == "__main__":
+    unittest.main()

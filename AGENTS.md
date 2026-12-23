@@ -26,7 +26,8 @@ Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 Do not use the Dreame logo or "Dreame" in the app name.
 
 ```
-QML (Silica) ─PyOtherSide─▶ python/cleanfish/backend.py ─▶ dreame_client ─▶ Dreamehome cloud
+QML (Silica) ─PyOtherSide─▶ backend.py ─▶ core (neutral) ─▶ providers/dreame.py ─▶ dreame_client
+                                                         └▶ providers/demo.py (simulated)
 ```
 
 | Path | Content |
@@ -34,6 +35,8 @@ QML (Silica) ─PyOtherSide─▶ python/cleanfish/backend.py ─▶ dreame_clie
 | `qml/cleanfish.qml` | Shared state, Python bridge, error texts, refresh timer |
 | `qml/pages/`, `qml/cover/` | Pages, building blocks, cover |
 | `python/cleanfish/backend.py` | asyncio loop in a thread; the events are listed at its top |
+| `python/cleanfish/core/` | Neutral robot, status, commands, errors, provider interface |
+| `python/cleanfish/providers/` | Dreame and demo robots |
 | `python/tests/` | Host tests with a simulated cloud |
 | `python/vendor/` | Unpacked wheels, only changed by `tools/vendor.sh` |
 | `third_party/python-dreame-client` | Own library as submodule |
@@ -51,20 +54,25 @@ Related projects of the user on this computer:
 2. QML never blocks: work runs through `Backend._submit`, results are events.
 3. QML gets error *codes* and translates them (`errorText()`). Server texts are
    neither shown nor logged.
-4. **Commands** (not in the app yet): the library sends them exactly once. Never repeat
-   one after `NotConfirmedError`, read the status instead. Block pause and stop
-   while the station washes, dries or drains and while the robot is mapping.
+4. **Commands** are sent exactly once. Never repeat one after `NotConfirmedError`; the
+   backend reads the status 3 s after every command, also after an error.
+   Which commands are possible is decided by the provider (`allowed_actions()` in
+   `providers/dreame.py`, sent to QML as `status.actions`) and checked again by the
+   backend. States without a rule only allow locate: washing, emptying, draining and
+   mapping need special commands that the library does not have.
 5. A refused password must not be sent again automatically (account lock).
 6. Every token renewal returns new tokens. Once they are stored, save them at once
    (`on_session` of `DreameCloud`), in Sailfish Secrets only, never the password.
 7. Refresh automatically only while the app is visible (every 15 s).
+8. Only `providers/dreame.py` imports `dreame_client`. `tests/test_rules.py` checks this,
+   the documentation of functions, the error texts and the version numbers.
 
 ## 4. Commands
 ```sh
 git submodule update --init        # not --recursive: saves 140 MB nobody needs here
 
 # host tests, need pycryptodome; the library's environment has it
-~/Softwareprojekte/DreameBib/.venv/bin/python python/tests/test_backend.py
+~/Softwareprojekte/DreameBib/.venv/bin/python -m unittest discover -s python/tests
 
 # RPM, only when the user asked for it (sfdk is in ~/SailfishOS/bin)
 mkdir -p build-aarch64 && cd build-aarch64
@@ -83,7 +91,8 @@ tools/vendor.sh                    # downloads the pinned Python packages again
 - The robot resets area and time to 0 a while after a cleaning.
 - This robot reports no value for the mop pads.
 - Confirmed on the real robot with the library: login, status, renewal, locate, start,
-  pause, resume, dock. **Not tested: stop.**
+  pause, resume, dock. Stop was never
+  confirmed individually (see section 6, step 3).
 - The phone has Python 3.11. There is no `qmllint` on this computer, so QML errors
   only show up on the phone or in the emulator.
 - **Emulator test without installing** (an installation needs the user's confirmation
@@ -103,17 +112,26 @@ a fake cloud, plus a TLS connection to the real server. **Confirmed on the user'
 Committed locally, no remote yet.
 
 1. ~~Test step 1 on the phone~~ done.
-2. Neutral core with a Dreame provider and a demo robot, with tests.
-3. UI: main page with start/resume, pause, stop, dock and locate; consumables, robot
-   selection, cover.
-4. Tokens in Sailfish Secrets (then `Permissions=Internet;Secrets`), settings, license
+2. ~~Neutral core with a Dreame provider and a demo robot, with tests~~ done as 0.0.2:
+   18 host tests, sequence with the demo robots checked in the emulator.
+3. ~~UI: main page with start/continue, pause, stop, dock and locate; consumables, robot
+   selection, about page, cover~~ done as 0.0.3, checked in the emulator with the demo
+   robots. The user tested it on the phone (2026-12-23) and reported that everything works;
+   which commands were tried was not itemized.
+   While a command is pending (`app.pendingCommand`: until the next status after its
+   confirmation) all buttons are blocked. The cover only offers pause and continue, never
+   a new cleaning, to avoid accidental starts.
+4. **Next.** Tokens in Sailfish Secrets (then `Permissions=Internet;Secrets`), settings, license
    page, German translation, final icon. Test the token renewal on purpose.
 5. Version 0.1 as RPM, documentation.
+
+Known gap: continuing after pausing a *return* needs a different command than start,
+therefore pause is not offered while returning.
 
 Later: rooms, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.0.1 for aarch64 was built on 2026-12-23 (`build-aarch64/RPMS`, not in git).
+RPM of 0.0.3 for aarch64 was built on 2026-12-23 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |
@@ -121,4 +139,5 @@ RPM of 0.0.1 for aarch64 was built on 2026-12-23 (`build-aarch64/RPMS`, not in g
 | 2026-12-23 | Name Cleanfish | User's choice; no valid mark found in the EU or Germany (TMview), US marks cover other goods |
 | 2026-12-23 | Copy parts of Wattfish instead of sharing a library | Not worth it for two apps |
 | 2026-12-23 | Library as unchanged submodule | One source, easy updates |
+| 2026-12-23 | Provider decides the allowed commands | The rules depend on the manufacturer, UI and backend stay neutral |
 | 2026-12-23 | Step 1 stores nothing | Secrets follow in step 4 |

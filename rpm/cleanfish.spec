@@ -4,8 +4,8 @@ Name:       cleanfish
 %global __provides_exclude_from ^%{_datadir}/%{name}/.*$
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
-Summary:    Status of Dreame robot vacuums
-Version:    0.0.1
+Summary:    Status and control of Dreame robot vacuums
+Version:    0.0.3
 Release:    1
 License:    MIT
 Source0:    %{name}-%{version}.tar.bz2
@@ -25,7 +25,7 @@ BuildRequires:  make
 
 %description
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
-Feasibility version: login and status only.
+Early version: status and basic commands, demo robots.
 
 %prep
 %setup -q -n %{name}-%{version}

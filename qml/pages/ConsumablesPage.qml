@@ -1,0 +1,39 @@
+import QtQuick 2.6
+import Sailfish.Silica 1.0
+
+/* Remaining life of the wearing parts. */
+Page {
+    id: page
+    allowedOrientations: Orientation.All
+
+    readonly property var parts: app.status.consumables || ({})
+
+    SilicaListView {
+        anchors.fill: parent
+        header: PageHeader { title: qsTr("Consumables") }
+        spacing: Theme.paddingLarge
+        // a new model only when the list of names changes, not with every status
+        property string names: Object.keys(page.parts).join(",")
+        model: names ? names.split(",") : []
+
+        delegate: Card {
+            id: card
+            readonly property var part: page.parts[modelData] || ({})
+            readonly property bool low: part.percent !== undefined && part.percent !== null
+                                        && part.percent <= 10
+            title: app.readable(modelData)
+            value: app.amount(part.percent, "%")
+            BatteryBar {
+                width: parent.width
+                soc: part.percent
+                low: card.low
+            }
+            Label {
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+                text: qsTr("%1 of operation left").arg(app.amount(part.hours, "h"))
+            }
+        }
+        VerticalScrollDecorator { }
+    }
+}

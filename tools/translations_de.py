@@ -235,6 +235,150 @@ DE = {
         "Boden ist rutschig",
     "Internal error of the robot":
         "Interner Fehler des Roboters",
+    "Called for cleaning":
+        "Zum Putzen gerufen",
+    "Resetting the station":
+        "Setzt die Station zurück",
+    "Following a person":
+        "Folgt einer Person",
+    "On the way to the extra cleaning":
+        "Fährt zur Zusatzreinigung",
+    "Extra cleaning":
+        "Zusatzreinigung",
+    "Looking for the pet":
+        "Sucht das Haustier",
+    "Looking for the pet paused":
+        "Haustiersuche pausiert",
+    "Monitoring":
+        "Überwachung",
+    "Monitoring paused":
+        "Überwachung pausiert",
+    "First deep cleaning":
+        "Erste Tiefenreinigung",
+    "First deep cleaning paused":
+        "Erste Tiefenreinigung pausiert",
+    "Sanitizing":
+        "Desinfiziert",
+    "Sanitizing and drying":
+        "Desinfiziert und trocknet",
+    "Changing the mops paused":
+        "Moppwechsel pausiert",
+    "Floor care":
+        "Bodenpflege",
+    "Floor care paused":
+        "Bodenpflege pausiert",
+    "Remote pickup":
+        "Fernabholung",
+    "Tidying up":
+        "Räumt Gegenstände auf",
+    "Watching the pet":
+        "Bewacht das Haustier",
+    "Watching the pet paused":
+        "Haustierbewachung pausiert",
+    "Smart recharging":
+        "Intelligentes Nachladen",
+    "Assisted cleaning":
+        "Unterstützte Reinigung",
+    "On the way to the stair climber":
+        "Fährt zum Treppensteiger",
+    "Docking to the stair climber":
+        "Dockt am Treppensteiger an",
+    "Docked to the stair climber":
+        "Am Treppensteiger angedockt",
+    "Stair climber is driving":
+        "Treppensteiger fährt",
+    "Climbing stairs":
+        "Steigt Treppen",
+    "Stairs climbed":
+        "Treppe geschafft",
+    "Stair climber is at the station":
+        "Treppensteiger ist an der Station",
+    "Stair climber is leaving the station":
+        "Treppensteiger verlässt die Station",
+    "No error":
+        "Kein Fehler",
+    "Optical flow sensor error":
+        "Fehler am optischen Flusssensor",
+    "Check the water tank":
+        "Wassertank prüfen",
+    "Robot is stuck and cannot turn":
+        "Roboter hängt fest und kann sich nicht drehen",
+    "Robot is stuck and cannot move forward":
+        "Roboter hängt fest und kann nicht vorwärts fahren",
+    "Battery level error":
+        "Fehler beim Akkustand",
+    "Clean the camera":
+        "Kamera reinigen",
+    "Motion sensor error":
+        "Fehler am Bewegungssensor",
+    "Clean the optical sensor":
+        "Optischen Sensor reinigen",
+    "Infrared sensor is blocked":
+        "Infrarotsensor ist verdeckt",
+    "Fan speed error":
+        "Fehler an der Lüfterdrehzahl",
+    "Left wheel speed error":
+        "Fehler an der Drehzahl des linken Rads",
+    "Right wheel speed error":
+        "Fehler an der Drehzahl des rechten Rads",
+    "Acceleration sensor error":
+        "Fehler am Beschleunigungssensor",
+    "Gyroscope error":
+        "Fehler am Lagesensor",
+    "Left magnetic sensor error":
+        "Fehler am linken Magnetsensor",
+    "Right magnetic sensor error":
+        "Fehler am rechten Magnetsensor",
+    "Flow sensor error":
+        "Fehler am Flusssensor",
+    "Infrared sensor error":
+        "Fehler am Infrarotsensor",
+    "Camera error":
+        "Kamerafehler",
+    "Strong magnetic field":
+        "Starkes Magnetfeld",
+    "Water pump error":
+        "Fehler an der Wasserpumpe",
+    "Clock error":
+        "Fehler der internen Uhr",
+    "Edge sensor error":
+        "Fehler am Kantensensor",
+    "Start the robot away from the carpet":
+        "Roboter außerhalb des Teppichs starten",
+    "Ultrasonic sensor error":
+        "Fehler am Ultraschallsensor",
+    "Robot is in a hidden area of the map":
+        "Roboter steht in einem ausgeblendeten Bereich",
+    "Laser sensor cannot be raised":
+        "Lasersensor lässt sich nicht anheben",
+    "Retractable legs are stuck":
+        "Einziehbare Beine klemmen",
+    "People or pets are in the way":
+        "Personen oder Haustiere sind im Weg",
+    "Self-test of the water supply failed":
+        "Selbsttest der Wasserversorgung fehlgeschlagen",
+    "Check the mop holders in the station":
+        "Mopphalter in der Station prüfen",
+    "Edge mop does not turn":
+        "Kantenmopp dreht sich nicht",
+    "Edge mop has come off":
+        "Kantenmopp hat sich gelöst",
+    "Chassis lift error":
+        "Fehler an der Fahrwerksanhebung",
+    "Check the mop roller and its cover":
+        "Mopprolle und Abdeckung prüfen",
+    "Robotic arm has stopped":
+        "Roboterarm hat angehalten",
+    "Water tank of the robot is almost empty":
+        "Frischwassertank des Roboters ist fast leer",
+    "Dirty water tank of the robot is full":
+        "Schmutzwassertank des Roboters ist voll",
+    "Fluffing roller error":
+        "Fehler an der Auflockerungsrolle",
+    "Drain filter is blocked":
+        "Abflussfilter ist verstopft",
+    "Main wheels error":
+        "Fehler an den Haupträdern",
     "Unknown error":
         "Unbekannter Fehler",
     "Unknown warning":

@@ -7,7 +7,9 @@ update [State](#6-state-and-next-steps) and [Decisions](#7-decisions) with your 
 ## 1. Working with the user
 - Talk to the user in **German**. Code, comments, commit messages and this file
   are in **English**. UI source strings are English (`qsTr`).
-- `README.md` and `README.de.md` have the same content: change both together.
+- `README.md` and `README.de.md` have the same content: change both together. Changes that
+  users notice also go to `CHANGELOG.md`; the version is in `python/cleanfish/__init__.py`
+  and `rpm/cleanfish.spec`.
 - Asked for an explanation or a plan: explain first and wait.
 - **No build, commit, push or publishing without an explicit OK.** Usual flow:
   implement → host tests → summary → user reviews → *bauen* → user tests on the
@@ -124,7 +126,7 @@ stored, no commands. Code written, host tests pass. RPM built.
 In the emulator (Python 3.11.15) the UI, wrong login, status and logout were tested with
 a fake cloud, plus a TLS connection to the real server. **Confirmed on the user's phone**
 (2026-12-23, Python 3.11.17): login with the real account and status of the real robot.
-Committed locally, no remote yet.
+GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
 
 1. ~~Test step 1 on the phone~~ done.
 2. ~~Neutral core with a Dreame provider and a demo robot, with tests~~ done as 0.0.2:
@@ -143,7 +145,9 @@ Committed locally, no remote yet.
    **Confirmed by the user on the phone** (2026-12-24): login kept in the real Sailfish
    Secrets after closing the app, release after a phone restart, opening the app more
    than two hours after the login (renewal) and again after that, logout.
-5. Version 0.1 as RPM, documentation.
+5. Version 0.1.0 (2026-12-24): review, texts for all names of the library (checked by
+   `test_rules.py`), a fix for *Use saved login* after a failed login with another account,
+   READMEs and changelog. Only host tests so far. **Open:** RPM, test on the phone.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.

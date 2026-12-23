@@ -4,17 +4,63 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Stand: frühe Version 0.0.4.** Sie meldet sich an der Dreamehome-Cloud an, zeigt
-Status und Verschleißteile deiner Roboter und kann sie starten, pausieren, stoppen, orten
-und zur Station schicken. *Start* reinigt die ganze Wohnung mit den aktuellen
-Einstellungen des Roboters.
-Ohne Konto wählst du auf der Anmeldeseite *Mit Demo-Roboter
-ausprobieren*.
+**Version 0.1.0**, siehe [Changelog](CHANGELOG.md) (englisch).
 
-Mit *Angemeldet bleiben* speichert die App die Tokens der Anmeldung verschlüsselt in
-Sailfish Secrets, aber nie das Passwort. Nach einem Neustart des Telefons musst du sie
-einmal mit der Gerätesperre freigeben. *Abmelden* löscht sie. Die App gibt es auf Deutsch
-und Englisch.
+## Funktionen
+- Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Mopp-Station und Fehlern
+- Starten, pausieren, fortsetzen, stoppen, zur Station schicken und orten
+- Restlaufzeit von Bürsten, Filter und Sensoren
+- Mehrere Roboter in einem Konto
+- Cover mit Akku, Zustand und Pause oder Fortsetzen
+- Demo-Roboter, um die App ohne Konto auszuprobieren
+- Deutsch und Englisch
+
+Noch nicht möglich: Räume, Karte, Modus oder Saugstufe ändern, Zeitpläne.
+
+## Voraussetzungen
+- Ein Telefon mit Sailfish OS und 64-Bit-Prozessor (aarch64). Getestet auf einem Jolla
+  Phone mit Sailfish OS 5.2.
+- Ein Roboter in der **Dreamehome**-App und die E-Mail-Adresse oder Telefonnummer samt
+  Passwort dieses Kontos. Getestet mit einem Dreame L10s Ultra Gen 2 in der Region Europa;
+  andere Modelle zeigen womöglich falsche Werte oder lehnen Befehle ab.
+- Eine Internetverbindung. Die App spricht mit der Cloud, nicht direkt mit dem Roboter.
+
+## Installation
+Ein fertiges Paket gibt es noch nicht, du [baust](#entwicklung) es mit dem Sailfish-SDK.
+Schalte danach am Telefon den Entwicklermodus und die Fernverbindung ein und starte
+`./deploy.sh`. Das Skript fragt nach der IP-Adresse und zweimal nach dem Passwort des
+Entwicklermodus.
+
+## Bedienung
+- **Anmelden:** Gib das Konto der Dreamehome-App ein und wähle dessen Region. Versuche ein
+  abgelehntes Passwort nicht zu oft, sonst sperrt der Server womöglich das Konto.
+- **Ohne Konto:** Ziehe die Anmeldeseite herunter und wähle *Mit Demo-Roboter ausprobieren*.
+- **Tasten:** Aktiv sind nur Befehle, die zum aktuellen Zustand passen. *Start* reinigt die
+  ganze Wohnung mit den aktuellen Einstellungen des Roboters. Während die Station die Mopps
+  wäscht, geht nur *Orten*.
+- **Aktualisieren:** Solange die App sichtbar ist, aktualisiert sie alle 15, 30 oder 60
+  Sekunden. Schlägt das fehl, macht sie erst weiter, wenn du selbst aktualisierst oder die
+  Meldung schließt.
+- **Einstellungen:** Dort kannst du auch einige Sekunden Bedenkzeit vor einer neuen Reinigung
+  einschalten.
+- **Cover:** Es kann pausieren und fortsetzen, aber nie eine neue Reinigung starten.
+
+## Anmeldung und Datenschutz
+- Mit *Angemeldet bleiben* speichert die App die Tokens der Anmeldung verschlüsselt in
+  Sailfish Secrets, aber nie das Passwort. *Abmelden* löscht sie.
+- Nach einem Neustart des Telefons musst du sie einmal freigeben: Tippe auf *Gespeicherte
+  Anmeldung verwenden*, dann fragt Sailfish OS nach der Gerätesperre.
+- Die Einstellungen liegen in `~/.config/org.cleanfish/cleanfish/settings.json`. Darin steht
+  die Kennung des zuletzt gewählten Roboters, aber keine Anmeldedaten.
+- Die App verbindet sich nur mit den Servern der Dreamehome-Cloud.
+
+## Probleme
+- **„Die Anmeldung ist abgelaufen“:** Melde dich mit deinem Passwort neu an.
+- **„Es ist unklar, ob der Befehl beim Roboter angekommen ist“:** Die App wiederholt einen
+  Befehl nie von selbst. Sieh nach dem Roboter, bevor du es noch einmal versuchst.
+- **Leere Seite oder graues *Anmelden*:** Starte die App über SSH auf dem Telefon mit
+  `sailfish-qml cleanfish`, dann siehst du die Fehlermeldungen.
+- Auf dem Rückweg zur Station bietet die App keine Pause an, nur *Stopp*.
 
 ## Aufbau
 | Pfad | Inhalt |

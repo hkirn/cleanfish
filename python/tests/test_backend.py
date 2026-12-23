@@ -374,6 +374,17 @@ class SavedLoginTest(Base):
         self.assertIsNone(self.store.value)
         self.assertFalse(self.backend.config["saved_login"])
 
+    def test_failed_login(self):
+        """A failed login with another account does not replace the saved one."""
+        self.login(True)
+        self.stop()
+        self.start()
+        self.store.value = self.store.value.replace("first", "saved")
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.do("login", "fake", {"password": "empty"}, True)
+        self.assertEqual(self.do("restore", False)[0][0], "loggedIn")
+        self.assertEqual(FakeProvider.last.settings["session"], "saved")
+
     def test_demo(self):
         """Trying the demo neither stores nor deletes a login."""
         self.login(True)

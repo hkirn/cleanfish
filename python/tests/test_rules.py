@@ -3,6 +3,7 @@
 import ast
 import re
 import unittest
+import xml.etree.ElementTree as ET
 
 from common import ROOT
 
@@ -36,6 +37,26 @@ class RulesTest(unittest.TestCase):
         for cls in vars(errors).values():
             if isinstance(cls, type):
                 self.assertIn(f'case "{cls.code}":', qml)
+
+    def test_qml_knows_all_names(self):
+        """Every state, error, ... of the library has a text in QML."""
+        from dreame_client import codes
+
+        known = set(re.findall(r'case "(\w+)"', (ROOT / "qml/pages/Names.js").read_text()))
+        for table in (codes.STATES, codes.ERRORS, codes.CHARGING, codes.SUCTION_LEVELS,
+                      codes.STATION_STATES):
+            for name in table.values():
+                self.assertTrue({name, re.sub(r"_[0-9]+$", "", name)} & known, name)
+
+    def test_german_is_complete(self):
+        """Every text used in QML is translated, see tools/translations_de.py."""
+        messages = list(ET.parse(ROOT / "translations/cleanfish-de.ts").iter("message"))
+        for message in messages:
+            self.assertTrue(message.findtext("translation"), message.findtext("source"))
+        sources = {m.findtext("source") for m in messages}
+        for path in (ROOT / "qml").rglob("*.*"):
+            for call in re.findall(r'qsTr\(((?:"[^"]*"[\s+]*)+)\)', path.read_text()):
+                self.assertIn("".join(re.findall(r'"([^"]*)"', call)), sources, path.name)
 
     def test_versions(self):
         """App and package have the same version."""

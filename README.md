@@ -4,14 +4,60 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**State: early version 0.0.4.** It logs in to the Dreamehome cloud, shows status and
-consumables of your robots and can start, pause, stop, locate them and send them to
-the station. *Start* cleans the whole home with the current settings of the robot.
-Without an account, choose *Try with a demo robot* on the login page.
+**Version 0.1.0**, see the [changelog](CHANGELOG.md).
 
-With *Stay logged in* the app stores the tokens of the login encrypted in Sailfish Secrets,
-but never the password. After a restart of the phone you have to release them once with
-the device lock. *Log out* deletes them. The app is available in English and German.
+## Features
+- Status with battery, area, duration, mode, suction, mop station and errors
+- Start, pause, continue, stop, send to the station and locate
+- Remaining life of brushes, filter and sensors
+- Several robots in one account
+- Cover with battery, state and pause or continue
+- Demo robots to try the app without an account
+- English and German
+
+Not possible yet: rooms, map, changing the cleaning mode or suction, schedules.
+
+## Requirements
+- A phone with Sailfish OS and a 64-bit processor (aarch64). Tested on a Jolla Phone with
+  Sailfish OS 5.2.
+- A robot in the **Dreamehome** app and the e-mail address or phone number and password
+  of that account. Tested with a Dreame L10s Ultra Gen 2 in the region Europe; other
+  models may show wrong values or refuse commands.
+- An internet connection. The app talks to the cloud, not directly to the robot.
+
+## Installation
+There is no ready-made package yet, [build](#development) it with the Sailfish SDK. Then
+switch on the developer mode and the remote connection on the phone and run `./deploy.sh`.
+It asks for the IP address and twice for the password of the developer mode.
+
+## Usage
+- **Log in:** Enter the account of the Dreamehome app and choose its region. Do not try a
+  refused password too often, the server might lock the account.
+- **Without an account:** Pull down on the login page and choose *Try with a demo robot*.
+- **Buttons:** Only commands that fit the current state are active. *Start* cleans the whole
+  home with the current settings of the robot. While the station washes the mops, only
+  *Locate* is possible.
+- **Refresh:** The app refreshes while it is visible, every 15, 30 or 60 seconds. After a
+  failed refresh it stops until you refresh or close the message.
+- **Settings:** There you can also switch on a few seconds to cancel before a new cleaning.
+- **Cover:** It can pause and continue, but never start a new cleaning.
+
+## Login and privacy
+- With *Stay logged in* the app stores the tokens of the login encrypted in Sailfish
+  Secrets, but never the password. *Log out* deletes them.
+- After a restart of the phone you have to release them once: tap *Use saved login*, then
+  Sailfish OS asks for the device lock.
+- The settings are in `~/.config/org.cleanfish/cleanfish/settings.json`. They contain the id
+  of the robot chosen last, but no login data.
+- The app only connects to the servers of the Dreamehome cloud.
+
+## Problems
+- **"The login has expired":** Log in again with your password.
+- **"It is unclear whether the robot received the command":** The app never repeats a
+  command by itself. Look at the robot before you try again.
+- **Empty page or grey *Log in*:** Start the app over SSH on the phone with
+  `sailfish-qml cleanfish` to see the error messages.
+- While the robot returns to the station the app offers no pause, only *Stop*.
 
 ## Structure
 | Path | Content |

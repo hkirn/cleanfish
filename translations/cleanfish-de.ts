@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="de">
 <context>
     <name>AboutPage</name>
@@ -597,6 +596,294 @@
     <message>
         <source>Mop after sweeping</source>
         <translation>Wischen nach dem Saugen</translation>
+    </message>
+    <message>
+        <source>Called for cleaning</source>
+        <translation>Zum Putzen gerufen</translation>
+    </message>
+    <message>
+        <source>Resetting the station</source>
+        <translation>Setzt die Station zurück</translation>
+    </message>
+    <message>
+        <source>Following a person</source>
+        <translation>Folgt einer Person</translation>
+    </message>
+    <message>
+        <source>On the way to the extra cleaning</source>
+        <translation>Fährt zur Zusatzreinigung</translation>
+    </message>
+    <message>
+        <source>Extra cleaning</source>
+        <translation>Zusatzreinigung</translation>
+    </message>
+    <message>
+        <source>Looking for the pet</source>
+        <translation>Sucht das Haustier</translation>
+    </message>
+    <message>
+        <source>Looking for the pet paused</source>
+        <translation>Haustiersuche pausiert</translation>
+    </message>
+    <message>
+        <source>Monitoring</source>
+        <translation>Überwachung</translation>
+    </message>
+    <message>
+        <source>Monitoring paused</source>
+        <translation>Überwachung pausiert</translation>
+    </message>
+    <message>
+        <source>First deep cleaning</source>
+        <translation>Erste Tiefenreinigung</translation>
+    </message>
+    <message>
+        <source>First deep cleaning paused</source>
+        <translation>Erste Tiefenreinigung pausiert</translation>
+    </message>
+    <message>
+        <source>Sanitizing</source>
+        <translation>Desinfiziert</translation>
+    </message>
+    <message>
+        <source>Sanitizing and drying</source>
+        <translation>Desinfiziert und trocknet</translation>
+    </message>
+    <message>
+        <source>Changing the mops paused</source>
+        <translation>Moppwechsel pausiert</translation>
+    </message>
+    <message>
+        <source>Floor care</source>
+        <translation>Bodenpflege</translation>
+    </message>
+    <message>
+        <source>Floor care paused</source>
+        <translation>Bodenpflege pausiert</translation>
+    </message>
+    <message>
+        <source>Remote pickup</source>
+        <translation>Fernabholung</translation>
+    </message>
+    <message>
+        <source>Tidying up</source>
+        <translation>Räumt Gegenstände auf</translation>
+    </message>
+    <message>
+        <source>Watching the pet</source>
+        <translation>Bewacht das Haustier</translation>
+    </message>
+    <message>
+        <source>Watching the pet paused</source>
+        <translation>Haustierbewachung pausiert</translation>
+    </message>
+    <message>
+        <source>Smart recharging</source>
+        <translation>Intelligentes Nachladen</translation>
+    </message>
+    <message>
+        <source>Assisted cleaning</source>
+        <translation>Unterstützte Reinigung</translation>
+    </message>
+    <message>
+        <source>On the way to the stair climber</source>
+        <translation>Fährt zum Treppensteiger</translation>
+    </message>
+    <message>
+        <source>Docking to the stair climber</source>
+        <translation>Dockt am Treppensteiger an</translation>
+    </message>
+    <message>
+        <source>Docked to the stair climber</source>
+        <translation>Am Treppensteiger angedockt</translation>
+    </message>
+    <message>
+        <source>Stair climber is driving</source>
+        <translation>Treppensteiger fährt</translation>
+    </message>
+    <message>
+        <source>Climbing stairs</source>
+        <translation>Steigt Treppen</translation>
+    </message>
+    <message>
+        <source>Stairs climbed</source>
+        <translation>Treppe geschafft</translation>
+    </message>
+    <message>
+        <source>Stair climber is at the station</source>
+        <translation>Treppensteiger ist an der Station</translation>
+    </message>
+    <message>
+        <source>Stair climber is leaving the station</source>
+        <translation>Treppensteiger verlässt die Station</translation>
+    </message>
+    <message>
+        <source>No error</source>
+        <translation>Kein Fehler</translation>
+    </message>
+    <message>
+        <source>Optical flow sensor error</source>
+        <translation>Fehler am optischen Flusssensor</translation>
+    </message>
+    <message>
+        <source>Check the water tank</source>
+        <translation>Wassertank prüfen</translation>
+    </message>
+    <message>
+        <source>Robot is stuck and cannot turn</source>
+        <translation>Roboter hängt fest und kann sich nicht drehen</translation>
+    </message>
+    <message>
+        <source>Robot is stuck and cannot move forward</source>
+        <translation>Roboter hängt fest und kann nicht vorwärts fahren</translation>
+    </message>
+    <message>
+        <source>Battery level error</source>
+        <translation>Fehler beim Akkustand</translation>
+    </message>
+    <message>
+        <source>Clean the camera</source>
+        <translation>Kamera reinigen</translation>
+    </message>
+    <message>
+        <source>Motion sensor error</source>
+        <translation>Fehler am Bewegungssensor</translation>
+    </message>
+    <message>
+        <source>Clean the optical sensor</source>
+        <translation>Optischen Sensor reinigen</translation>
+    </message>
+    <message>
+        <source>Infrared sensor is blocked</source>
+        <translation>Infrarotsensor ist verdeckt</translation>
+    </message>
+    <message>
+        <source>Fan speed error</source>
+        <translation>Fehler an der Lüfterdrehzahl</translation>
+    </message>
+    <message>
+        <source>Left wheel speed error</source>
+        <translation>Fehler an der Drehzahl des linken Rads</translation>
+    </message>
+    <message>
+        <source>Right wheel speed error</source>
+        <translation>Fehler an der Drehzahl des rechten Rads</translation>
+    </message>
+    <message>
+        <source>Acceleration sensor error</source>
+        <translation>Fehler am Beschleunigungssensor</translation>
+    </message>
+    <message>
+        <source>Gyroscope error</source>
+        <translation>Fehler am Lagesensor</translation>
+    </message>
+    <message>
+        <source>Left magnetic sensor error</source>
+        <translation>Fehler am linken Magnetsensor</translation>
+    </message>
+    <message>
+        <source>Right magnetic sensor error</source>
+        <translation>Fehler am rechten Magnetsensor</translation>
+    </message>
+    <message>
+        <source>Flow sensor error</source>
+        <translation>Fehler am Flusssensor</translation>
+    </message>
+    <message>
+        <source>Infrared sensor error</source>
+        <translation>Fehler am Infrarotsensor</translation>
+    </message>
+    <message>
+        <source>Camera error</source>
+        <translation>Kamerafehler</translation>
+    </message>
+    <message>
+        <source>Strong magnetic field</source>
+        <translation>Starkes Magnetfeld</translation>
+    </message>
+    <message>
+        <source>Water pump error</source>
+        <translation>Fehler an der Wasserpumpe</translation>
+    </message>
+    <message>
+        <source>Clock error</source>
+        <translation>Fehler der internen Uhr</translation>
+    </message>
+    <message>
+        <source>Edge sensor error</source>
+        <translation>Fehler am Kantensensor</translation>
+    </message>
+    <message>
+        <source>Start the robot away from the carpet</source>
+        <translation>Roboter außerhalb des Teppichs starten</translation>
+    </message>
+    <message>
+        <source>Ultrasonic sensor error</source>
+        <translation>Fehler am Ultraschallsensor</translation>
+    </message>
+    <message>
+        <source>Robot is in a hidden area of the map</source>
+        <translation>Roboter steht in einem ausgeblendeten Bereich</translation>
+    </message>
+    <message>
+        <source>Laser sensor cannot be raised</source>
+        <translation>Lasersensor lässt sich nicht anheben</translation>
+    </message>
+    <message>
+        <source>Retractable legs are stuck</source>
+        <translation>Einziehbare Beine klemmen</translation>
+    </message>
+    <message>
+        <source>People or pets are in the way</source>
+        <translation>Personen oder Haustiere sind im Weg</translation>
+    </message>
+    <message>
+        <source>Self-test of the water supply failed</source>
+        <translation>Selbsttest der Wasserversorgung fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Check the mop holders in the station</source>
+        <translation>Mopphalter in der Station prüfen</translation>
+    </message>
+    <message>
+        <source>Edge mop does not turn</source>
+        <translation>Kantenmopp dreht sich nicht</translation>
+    </message>
+    <message>
+        <source>Edge mop has come off</source>
+        <translation>Kantenmopp hat sich gelöst</translation>
+    </message>
+    <message>
+        <source>Chassis lift error</source>
+        <translation>Fehler an der Fahrwerksanhebung</translation>
+    </message>
+    <message>
+        <source>Check the mop roller and its cover</source>
+        <translation>Mopprolle und Abdeckung prüfen</translation>
+    </message>
+    <message>
+        <source>Robotic arm has stopped</source>
+        <translation>Roboterarm hat angehalten</translation>
+    </message>
+    <message>
+        <source>Water tank of the robot is almost empty</source>
+        <translation>Frischwassertank des Roboters ist fast leer</translation>
+    </message>
+    <message>
+        <source>Dirty water tank of the robot is full</source>
+        <translation>Schmutzwassertank des Roboters ist voll</translation>
+    </message>
+    <message>
+        <source>Fluffing roller error</source>
+        <translation>Fehler an der Auflockerungsrolle</translation>
+    </message>
+    <message>
+        <source>Drain filter is blocked</source>
+        <translation>Abflussfilter ist verstopft</translation>
+    </message>
+    <message>
+        <source>Main wheels error</source>
+        <translation>Fehler an den Haupträdern</translation>
     </message>
 </context>
 <context>

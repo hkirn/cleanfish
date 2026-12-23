@@ -598,6 +598,294 @@
         <source>Mop after sweeping</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Called for cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resetting the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Following a person</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the way to the extra cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Extra cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for the pet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Looking for the pet paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monitoring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Monitoring paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First deep cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>First deep cleaning paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sanitizing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sanitizing and drying</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changing the mops paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Floor care</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Floor care paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remote pickup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tidying up</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watching the pet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Watching the pet paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smart recharging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Assisted cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>On the way to the stair climber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Docking to the stair climber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Docked to the stair climber</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stair climber is driving</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Climbing stairs</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stairs climbed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stair climber is at the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stair climber is leaving the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Optical flow sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the water tank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot is stuck and cannot turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot is stuck and cannot move forward</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery level error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean the camera</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Motion sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean the optical sensor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Infrared sensor is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fan speed error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left wheel speed error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right wheel speed error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Acceleration sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Gyroscope error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left magnetic sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right magnetic sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flow sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Infrared sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Camera error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strong magnetic field</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Water pump error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clock error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start the robot away from the carpet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ultrasonic sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot is in a hidden area of the map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Laser sensor cannot be raised</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Retractable legs are stuck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>People or pets are in the way</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Self-test of the water supply failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the mop holders in the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge mop does not turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Edge mop has come off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chassis lift error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the mop roller and its cover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robotic arm has stopped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Water tank of the robot is almost empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirty water tank of the robot is full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fluffing roller error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drain filter is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Main wheels error</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RobotsPage</name>

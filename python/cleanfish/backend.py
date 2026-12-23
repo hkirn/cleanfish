@@ -275,7 +275,12 @@ class Backend:
         """
         self._keep = False
         self._login_data = None
-        await self._connect(provider_id, settings)
+        try:
+            await self._connect(provider_id, settings)
+        except BaseException:
+            # e.g. an account without robots; "restore" must not continue with it
+            self._login_data = None
+            raise
         if not self._providers[provider_id].has_login:
             return              # trying the demo keeps a saved login
         if keep:

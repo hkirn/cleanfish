@@ -1,0 +1,3 @@
+[submodule "third_party/python-dreame-client"]
+	path = third_party/python-dreame-client
+	url = https://github.com/hkirn/python-dreame-client

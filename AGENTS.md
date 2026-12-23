@@ -1,0 +1,124 @@
+# AGENTS.md – guide for AI coding agents
+
+Context, rules and decisions for agents working on **Cleanfish** that the code
+alone does not tell. Read it before changing anything and keep it up to date:
+update [State](#6-state-and-next-steps) and [Decisions](#7-decisions) with your work.
+
+## 1. Working with the user
+- Talk to the user in **German**. Code, comments, commit messages and this file
+  are in **English**. UI source strings are English (`qsTr`).
+- `README.md` and `README.de.md` have the same content: change both together.
+- Asked for an explanation or a plan: explain first and wait.
+- **No build, commit, push or publishing without an explicit OK.** Usual flow:
+  implement → host tests → summary → user reviews → *bauen* → user tests on the
+  phone → *committen* → *pushen*.
+- The user tests on a real phone (Jolla Phone, Sailfish OS 5.2, aarch64) and a real
+  robot (Dreame L10s Ultra Gen 2, `dreame.vacuum.r2469x`, region `eu`). Say clearly
+  what was only tested on the host. Only the user triggers commands that move the robot.
+- The user types passwords; never ask for them in the chat, print or log them or tokens.
+- Never put personal data (e-mail, robot name, device id, MAC, maps) into files,
+  logs or screenshots of the repository.
+- Document every function including its parameters: Python docstrings with `Args:`,
+  `Returns:`, `Raises:`; QML/JS with `/** @param … @returns … */`.
+
+## 2. Overview
+Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
+Do not use the Dreame logo or "Dreame" in the app name.
+
+```
+QML (Silica) ─PyOtherSide─▶ python/cleanfish/backend.py ─▶ dreame_client ─▶ Dreamehome cloud
+```
+
+| Path | Content |
+|---|---|
+| `qml/cleanfish.qml` | Shared state, Python bridge, error texts, refresh timer |
+| `qml/pages/`, `qml/cover/` | Pages, building blocks, cover |
+| `python/cleanfish/backend.py` | asyncio loop in a thread; the events are listed at its top |
+| `python/tests/` | Host tests with a simulated cloud |
+| `python/vendor/` | Unpacked wheels, only changed by `tools/vendor.sh` |
+| `third_party/python-dreame-client` | Own library as submodule |
+| `rpm/cleanfish.spec`, `cleanfish.pro`, `cleanfish.desktop` | Package, Sailjail permissions |
+
+Related projects of the user on this computer:
+- `~/Softwareprojekte/DreameBib`: working copy of the library (GitHub
+  `hkirn/python-dreame-client`, private; package `dreame_client`).
+- `../MG4App`: **Wattfish**, the model for this app. Read it, never change it from
+  here. Its `AGENTS.md`, section 6, describes many Sailfish pitfalls.
+
+## 3. Rules
+1. Never edit files in `third_party/python-dreame-client`. Change the library in its
+   own repository, then move the submodule to the new commit.
+2. QML never blocks: work runs through `Backend._submit`, results are events.
+3. QML gets error *codes* and translates them (`errorText()`). Server texts are
+   neither shown nor logged.
+4. **Commands** (not in the app yet): the library sends them exactly once. Never repeat
+   one after `NotConfirmedError`, read the status instead. Block pause and stop
+   while the station washes, dries or drains and while the robot is mapping.
+5. A refused password must not be sent again automatically (account lock).
+6. Every token renewal returns new tokens. Once they are stored, save them at once
+   (`on_session` of `DreameCloud`), in Sailfish Secrets only, never the password.
+7. Refresh automatically only while the app is visible (every 15 s).
+
+## 4. Commands
+```sh
+git submodule update --init        # not --recursive: saves 140 MB nobody needs here
+
+# host tests, need pycryptodome; the library's environment has it
+~/Softwareprojekte/DreameBib/.venv/bin/python python/tests/test_backend.py
+
+# RPM, only when the user asked for it (sfdk is in ~/SailfishOS/bin)
+mkdir -p build-aarch64 && cd build-aarch64
+sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
+
+./deploy.sh                        # the user runs it: asks for IP and passwords
+python3 tools/make_icons.py        # icon, needs Pillow
+tools/vendor.sh                    # downloads the pinned Python packages again
+```
+
+## 5. Facts about cloud and robot
+- The cloud API is unofficial and can change. Normal Python TLS is sufficient.
+- Access tokens are valid for 120 minutes; renewal without password works. Unknown:
+  how long an unused refresh token stays valid.
+- The official app stays logged in next to the library.
+- The robot resets area and time to 0 a while after a cleaning.
+- This robot reports no value for the mop pads.
+- Confirmed on the real robot with the library: login, status, renewal, locate, start,
+  pause, resume, dock. **Not tested: stop.**
+- The phone has Python 3.11. There is no `qmllint` on this computer, so QML errors
+  only show up on the phone or in the emulator.
+- **Emulator test without installing** (an installation needs the user's confirmation
+  in the emulator): build for `SailfishOS-5.1.0.11-i486`, `sfdk emulator start`, copy the
+  RPM over SSH (port 2223, key `~/SailfishOS/vmshare/ssh/private_keys/sdk`, user
+  `defaultuser`), unpack it with `rpm2cpio | cpio -idm` in a test folder and run
+  `QT_LOGGING_TO_CONSOLE=1 qmlscene …/qml/cleanfish.qml`. For pages behind the login use
+  a copy with a fake cloud. Screenshots: `grabToImage()` in the copy; the display must be on
+  (D-Bus call `com.nokia.mce.request.req_display_state_on`). This does not test Sailjail.
+
+## 6. State and next steps
+**Step 1, feasibility version 0.0.1:** login and status of the first robot, nothing
+stored, no commands. Code written, host tests pass. RPM built.
+In the emulator (Python 3.11.15) the UI, wrong login, status and logout were tested with
+a fake cloud, plus a TLS connection to the real server. **Confirmed on the user's phone**
+(2026-12-23, Python 3.11.17): login with the real account and status of the real robot.
+Committed locally, no remote yet.
+
+1. ~~Test step 1 on the phone~~ done.
+2. Neutral core with a Dreame provider and a demo robot, with tests.
+3. UI: main page with start/resume, pause, stop, dock and locate; consumables, robot
+   selection, cover.
+4. Tokens in Sailfish Secrets (then `Permissions=Internet;Secrets`), settings, license
+   page, German translation, final icon. Test the token renewal on purpose.
+5. Version 0.1 as RPM, documentation.
+
+Later: rooms, map, live updates (MQTT); they need work in the library first.
+SailfishOS:Chum would need a public library repository.
+
+RPM of 0.0.1 for aarch64 was built on 2026-12-23 (`build-aarch64/RPMS`, not in git).
+
+## 7. Decisions
+| Date | Decision | Reason |
+|---|---|---|
+| 2026-12-23 | Name Cleanfish | User's choice; no valid mark found in the EU or Germany (TMview), US marks cover other goods |
+| 2026-12-23 | Copy parts of Wattfish instead of sharing a library | Not worth it for two apps |
+| 2026-12-23 | Library as unchanged submodule | One source, easy updates |
+| 2026-12-23 | Step 1 stores nothing | Secrets follow in step 4 |

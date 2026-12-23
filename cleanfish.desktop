@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+X-Nemo-Application-Type=silica-qt5
+Icon=cleanfish
+Exec=sailfish-qml cleanfish
+Name=Cleanfish
+Comment=Status of your robot vacuum
+Comment[de]=Status deines Saugroboters
+
+[X-Sailjail]
+OrganizationName=org.cleanfish
+ApplicationName=cleanfish
+Permissions=Internet

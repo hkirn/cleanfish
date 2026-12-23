@@ -1,0 +1,10 @@
+*.pro.user
+/build-*/
+/RPMS/
+/.sfdk/
+/pycryptodome-build/
+Makefile
+*.qm
+__pycache__/
+*.pyc
+.idea/

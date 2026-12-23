@@ -4,10 +4,10 @@ X-Nemo-Application-Type=silica-qt5
 Icon=cleanfish
 Exec=sailfish-qml cleanfish
 Name=Cleanfish
-Comment=Status of your robot vacuum
-Comment[de]=Status deines Saugroboters
+Comment=Status and control of your robot vacuum
+Comment[de]=Status und Steuerung deines Saugroboters
 
 [X-Sailjail]
 OrganizationName=org.cleanfish
 ApplicationName=cleanfish
-Permissions=Internet
+Permissions=Internet;Secrets

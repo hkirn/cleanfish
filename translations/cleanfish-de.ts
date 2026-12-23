@@ -1,0 +1,798 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="de">
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>Licenses</source>
+        <translation>Lizenzen</translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation>Info</translation>
+    </message>
+    <message>
+        <source>Unofficial app for robot vacuums of the Dreamehome cloud, not affiliated with Dreame.</source>
+        <translation>Inoffizielle App für Saugroboter der Dreamehome-Cloud, nicht mit Dreame verbunden.</translation>
+    </message>
+    <message>
+        <source>Robot</source>
+        <translation>Roboter</translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation>Modell</translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation>Firmware</translation>
+    </message>
+    <message>
+        <source>Software</source>
+        <translation>Software</translation>
+    </message>
+</context>
+<context>
+    <name>ConsumablesPage</name>
+    <message>
+        <source>Consumables</source>
+        <translation>Verschleißteile</translation>
+    </message>
+    <message>
+        <source>%1 of operation left</source>
+        <translation>noch %1 Betriebszeit</translation>
+    </message>
+</context>
+<context>
+    <name>LicenseTextPage</name>
+    <message>
+        <source>Open project website</source>
+        <translation>Projektseite öffnen</translation>
+    </message>
+    <message>
+        <source>License text not available.</source>
+        <translation>Lizenztext nicht verfügbar.</translation>
+    </message>
+</context>
+<context>
+    <name>LicensesPage</name>
+    <message>
+        <source>Licenses</source>
+        <translation>Lizenzen</translation>
+    </message>
+</context>
+<context>
+    <name>LoginPage</name>
+    <message>
+        <source>Try with a demo robot</source>
+        <translation>Mit Demo-Roboter ausprobieren</translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation>Anmelden</translation>
+    </message>
+    <message>
+        <source>Use saved login</source>
+        <translation>Gespeicherte Anmeldung verwenden</translation>
+    </message>
+    <message>
+        <source>Use the account of the Dreamehome app.</source>
+        <translation>Verwende das Konto der Dreamehome-App.</translation>
+    </message>
+    <message>
+        <source>E-mail address or phone number</source>
+        <translation>E-Mail-Adresse oder Telefonnummer</translation>
+    </message>
+    <message>
+        <source>Region</source>
+        <translation>Region</translation>
+    </message>
+    <message>
+        <source>Europe</source>
+        <translation>Europa</translation>
+    </message>
+    <message>
+        <source>USA</source>
+        <translation>USA</translation>
+    </message>
+    <message>
+        <source>Singapore</source>
+        <translation>Singapur</translation>
+    </message>
+    <message>
+        <source>Russia</source>
+        <translation>Russland</translation>
+    </message>
+    <message>
+        <source>China</source>
+        <translation>China</translation>
+    </message>
+    <message>
+        <source>Stay logged in</source>
+        <translation>Angemeldet bleiben</translation>
+    </message>
+    <message>
+        <source>Stores the login encrypted in Sailfish Secrets, but never your password.</source>
+        <translation>Speichert die Anmeldung verschlüsselt in Sailfish Secrets, aber nie dein Passwort.</translation>
+    </message>
+    <message>
+        <source>Logging in…</source>
+        <translation>Anmelden …</translation>
+    </message>
+</context>
+<context>
+    <name>Names</name>
+    <message>
+        <source>Sweeping</source>
+        <translation>Saugt</translation>
+    </message>
+    <message>
+        <source>Mopping</source>
+        <translation>Wischt</translation>
+    </message>
+    <message>
+        <source>Sweeping and mopping</source>
+        <translation>Saugt und wischt</translation>
+    </message>
+    <message>
+        <source>Idle</source>
+        <translation>Bereit</translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation>Pausiert</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <source>Returning to the station</source>
+        <translation>Fährt zur Station</translation>
+    </message>
+    <message>
+        <source>Charging</source>
+        <translation>Lädt</translation>
+    </message>
+    <message>
+        <source>Drying the mops</source>
+        <translation>Trocknet die Mopps</translation>
+    </message>
+    <message>
+        <source>Washing the mops</source>
+        <translation>Wäscht die Mopps</translation>
+    </message>
+    <message>
+        <source>Washing paused</source>
+        <translation>Waschen pausiert</translation>
+    </message>
+    <message>
+        <source>Returning to wash the mops</source>
+        <translation>Fährt zum Moppwaschen</translation>
+    </message>
+    <message>
+        <source>Mapping</source>
+        <translation>Erstellt eine Karte</translation>
+    </message>
+    <message>
+        <source>Fully charged</source>
+        <translation>Vollständig geladen</translation>
+    </message>
+    <message>
+        <source>Updating the firmware</source>
+        <translation>Aktualisiert die Firmware</translation>
+    </message>
+    <message>
+        <source>Returning to attach the mops</source>
+        <translation>Fährt zurück, um die Mopps anzubringen</translation>
+    </message>
+    <message>
+        <source>Returning to remove the mops</source>
+        <translation>Fährt zurück, um die Mopps abzulegen</translation>
+    </message>
+    <message>
+        <source>Checking the water</source>
+        <translation>Prüft das Wasser</translation>
+    </message>
+    <message>
+        <source>Filling up water</source>
+        <translation>Füllt Wasser nach</translation>
+    </message>
+    <message>
+        <source>Emptying the dust box</source>
+        <translation>Saugt den Staubbehälter ab</translation>
+    </message>
+    <message>
+        <source>Returning to empty the dust box</source>
+        <translation>Fährt zum Absaugen</translation>
+    </message>
+    <message>
+        <source>Remote control</source>
+        <translation>Fernsteuerung</translation>
+    </message>
+    <message>
+        <source>Smart charging</source>
+        <translation>Intelligentes Laden</translation>
+    </message>
+    <message>
+        <source>Second cleaning</source>
+        <translation>Zweite Reinigung</translation>
+    </message>
+    <message>
+        <source>Spot cleaning</source>
+        <translation>Punktreinigung</translation>
+    </message>
+    <message>
+        <source>Waiting for a task</source>
+        <translation>Wartet auf einen Auftrag</translation>
+    </message>
+    <message>
+        <source>Cleaning the station</source>
+        <translation>Stationsreinigung</translation>
+    </message>
+    <message>
+        <source>Returning to drain</source>
+        <translation>Fährt zum Abpumpen</translation>
+    </message>
+    <message>
+        <source>Draining</source>
+        <translation>Pumpt Wasser ab</translation>
+    </message>
+    <message>
+        <source>Draining water</source>
+        <translation>Pumpt Wasser automatisch ab</translation>
+    </message>
+    <message>
+        <source>Emptying</source>
+        <translation>Leert den Behälter</translation>
+    </message>
+    <message>
+        <source>Drying the dust bag</source>
+        <translation>Trocknet den Staubbeutel</translation>
+    </message>
+    <message>
+        <source>Drying the dust bag paused</source>
+        <translation>Trocknen des Staubbeutels pausiert</translation>
+    </message>
+    <message>
+        <source>Running a shortcut</source>
+        <translation>Führt eine Kurzwahl aus</translation>
+    </message>
+    <message>
+        <source>Changing the mops</source>
+        <translation>Wechselt die Mopps</translation>
+    </message>
+    <message>
+        <source>Attaching the mops</source>
+        <translation>Bringt die Mopps an</translation>
+    </message>
+    <message>
+        <source>Removing the mops</source>
+        <translation>Legt die Mopps ab</translation>
+    </message>
+    <message>
+        <source>Entering the station</source>
+        <translation>Fährt in die Station</translation>
+    </message>
+    <message>
+        <source>Leaving the station</source>
+        <translation>Verlässt die Station</translation>
+    </message>
+    <message>
+        <source>Not charging</source>
+        <translation>Lädt nicht</translation>
+    </message>
+    <message>
+        <source>Returning to charge</source>
+        <translation>Fährt zum Laden</translation>
+    </message>
+    <message>
+        <source>Returning to dry the mops</source>
+        <translation>Fährt zum Mopptrocknen</translation>
+    </message>
+    <message>
+        <source>Quiet</source>
+        <translation>Leise</translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation>Standard</translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation>Stark</translation>
+    </message>
+    <message>
+        <source>Turbo</source>
+        <translation>Turbo</translation>
+    </message>
+    <message>
+        <source>Main brush</source>
+        <translation>Hauptbürste</translation>
+    </message>
+    <message>
+        <source>Side brush</source>
+        <translation>Seitenbürste</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation>Sensoren</translation>
+    </message>
+    <message>
+        <source>Mop pads</source>
+        <translation>Mopp-Pads</translation>
+    </message>
+    <message>
+        <source>Wheels are in the air</source>
+        <translation>Räder hängen in der Luft</translation>
+    </message>
+    <message>
+        <source>Check the cliff sensors</source>
+        <translation>Absturzsensoren prüfen</translation>
+    </message>
+    <message>
+        <source>Bumper is stuck</source>
+        <translation>Stoßfänger klemmt</translation>
+    </message>
+    <message>
+        <source>Robot is tilted</source>
+        <translation>Roboter steht schräg</translation>
+    </message>
+    <message>
+        <source>Dust box is missing</source>
+        <translation>Staubbehälter fehlt</translation>
+    </message>
+    <message>
+        <source>Water tank is empty</source>
+        <translation>Wassertank ist leer</translation>
+    </message>
+    <message>
+        <source>Dust box is full</source>
+        <translation>Staubbehälter ist voll</translation>
+    </message>
+    <message>
+        <source>Main brush is blocked</source>
+        <translation>Hauptbürste ist blockiert</translation>
+    </message>
+    <message>
+        <source>Left wheel is blocked</source>
+        <translation>Linkes Rad ist blockiert</translation>
+    </message>
+    <message>
+        <source>Right wheel is blocked</source>
+        <translation>Rechtes Rad ist blockiert</translation>
+    </message>
+    <message>
+        <source>Station not found</source>
+        <translation>Station nicht gefunden</translation>
+    </message>
+    <message>
+        <source>Battery is low</source>
+        <translation>Akku ist schwach</translation>
+    </message>
+    <message>
+        <source>Battery is low, switching off</source>
+        <translation>Akku ist schwach, schaltet sich ab</translation>
+    </message>
+    <message>
+        <source>Charging error</source>
+        <translation>Ladefehler</translation>
+    </message>
+    <message>
+        <source>Battery error</source>
+        <translation>Akkufehler</translation>
+    </message>
+    <message>
+        <source>Path is blocked</source>
+        <translation>Weg ist versperrt</translation>
+    </message>
+    <message>
+        <source>Blocked by an obstacle</source>
+        <translation>Durch ein Hindernis blockiert</translation>
+    </message>
+    <message>
+        <source>Filter is blocked or wet</source>
+        <translation>Filter ist verstopft oder nass</translation>
+    </message>
+    <message>
+        <source>Laser sensor error</source>
+        <translation>Fehler am Lasersensor</translation>
+    </message>
+    <message>
+        <source>Laser sensor is blocked</source>
+        <translation>Lasersensor ist blockiert</translation>
+    </message>
+    <message>
+        <source>Robot is in a no-go zone</source>
+        <translation>Roboter steht in einer Sperrzone</translation>
+    </message>
+    <message>
+        <source>Target cannot be reached</source>
+        <translation>Ziel ist nicht erreichbar</translation>
+    </message>
+    <message>
+        <source>Remove the mops</source>
+        <translation>Mopps abnehmen</translation>
+    </message>
+    <message>
+        <source>A mop has come off</source>
+        <translation>Ein Mopp hat sich gelöst</translation>
+    </message>
+    <message>
+        <source>A mop does not turn</source>
+        <translation>Ein Mopp dreht sich nicht</translation>
+    </message>
+    <message>
+        <source>Mops could not be attached</source>
+        <translation>Mopps konnten nicht angebracht werden</translation>
+    </message>
+    <message>
+        <source>Check the mops</source>
+        <translation>Sitz der Mopps prüfen</translation>
+    </message>
+    <message>
+        <source>Mops are missing</source>
+        <translation>Mopps fehlen</translation>
+    </message>
+    <message>
+        <source>Mops not detected</source>
+        <translation>Mopps nicht erkannt</translation>
+    </message>
+    <message>
+        <source>Dirty water tank is missing</source>
+        <translation>Schmutzwassertank fehlt</translation>
+    </message>
+    <message>
+        <source>Dirty water tank is full</source>
+        <translation>Schmutzwassertank ist voll</translation>
+    </message>
+    <message>
+        <source>Check the dirty water tank</source>
+        <translation>Schmutzwassertank prüfen</translation>
+    </message>
+    <message>
+        <source>Dirty water tank is blocked</source>
+        <translation>Schmutzwassertank ist verstopft</translation>
+    </message>
+    <message>
+        <source>Dirty water pump error</source>
+        <translation>Fehler an der Schmutzwasserpumpe</translation>
+    </message>
+    <message>
+        <source>Check the clean water tank</source>
+        <translation>Frischwassertank prüfen</translation>
+    </message>
+    <message>
+        <source>Clean water tank is empty</source>
+        <translation>Frischwassertank ist leer</translation>
+    </message>
+    <message>
+        <source>Dust bag is full or the duct is blocked</source>
+        <translation>Staubbeutel ist voll oder der Luftkanal verstopft</translation>
+    </message>
+    <message>
+        <source>Lid of the station is open or the dust bag is missing</source>
+        <translation>Stationsdeckel ist offen oder der Staubbeutel fehlt</translation>
+    </message>
+    <message>
+        <source>Dust bag is full</source>
+        <translation>Staubbeutel ist voll</translation>
+    </message>
+    <message>
+        <source>Clean the washboard</source>
+        <translation>Waschplatte reinigen</translation>
+    </message>
+    <message>
+        <source>Fill up the clean water tank</source>
+        <translation>Frischwassertank auffüllen</translation>
+    </message>
+    <message>
+        <source>Water level in the station is too high</source>
+        <translation>Wasserstand in der Station ist zu hoch</translation>
+    </message>
+    <message>
+        <source>Water level in the washboard is too high</source>
+        <translation>Wasserstand in der Waschplatte ist zu hoch</translation>
+    </message>
+    <message>
+        <source>Washboard does not work</source>
+        <translation>Waschplatte funktioniert nicht</translation>
+    </message>
+    <message>
+        <source>Draining failed</source>
+        <translation>Abpumpen fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Washing the mops failed</source>
+        <translation>Moppwäsche fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>No mops in the station</source>
+        <translation>Keine Mopps in der Station</translation>
+    </message>
+    <message>
+        <source>Station has no power</source>
+        <translation>Station hat keinen Strom</translation>
+    </message>
+    <message>
+        <source>Station error</source>
+        <translation>Fehler an der Station</translation>
+    </message>
+    <message>
+        <source>Could not return to the station</source>
+        <translation>Rückkehr zur Station fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Robot is stuck</source>
+        <translation>Roboter hängt fest</translation>
+    </message>
+    <message>
+        <source>Stuck under furniture</source>
+        <translation>Hängt unter Möbeln fest</translation>
+    </message>
+    <message>
+        <source>Stuck in a narrow passage</source>
+        <translation>Hängt in einer engen Stelle fest</translation>
+    </message>
+    <message>
+        <source>Stuck on a threshold</source>
+        <translation>Hängt an einer Schwelle fest</translation>
+    </message>
+    <message>
+        <source>Stuck in a low area</source>
+        <translation>Hängt in einem niedrigen Bereich fest</translation>
+    </message>
+    <message>
+        <source>Stuck on a ramp</source>
+        <translation>Hängt an einer Rampe fest</translation>
+    </message>
+    <message>
+        <source>Stuck at an obstacle</source>
+        <translation>Hängt an einem Hindernis fest</translation>
+    </message>
+    <message>
+        <source>Stuck on a slippery surface</source>
+        <translation>Hängt auf rutschigem Boden fest</translation>
+    </message>
+    <message>
+        <source>Stuck on a carpet</source>
+        <translation>Hängt auf einem Teppich fest</translation>
+    </message>
+    <message>
+        <source>Stuck in a curtain</source>
+        <translation>Hängt an einem Vorhang fest</translation>
+    </message>
+    <message>
+        <source>Floor is slippery</source>
+        <translation>Boden ist rutschig</translation>
+    </message>
+    <message>
+        <source>Internal error of the robot</source>
+        <translation>Interner Fehler des Roboters</translation>
+    </message>
+    <message>
+        <source>Unknown error</source>
+        <translation>Unbekannter Fehler</translation>
+    </message>
+    <message>
+        <source>Unknown warning</source>
+        <translation>Unbekannte Warnung</translation>
+    </message>
+    <message>
+        <source>Sweep</source>
+        <translation>Saugen</translation>
+    </message>
+    <message>
+        <source>Mop</source>
+        <translation>Wischen</translation>
+    </message>
+    <message>
+        <source>Sweep and mop</source>
+        <translation>Saugen und wischen</translation>
+    </message>
+    <message>
+        <source>Mop after sweeping</source>
+        <translation>Wischen nach dem Saugen</translation>
+    </message>
+</context>
+<context>
+    <name>RobotsPage</name>
+    <message>
+        <source>Choose robot</source>
+        <translation>Roboter wählen</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Offline</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Refresh automatically</source>
+        <translation>Automatisch aktualisieren</translation>
+    </message>
+    <message>
+        <source>Only while the app is visible</source>
+        <translation>Nur solange die App sichtbar ist</translation>
+    </message>
+    <message>
+        <source>every %1 seconds</source>
+        <translation>alle %1 Sekunden</translation>
+    </message>
+    <message>
+        <source>Time to cancel before starting</source>
+        <translation>Bedenkzeit vor dem Start</translation>
+    </message>
+    <message>
+        <source>A new cleaning of the whole home only starts after a few seconds. Continuing a paused one is not delayed.</source>
+        <translation>Eine neue Reinigung der ganzen Wohnung beginnt erst nach einigen Sekunden. Das Fortsetzen nach einer Pause wird nicht verzögert.</translation>
+    </message>
+</context>
+<context>
+    <name>StatusPage</name>
+    <message>
+        <source>About</source>
+        <translation>Info</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation>Abmelden</translation>
+    </message>
+    <message>
+        <source>Choose robot</source>
+        <translation>Roboter wählen</translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>As of %1</source>
+        <translation>Stand %1</translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation>Offline</translation>
+    </message>
+    <message>
+        <source>Reading status…</source>
+        <translation>Status wird gelesen …</translation>
+    </message>
+    <message>
+        <source>Error %1: %2</source>
+        <translation>Fehler %1: %2</translation>
+    </message>
+    <message>
+        <source>Battery %1</source>
+        <translation>Akku %1</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation>Weiter</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>To station</source>
+        <translation>Station</translation>
+    </message>
+    <message>
+        <source>Locate</source>
+        <translation>Orten</translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation>Fläche</translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modus</translation>
+    </message>
+    <message>
+        <source>Suction</source>
+        <translation>Saugstufe</translation>
+    </message>
+    <message>
+        <source>Mop station</source>
+        <translation>Mopp-Station</translation>
+    </message>
+    <message>
+        <source>Consumables: %1 %2 %</source>
+        <translation>Verschleißteile: %1 %2 %</translation>
+    </message>
+</context>
+<context>
+    <name>cleanfish</name>
+    <message>
+        <source>Starting the cleaning</source>
+        <translation>Reinigung wird gestartet</translation>
+    </message>
+    <message>
+        <source>The login has expired. Please log in again.</source>
+        <translation>Die Anmeldung ist abgelaufen. Bitte melde dich neu an.</translation>
+    </message>
+    <message>
+        <source>Login failed. Please check your credentials and the region. Do not try too often, the server might lock the account.</source>
+        <translation>Anmeldung fehlgeschlagen. Bitte prüfe Zugangsdaten und Region. Versuche es nicht zu oft, sonst sperrt der Server womöglich das Konto.</translation>
+    </message>
+    <message>
+        <source>Your login is stored encrypted. After a restart of the phone you have to release it once. Sailfish OS then asks for the device lock.</source>
+        <translation>Deine Anmeldung ist verschlüsselt gespeichert. Nach einem Neustart des Telefons musst du sie einmal freigeben. Sailfish OS fragt dann nach der Gerätesperre.</translation>
+    </message>
+    <message>
+        <source>The saved login was not released. Try again or log in with your password.</source>
+        <translation>Die gespeicherte Anmeldung wurde nicht freigegeben. Versuche es noch einmal oder melde dich mit deinem Passwort an.</translation>
+    </message>
+    <message>
+        <source>The login could not be saved. You have to log in again after closing the app.</source>
+        <translation>Die Anmeldung konnte nicht gespeichert werden. Nach dem Schließen der App musst du dich neu anmelden.</translation>
+    </message>
+    <message>
+        <source>The saved login could not be deleted. The app does not use it any more.</source>
+        <translation>Die gespeicherte Anmeldung konnte nicht gelöscht werden. Die App verwendet sie nicht mehr.</translation>
+    </message>
+    <message>
+        <source>There is no robot vacuum in this account.</source>
+        <translation>In diesem Konto gibt es keinen Saugroboter.</translation>
+    </message>
+    <message>
+        <source>No connection to the server.</source>
+        <translation>Keine Verbindung zum Server.</translation>
+    </message>
+    <message>
+        <source>Too many requests. Please wait a while.</source>
+        <translation>Zu viele Anfragen. Bitte warte eine Weile.</translation>
+    </message>
+    <message>
+        <source>The robot does not answer. Is it switched on and online?</source>
+        <translation>Der Roboter antwortet nicht. Ist er eingeschaltet und online?</translation>
+    </message>
+    <message>
+        <source>This is not possible in the current state of the robot.</source>
+        <translation>Das ist im aktuellen Zustand des Roboters nicht möglich.</translation>
+    </message>
+    <message>
+        <source>The robot refused the command.</source>
+        <translation>Der Roboter hat den Befehl abgelehnt.</translation>
+    </message>
+    <message>
+        <source>It is unclear whether the robot received the command. Please check the robot before you try again.</source>
+        <translation>Es ist unklar, ob der Befehl beim Roboter angekommen ist. Bitte sieh nach, bevor du es noch einmal versuchst.</translation>
+    </message>
+    <message>
+        <source>The server reported an error.</source>
+        <translation>Der Server hat einen Fehler gemeldet.</translation>
+    </message>
+    <message>
+        <source>Internal error. See the system log for details.</source>
+        <translation>Interner Fehler. Einzelheiten stehen im Systemprotokoll.</translation>
+    </message>
+</context>
+</TS>

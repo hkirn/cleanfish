@@ -4,11 +4,17 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Stand: frühe Version 0.0.3.** Sie meldet sich an der Dreamehome-Cloud an, zeigt
+**Stand: frühe Version 0.0.4.** Sie meldet sich an der Dreamehome-Cloud an, zeigt
 Status und Verschleißteile deiner Roboter und kann sie starten, pausieren, stoppen, orten
 und zur Station schicken. *Start* reinigt die ganze Wohnung mit den aktuellen
 Einstellungen des Roboters.
-Ohne Konto wählst du auf der Anmeldeseite *Try with a demo robot*. Sie speichert nichts: Passwort und Tokens liegen nur im Arbeitsspeicher, solange die App läuft.
+Ohne Konto wählst du auf der Anmeldeseite *Mit Demo-Roboter
+ausprobieren*.
+
+Mit *Angemeldet bleiben* speichert die App die Tokens der Anmeldung verschlüsselt in
+Sailfish Secrets, aber nie das Passwort. Nach einem Neustart des Telefons musst du sie
+einmal mit der Gerätesperre freigeben. *Abmelden* löscht sie. Die App gibt es auf Deutsch
+und Englisch.
 
 ## Aufbau
 | Pfad | Inhalt |

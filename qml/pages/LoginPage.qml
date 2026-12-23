@@ -1,7 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 
-/* Login with the account of the manufacturer's app. Nothing is stored. */
+/* Login with the account of the manufacturer's app or with the saved login. */
 Page {
     id: page
     allowedOrientations: Orientation.All
@@ -15,7 +15,7 @@ Page {
         if (!complete) return
         Qt.inputMethod.hide()
         app.login("dreame", { username: user.text, password: password.text,
-                              region: regions[region.currentIndex] })
+                              region: regions[region.currentIndex] }, keep.checked)
     }
 
     SilicaFlickable {
@@ -26,16 +26,34 @@ Page {
             MenuItem {
                 enabled: app.ready && !app.busy
                 text: qsTr("Try with a demo robot")
-                onClicked: app.login("demo", {})
+                onClicked: app.login("demo", {}, false)
             }
         }
 
         Column {
             id: column
             width: parent.width
+            visible: !app.restoring
             spacing: Theme.paddingMedium
 
             PageHeader { title: qsTr("Log in") }
+
+            // the saved login could not be used: explain it and offer to try again
+            Label {
+                visible: app.savedLogin && text.length > 0
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                wrapMode: Text.Wrap
+                color: Theme.highlightColor
+                text: app.errorMessage
+            }
+            Button {
+                visible: app.savedLogin
+                enabled: app.ready && !app.busy
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Use saved login")
+                onClicked: app.restore(true)
+            }
 
             Label {
                 x: Theme.horizontalPageMargin
@@ -43,12 +61,12 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: qsTr("Use the account of the Dreamehome app. This test version stores " +
-                           "nothing: you have to log in again after closing it.")
+                text: qsTr("Use the account of the Dreamehome app.")
             }
 
             TextField {
                 id: user
+                text: app.account.username || ""
                 label: qsTr("E-mail address or phone number")
                 placeholderText: label
                 inputMethodHints: Qt.ImhEmailCharactersOnly | Qt.ImhNoAutoUppercase
@@ -67,6 +85,7 @@ Page {
             ComboBox {
                 id: region
                 label: qsTr("Region")
+                currentIndex: Math.max(0, page.regions.indexOf(app.account.region))
                 menu: ContextMenu {
                     MenuItem { text: qsTr("Europe") }
                     MenuItem { text: qsTr("USA") }
@@ -76,8 +95,16 @@ Page {
                 }
             }
 
+            TextSwitch {
+                id: keep
+                checked: true
+                text: qsTr("Stay logged in")
+                description: qsTr("Stores the login encrypted in Sailfish Secrets, but never " +
+                                  "your password.")
+            }
+
             Label {
-                visible: text.length > 0
+                visible: !app.savedLogin && text.length > 0
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 wrapMode: Text.Wrap
@@ -99,5 +126,10 @@ Page {
             }
         }
         VerticalScrollDecorator { }
+    }
+
+    BusyLabel {
+        running: app.restoring
+        text: qsTr("Logging in…")
     }
 }

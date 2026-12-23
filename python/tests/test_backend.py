@@ -1,5 +1,9 @@
 """Tests of the backend with a provider made for them; no network, no account."""
 
+import json
+import pathlib
+import tempfile
+import threading
 import time
 import unittest
 
@@ -7,7 +11,9 @@ import common  # noqa: F401 - sets the import paths
 from cleanfish import backend
 from cleanfish.core import errors
 from cleanfish.core.models import Command, Robot, RobotStatus
+from cleanfish.config import Config
 from cleanfish.core.provider import RobotProvider
+from cleanfish.secretstore import SecretsError, SecretsLockedError
 
 ALL = frozenset(Command)
 
@@ -17,10 +23,12 @@ class FakeProvider(RobotProvider):
 
     id = "fake"
     last = None
+    next_error = None           # raised by robots() of the next providers
 
-    def __init__(self, settings):
+    def __init__(self, settings, on_login=None):
         """Remember the settings."""
         FakeProvider.last = self
+        self.on_login = on_login
         self.settings = settings
         self.error = None           # raised by every request
         self.run_error = None       # raised by commands
@@ -35,10 +43,18 @@ class FakeProvider(RobotProvider):
             self.list = []
 
     async def robots(self):
-        """Return the robots or fail."""
+        """Return the robots or fail; the login works before that."""
+        if self.settings.get("password") != "wrong":
+            self.renew("first")
+        if FakeProvider.next_error:
+            raise FakeProvider.next_error
         if self.error:
             raise self.error
         return self.list
+
+    def renew(self, token):
+        """Report new tokens."""
+        self.on_login({"username": "me", "region": "eu", "session": token})
 
     async def status(self, robot):
         """Return a status that contains the robot id."""
@@ -58,15 +74,76 @@ class FakeProvider(RobotProvider):
         self.closed = True
 
 
-class BackendTest(unittest.TestCase):
-    """Events and rules of the backend."""
+class DemoLike(FakeProvider):
+    """Provider without a login to save."""
+
+    has_login = False
+
+
+class FakeStore:
+    """Replacement for Sailfish Secrets."""
+
+    def __init__(self):
+        """Start empty and released."""
+        self.value, self.locked, self.error = None, False, None
+        self.written = []
+        self.gate = threading.Event()
+        self.gate.set()
+
+    def read(self, ask):
+        """Return the value; asking releases it."""
+        if self.error:
+            raise self.error
+        if self.locked and not ask:
+            raise SecretsLockedError("locked", 60)
+        self.locked = False
+        return self.value
+
+    def write(self, value):
+        """Replace the value."""
+        self.gate.wait(5)
+        if self.error:
+            raise self.error
+        self.value = value
+        self.written.append(json.loads(value)["settings"]["session"])
+
+    def delete(self):
+        """Delete the value."""
+        if self.error:
+            raise self.error
+        self.value = None
+
+
+class Base(unittest.TestCase):
+    """Runs a backend."""
 
     def setUp(self):
         """Start a backend that collects its events."""
-        self.events = []
-        self.backend = backend.Backend(lambda *e: self.events.append(e), {"fake": FakeProvider})
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = pathlib.Path(folder.name) / "sub" / "settings.json"
+        self.store = FakeStore()
+        FakeProvider.next_error = None
+        self.start()
+
+    def start(self):
+        """Start a backend, also as a restart of the app."""
+        self.events = events = []
+        self.backend = backend.Backend(
+            lambda *e: events.append(e), {"fake": FakeProvider, "demo": DemoLike},
+            Config(self.path), self.store)
         self.backend.follow_up_delay = 60       # not during a test
-        self.addCleanup(self.backend.shutdown)
+        self.addCleanup(self.stop, self.backend)
+
+    def stop(self, old=None):
+        """Close the app.
+
+        Args:
+            old: Backend to stop, None = the current one.
+        """
+        old = old or self.backend
+        if old._thread.is_alive():
+            old.shutdown()
 
     def do(self, name, *args):
         """Run an operation and return its events without busy.
@@ -77,13 +154,31 @@ class BackendTest(unittest.TestCase):
         """
         self.events.clear()
         getattr(self.backend, name)(*args).result(5)
-        self.assertEqual((self.events[0], self.events[-1]), (("busy", True), ("busy", False)))
-        return self.events[1:-1]
+        # storing the login runs independently and may report in between
+        events = [e for e in list(self.events)
+                  if e not in (("savedLogin", True), ("error", "not_saved", "save"))]
+        self.assertEqual((events[0], events[-1]), (("busy", True), ("busy", False)))
+        return events[1:-1]
 
-    def login(self):
+    def login(self, keep=False):
         """Log in and return the provider."""
-        self.do("login", "fake", {})
+        self.do("login", "fake", {}, keep)
         return FakeProvider.last
+
+    def wait_for(self, condition):
+        """Wait until a background task has done its work.
+
+        Args:
+            condition: Function that returns true then.
+        """
+        end = time.monotonic() + 3
+        while not condition():
+            self.assertLess(time.monotonic(), end, "timeout")
+            time.sleep(0.005)
+
+
+class BackendTest(Base):
+    """Events and rules of the backend."""
 
     def test_login_select_status(self):
         """Login selects the first robot; another one can be selected."""
@@ -164,9 +259,155 @@ class BackendTest(unittest.TestCase):
         """Logout closes the provider; a new login replaces an old one."""
         first, second = self.login(), self.login()
         self.assertTrue(first.closed)
-        self.assertEqual(self.do("logout"), [("loggedOut",)])
+        self.assertEqual(self.do("logout")[0], ("loggedOut",))
         self.assertTrue(second.closed)
         self.assertEqual(self.do("refresh"), [])
+
+
+class SavedLoginTest(Base):
+    """Staying logged in."""
+
+    def renew(self, token):
+        """Let the provider report new tokens, as during a request."""
+        self.backend._loop.call_soon_threadsafe(FakeProvider.last.renew, token)
+
+    def test_restart(self):
+        """The login and the robot survive a restart; the password is never stored."""
+        self.do("login", "fake", {"password": "pw"}, True)
+        self.do("select_robot", "b")
+        self.stop()
+        self.assertNotIn("pw", self.store.value)
+        self.assertNotIn("first", self.path.read_text())
+        self.assertEqual(self.path.stat().st_mode & 0o777, 0o600)
+        self.start()
+        self.assertTrue(self.backend.config["saved_login"])
+        events = self.do("restore", False)
+        self.assertEqual(events[1][1]["id"], "b")
+        self.assertEqual(FakeProvider.last.settings["session"], "first")
+
+    def test_renewal(self):
+        """New tokens are stored at once, the last ones win, closing waits for them."""
+        self.login(True)
+        self.wait_for(lambda: self.store.written == ["first"])
+        self.store.gate.clear()
+        for token in ("second", "third", "fourth"):
+            self.renew(token)
+        threading.Timer(0.2, self.store.gate.set).start()
+        self.stop()
+        self.assertEqual(json.loads(self.store.value)["settings"]["session"], "fourth")
+
+    def test_renewal_without_connection(self):
+        """Tokens renewed during a failed start are kept and used for the next try."""
+        self.login(True)
+        self.stop()
+        self.start()
+        FakeProvider.next_error = errors.NoConnectionError()
+        self.store.value = self.store.value.replace("first", "old")
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("restore", False)[-1], ("error", "no_connection", "restore"))
+        self.wait_for(lambda: "first" in self.store.value)
+        FakeProvider.next_error = None
+        self.assertEqual(self.do("restore", False)[0][0], "loggedIn")
+        self.assertEqual(FakeProvider.last.settings["session"], "first")
+
+    def test_locked(self):
+        """The device lock is only asked for if the user wants it."""
+        self.login(True)
+        self.stop()
+        self.store.locked = True
+        self.start()
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("restore", False), [("error", "locked", "restore")])
+        self.assertEqual(self.do("restore", True)[0][0], "loggedIn")
+
+    def test_refused_release(self):
+        """A refused release keeps the stored login."""
+        self.login(True)
+        self.stop()
+        self.start()
+        self.store.error = SecretsError("refused", 1)
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("restore", True), [("error", "not_released", "restore")])
+        self.store.error = None
+        self.assertEqual(self.do("restore", True)[0][0], "loggedIn")
+
+    def test_expired(self):
+        """A refused session is deleted, the form gets user name and region."""
+        self.login(True)
+        self.wait_for(lambda: self.store.written)
+        FakeProvider.last.error = errors.LoginError()
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            events = self.do("refresh")
+        self.assertEqual(events, [("account", {"username": "me", "region": "eu"}),
+                                  ("savedLogin", False), ("error", "auth", "refresh")])
+        self.assertIsNone(self.store.value)
+        self.assertFalse(self.backend.config["saved_login"])
+
+    def test_not_saved(self):
+        """Without Sailfish Secrets the app works until it is closed."""
+        self.store.error = SecretsError("missing")
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.login(True)
+            self.wait_for(lambda: ("error", "not_saved", "save") in self.events)
+        self.assertEqual(self.do("refresh")[0][0], "status")
+        self.assertFalse(self.backend.config["saved_login"])
+
+    def test_not_wanted(self):
+        """Without the option nothing is stored and an older login is deleted."""
+        self.login()
+        self.renew("second")
+        self.assertEqual(self.do("refresh")[0][0], "status")
+        self.assertIsNone(self.store.value)
+        self.login(True)
+        self.wait_for(lambda: self.store.value)
+        self.login()
+        self.assertIsNone(self.store.value)
+
+    def test_logout(self):
+        """Logout deletes the login, also while it is being stored."""
+        self.login(True)
+        self.wait_for(lambda: self.store.written)
+        self.store.gate.clear()
+        self.renew("second")
+        threading.Timer(0.1, self.store.gate.set).start()
+        self.assertEqual(self.do("logout")[0], ("loggedOut",))
+        self.assertIsNone(self.store.value)
+        self.assertFalse(self.backend.config["saved_login"])
+
+    def test_demo(self):
+        """Trying the demo neither stores nor deletes a login."""
+        self.login(True)
+        self.stop()
+        self.start()
+        self.do("login", "demo", {}, True)
+        self.assertEqual(self.do("logout"), [("loggedOut",)])
+        self.assertEqual(len(self.store.written), 1)
+        self.assertEqual(self.do("restore", False)[0][0], "loggedIn")
+
+    def test_damaged(self):
+        """An unusable or missing login leads to the login page."""
+        for value, expected in (("[]", ("error", "not_released", "restore")),
+                                (None, ("loggedOut",))):
+            self.store.value = value
+            self.backend.config.set("saved_login", True)
+            events = self.do("restore", False)
+            self.assertEqual(events, [("savedLogin", False), expected])
+
+
+class ConfigTest(Base):
+    """The settings file."""
+
+    def test_values(self):
+        """Only known settings of the right type are accepted, damage is survived."""
+        config = Config(self.path)
+        config.set("interval", 60)
+        self.assertEqual(Config(self.path)["interval"], 60)
+        for name, value in (("interval", "60"), ("confirm_start", 1), ("other", 1)):
+            with self.assertRaises(ValueError):
+                config.set(name, value)
+        for text in ("{", "[]", '{"interval": "x"}'):
+            self.path.write_text(text)
+            self.assertEqual(Config(self.path)["interval"], 15)
 
 
 if __name__ == "__main__":

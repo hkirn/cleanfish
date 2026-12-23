@@ -1,10 +1,12 @@
 """Tests of the Dreame and the demo provider; no network, no account."""
 
 import asyncio
+import time
 import unittest
 
 import common  # noqa: F401 - sets the import paths
 import dreame_client
+import httpx
 from cleanfish.core import errors
 from cleanfish.core.models import Command, Robot
 from cleanfish.providers.demo import SPEED, DemoProvider
@@ -18,7 +20,7 @@ LOCATE = {Command.LOCATE}
 class FakeCloud:
     """Replacement for DreameCloud."""
 
-    def __init__(self, username, password, *, region):
+    def __init__(self, username, password, *, region, session, on_session):
         """Remember the login data."""
         self.login_data = (username, password, region)
         self.error = None
@@ -49,7 +51,7 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         """Create a provider with a fake client."""
         self.provider = DreameProvider(
-            {"username": " me ", "password": "pw", "region": "eu"}, FakeCloud)
+            {"username": " me ", "password": "pw", "region": "eu"}, client=FakeCloud)
         self.cloud = self.provider._cloud
         [self.robot] = await self.provider.robots()
 
@@ -113,13 +115,61 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
         self.assertLessEqual(dreame._STATION_BUSY, set(codes.STATION_STATES.values()))
 
 
+class RenewalTest(unittest.IsolatedAsyncioTestCase):
+    """Continuing with stored tokens, with the real library and a simulated server."""
+
+    async def restore(self, answer):
+        """Start with an expired session and list the robots.
+
+        Args:
+            answer: HTTP answer to the renewal.
+
+        Returns:
+            Logins reported by the provider and bodies of the login requests.
+        """
+        saved, bodies = [], []
+
+        def server(request):
+            """Answer renewal and device list."""
+            if b"grant_type" in request.content:
+                bodies.append(request.content.decode())
+                return answer
+            return httpx.Response(200, json={"code": 0, "data": {"page": {"records": []}}})
+
+        old = dreame_client.Session("a1", "r1", time.time() - 9999, "eu").to_dict()
+        provider = DreameProvider(
+            {"username": "me", "region": "eu", "session": old}, saved.append,
+            lambda *a, **k: dreame_client.DreameCloud(
+                *a, **k, transport=httpx.MockTransport(server)))
+        try:
+            await provider.robots()
+        finally:
+            await provider.close()
+            self.assertEqual(len(bodies), 1)
+            self.assertIn("r1", bodies[0])
+        return saved
+
+    async def test_renewal(self):
+        """The new tokens are reported in a form that a new provider accepts."""
+        [saved] = await self.restore(httpx.Response(
+            200, json={"access_token": "a2", "refresh_token": "r2", "expires_in": 7200}))
+        self.assertEqual((saved["username"], saved["session"]["refresh_token"]), ("me", "r2"))
+        self.assertNotIn("password", saved)
+        await DreameProvider(saved).close()
+
+    async def test_expired(self):
+        """A refused renewal means a new login."""
+        with self.assertRaises(errors.LoginError):
+            await self.restore(httpx.Response(401, json={}))
+
+
 class DemoTest(unittest.TestCase):
     """The simulated robots."""
 
     def test_cleaning(self):
         """A cleaning runs through all states."""
         clock = [100.0]
-        provider = DemoProvider({}, lambda: clock[0])
+        provider = DemoProvider({}, clock=lambda: clock[0])
         robot, _ = asyncio.run(provider.robots())
 
         def after(minutes):

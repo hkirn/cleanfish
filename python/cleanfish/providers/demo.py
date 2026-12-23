@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import time
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from cleanfish.core.models import Command, Robot, RobotStatus
 from cleanfish.core.provider import RobotProvider
@@ -94,14 +94,19 @@ class DemoProvider(RobotProvider):
     """Two robots that behave like real ones, only faster."""
 
     id = "demo"
+    has_login = False
 
     def __init__(
-        self, settings: dict[str, str], clock: Callable[[], float] = time.monotonic
+        self,
+        settings: dict[str, Any],
+        on_login: Callable[[dict[str, Any]], None] = lambda saved: None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         """Create the robots.
 
         Args:
             settings: Not used.
+            on_login: Not used.
             clock: Returns the time in s, replaced in tests.
         """
         self._clock = clock

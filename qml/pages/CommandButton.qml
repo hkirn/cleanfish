@@ -14,7 +14,7 @@ BackgroundItem {
     enabled: app.can(command)
     opacity: enabled || pending ? 1.0 : Theme.opacityLow
     _backgroundColor: "transparent"
-    onClicked: app.run(command)
+    onClicked: app.request(command)
 
     Rectangle {
         anchors.fill: parent

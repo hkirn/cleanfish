@@ -9,6 +9,13 @@ Page {
         anchors.fill: parent
         contentHeight: column.height + Theme.paddingLarge
 
+        PullDownMenu {
+            MenuItem {
+                text: qsTr("Licenses")
+                onClicked: pageStack.push(Qt.resolvedUrl("LicensesPage.qml"))
+            }
+        }
+
         Column {
             id: column
             width: parent.width

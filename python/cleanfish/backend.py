@@ -12,27 +12,43 @@ event            payload
 ``status``       (dict, see core.models.RobotStatus)
 ``commandDone``  (str command) the robot has confirmed it
 ``loggedOut``    ()
+``account``      (dict username, region) of a saved login that has expired
+``savedLogin``   (bool exists) whether a login is stored for the next start
 ``error``        (str code, str operation), codes see core.errors, or "internal";
-                 operation: "login", "select", "refresh", "logout" or a command
+                 operation: "login", "restore", "select", "refresh", "logout",
+                 "save" or a command
 ===============  ===========================================================
 
-Nothing is stored: password and tokens only exist in memory.
+The password only exists in memory. If the user wants to stay logged in, the
+tokens are stored in Sailfish Secrets. Every renewal replaces them, so the new ones
+are written at once, independent of the running operation.
 """
 
 from __future__ import annotations
 
 import asyncio
+import json
 import logging
 import platform
 import threading
 import time
 from typing import TYPE_CHECKING, Any
 
-from cleanfish import __version__
-from cleanfish.core.errors import NoRobotError, NotAllowedError, RobotError
+from cleanfish import __version__, licenses
+from cleanfish.config import Config
+from cleanfish.core.errors import (
+    LoginError,
+    LoginLockedError,
+    NoRobotError,
+    NotAllowedError,
+    NotReleasedError,
+    NotSavedError,
+    RobotError,
+)
 from cleanfish.core.models import Command
 from cleanfish.providers import PROVIDERS
 from cleanfish.providers.dreame import LIBRARY_VERSION
+from cleanfish.secretstore import SecretsError, SecretsLockedError, SecretStore
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine
@@ -68,15 +84,26 @@ class Backend:
         self,
         send: Callable[..., None] = _send_to_qml,
         providers: dict[str, type[RobotProvider]] = PROVIDERS,
+        config: Config | None = None,
+        store: SecretStore | None = None,
     ) -> None:
         """Start the background loop.
 
         Args:
             send: Called as ``send(event, *payload)`` from the background thread.
             providers: Id -> provider class, replaced in tests.
+            config: Settings, None = the ones of the app.
+            store: Protected storage, None = Sailfish Secrets.
         """
         self._send = send
         self._providers = providers
+        self.config = config or Config()
+        self._store = store or SecretStore()
+        self._keep = False                      # store the current login
+        self._login_data: str | None = None     # newest login as JSON
+        self._stored: str | None = None         # what the storage contains, if known
+        self._store_lock = asyncio.Lock()       # one access to the storage at a time
+        self._saving: set[asyncio.Task[None]] = set()
         self._provider: RobotProvider | None = None
         self._robots: dict[str, Robot] = {}
         self._robot: Robot | None = None
@@ -109,28 +136,166 @@ class Backend:
                     code = error.code if isinstance(error, RobotError) else "internal"
                     LOG.warning("%s failed: %s", operation, type(error).__name__,
                                 exc_info=code == "internal")
+                    if isinstance(error, LoginError) and operation != "login":
+                        await self._expire()
                     self._send("error", code, operation)
                 finally:
                     self._send("busy", False)
 
         return asyncio.run_coroutine_threadsafe(run(), self._loop)
 
+    # ---- saved login -----------------------------------------------------
+    def _set_config(self, name: str, value: Any) -> None:
+        """Change a setting; a file that cannot be written is only logged.
+
+        Args:
+            name: Key of config.DEFAULTS.
+            value: New value.
+        """
+        try:
+            self.config.set(name, value)
+        except OSError as error:
+            LOG.warning("settings not written: %s", type(error).__name__)
+
+    def _login_changed(self, provider_id: str, saved: dict[str, Any]) -> None:
+        """Take over new tokens and store them if wanted.
+
+        Args:
+            provider_id: Key of the providers.
+            saved: Settings to continue with.
+        """
+        self._login_data = json.dumps({"provider": provider_id, "settings": saved})
+        if self._keep:
+            self._save_soon()
+
+    def _save_soon(self) -> None:
+        """Start storing the newest login; the user may have to release the storage."""
+        task = self._loop.create_task(self._save())
+        self._saving.add(task)
+        task.add_done_callback(self._saving.discard)
+
+    async def _save(self) -> None:
+        """Store the newest login unless that has happened or it was forgotten."""
+        async with self._store_lock:
+            data = self._login_data
+            if not self._keep or data is None or data == self._stored:
+                return
+            self._stored = None
+            try:
+                await asyncio.to_thread(self._store.write, data)
+            except SecretsError as error:
+                LOG.warning("login not stored: %s", error)
+                # what is still stored may contain tokens that no longer work
+                self._send("error", NotSavedError.code, "save")
+                return
+            self._stored = data
+            if self._keep:      # else a logout is waiting to delete it
+                self._set_config("saved_login", True)
+                self._send("savedLogin", True)
+
+    async def _forget(self) -> None:
+        """Delete the stored login.
+
+        Raises:
+            NotSavedError: It could not be deleted, but is not used any more.
+        """
+        self._keep = False
+        self._login_data = None
+        async with self._store_lock:
+            existed = self.config["saved_login"] or self._stored is not None
+            self._stored = None
+            self._set_config("saved_login", False)
+            self._send("savedLogin", False)
+            if existed:
+                try:
+                    await asyncio.to_thread(self._store.delete)
+                except SecretsError as error:
+                    LOG.warning("login not deleted: %s", error)
+                    raise NotSavedError from None
+
+    async def _expire(self) -> None:
+        """Forget a login that the server refuses, but let QML fill in the form."""
+        if self._login_data:
+            settings = json.loads(self._login_data)["settings"]
+            self._send("account", {k: settings.get(k, "") for k in ("username", "region")})
+        await self._close()
+        try:
+            await self._forget()
+        except NotSavedError:
+            pass    # already logged; the refused login is not used any more
+
+    async def _restore(self, ask: bool) -> None:
+        """Continue with the saved login.
+
+        Args:
+            ask: The system may ask for the device lock.
+
+        Raises:
+            LoginLockedError: It would have to ask, but must not.
+            NotReleasedError: The storage gave no login.
+        """
+        if self._login_data is None:    # else: a try before got no connection
+            try:
+                data = await asyncio.to_thread(self._store.read, ask)
+            except SecretsLockedError:
+                raise LoginLockedError from None
+            except SecretsError as error:
+                LOG.warning("login not read: %s", error)
+                raise NotReleasedError from None
+            if not data:
+                await self._forget()
+                self._send("loggedOut")
+                return
+            self._login_data = self._stored = data
+        try:
+            saved = json.loads(self._login_data)
+            provider_id, settings = saved["provider"], saved["settings"]
+            self._providers[provider_id]
+        except (ValueError, KeyError, TypeError):
+            await self._forget()
+            raise NotReleasedError from None
+        self._keep = True       # new tokens count from the first request on
+        await self._connect(provider_id, settings)
+
+    # ---- operations ------------------------------------------------------
     async def _close(self) -> None:
-        """Forget the login including password and tokens."""
+        """End the connection and forget the password."""
         provider, self._provider = self._provider, None
         self._robots, self._robot, self._status = {}, None, None
         if provider:
             await provider.close()
 
-    async def _login(self, provider_id: str, settings: dict[str, str]) -> None:
-        """Log in, list the robots and select the first one.
+    async def _login(self, provider_id: str, settings: dict[str, str], keep: bool) -> None:
+        """Log in with the login form.
 
         Args:
             provider_id: Key of the providers.
             settings: Values of the login form.
+            keep: Store the login after it has worked.
+        """
+        self._keep = False
+        self._login_data = None
+        await self._connect(provider_id, settings)
+        if not self._providers[provider_id].has_login:
+            return              # trying the demo keeps a saved login
+        if keep:
+            self._keep = True
+            self._save_soon()
+        elif self.config["saved_login"]:
+            data = self._login_data
+            await self._forget()
+            self._login_data = data
+
+    async def _connect(self, provider_id: str, settings: dict[str, Any]) -> None:
+        """List the robots and select the one shown last or the first one.
+
+        Args:
+            provider_id: Key of the providers.
+            settings: Login form or saved login.
         """
         await self._close()
-        provider = self._providers[provider_id](settings)
+        provider = self._providers[provider_id](
+            settings, lambda saved: self._login_changed(provider_id, saved))
         try:
             robots = await provider.robots()
             if not robots:
@@ -141,7 +306,7 @@ class Backend:
         self._provider = provider
         self._robots = {r.id: r for r in robots}
         self._send("loggedIn", [r.to_dict() for r in robots])
-        self._choose(robots[0])
+        self._choose(self._robots.get(self.config["robot"], robots[0]))
 
     def _choose(self, robot: Robot) -> None:
         """Make a robot the current one and forget the status of the old one.
@@ -159,6 +324,7 @@ class Backend:
             robot_id: Id from the list of ``loggedIn``.
         """
         self._choose(self._robots[robot_id])
+        self._set_config("robot", robot_id)
         await self._read_status()
 
     async def _read_status(self) -> None:
@@ -195,19 +361,34 @@ class Backend:
             self._loop.call_later(self.follow_up_delay, self.refresh)
 
     async def _logout(self) -> None:
-        """Forget the login and tell QML."""
+        """Forget the login, also the stored one, and tell QML."""
+        saves = self._provider is None or self._provider.has_login
         await self._close()
         self._send("loggedOut")
+        if saves:
+            await self._forget()
 
     # ---- called by QML ---------------------------------------------------
-    def login(self, provider_id: str, settings: dict[str, str]) -> Future[None]:
+    def login(
+        self, provider_id: str, settings: dict[str, str], keep: bool = False
+    ) -> Future[None]:
         """Log in; answers with ``loggedIn`` and ``robot`` or ``error``.
 
         Args:
             provider_id: "dreame" or "demo".
             settings: Values of the login form, see the provider.
+            keep: Stay logged in after the app is closed.
         """
-        return self._submit("login", self._login(provider_id, settings))
+        return self._submit("login", self._login(provider_id, settings, keep))
+
+    def restore(self, ask: bool) -> Future[None]:
+        """Continue with the saved login; answers like :meth:`login`.
+
+        Args:
+            ask: The system may ask for the device lock. Without it, the error
+                "locked" tells that this is necessary.
+        """
+        return self._submit("restore", self._restore(ask))
 
     def select_robot(self, robot_id: str) -> Future[None]:
         """Select a robot; answers with ``robot`` and ``status``.
@@ -235,7 +416,17 @@ class Backend:
         return self._submit("logout", self._logout())
 
     def shutdown(self) -> None:
-        """Stop the background loop when the app is closed."""
+        """Finish storing the login and stop the background loop."""
+
+        async def wait() -> None:
+            """Wait for the tasks that store the login, but not for the user."""
+            if self._saving:
+                await asyncio.wait(self._saving, timeout=3)
+
+        try:
+            asyncio.run_coroutine_threadsafe(wait(), self._loop).result(4)
+        except TimeoutError:
+            LOG.warning("login possibly not stored")
         self._loop.call_soon_threadsafe(self._loop.stop)
         self._thread.join(timeout=2)
 
@@ -243,26 +434,55 @@ class Backend:
 _backend: Backend | None = None
 
 
-def startup() -> dict[str, str]:
+def startup() -> dict[str, dict[str, Any]]:
     """Create the backend.
 
     Returns:
-        Versions of "app", "library" and "python".
+        "versions" of "app", "library" and "python", "settings" see config.DEFAULTS.
     """
     global _backend
     if _backend is None:
         _backend = Backend()
-    return {"app": __version__, "library": LIBRARY_VERSION, "python": platform.python_version()}
+    return {
+        "versions": {"app": __version__, "library": LIBRARY_VERSION,
+                     "python": platform.python_version()},
+        "settings": _backend.config.to_dict(),
+    }
 
 
-def login(provider_id: str, settings: dict[str, str]) -> None:
+def set_setting(name: str, value: Any) -> None:
+    """Change and store a setting.
+
+    Args:
+        name: Key of config.DEFAULTS.
+        value: New value of the same type as the default.
+    """
+    _backend.config.set(name, value)
+
+
+def all_licenses() -> list[dict[str, str]]:
+    """Call :func:`licenses.all_licenses`."""
+    return licenses.all_licenses()
+
+
+def restore(ask: bool) -> None:
+    """Call :meth:`Backend.restore`.
+
+    Args:
+        ask: The system may ask for the device lock.
+    """
+    _backend.restore(ask)
+
+
+def login(provider_id: str, settings: dict[str, str], keep: bool) -> None:
     """Call :meth:`Backend.login`.
 
     Args:
         provider_id: "dreame" or "demo".
         settings: Values of the login form.
+        keep: Stay logged in after the app is closed.
     """
-    _backend.login(provider_id, settings)
+    _backend.login(provider_id, settings, keep)
 
 
 def select_robot(robot_id: str) -> None:

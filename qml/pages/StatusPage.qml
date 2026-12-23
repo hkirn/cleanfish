@@ -1,5 +1,6 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
+import "Names.js" as Names
 
 /* Main page: status of the robot and commands. */
 Page {
@@ -21,6 +22,10 @@ Page {
             MenuItem {
                 text: qsTr("About")
                 onClicked: pageStack.push(Qt.resolvedUrl("AboutPage.qml"))
+            }
+            MenuItem {
+                text: qsTr("Settings")
+                onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
             }
             MenuItem {
                 text: qsTr("Log out")
@@ -149,7 +154,7 @@ Page {
                 ValueTile {
                     width: tiles.cell
                     label: qsTr("Mode")
-                    value: app.readable(s.cleaning_mode)
+                    value: Names.mode(s.cleaning_mode) || app.readable(s.cleaning_mode)
                 }
                 ValueTile {
                     width: tiles.cell

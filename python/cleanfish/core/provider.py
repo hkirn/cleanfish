@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from .models import Command, Robot, RobotStatus
 
 
@@ -14,16 +16,26 @@ class RobotProvider(ABC):
 
     Attributes:
         id: Id used by QML to choose the provider.
+        has_login: Whether there is a login that can be saved.
     """
 
     id: str
+    has_login = True
 
     @abstractmethod
-    def __init__(self, settings: dict[str, str]) -> None:
+    def __init__(
+        self,
+        settings: dict[str, Any],
+        on_login: Callable[[dict[str, Any]], None] = lambda saved: None,
+    ) -> None:
         """Prepare the access without connecting.
 
         Args:
-            settings: Values of the login form, depends on the provider.
+            settings: Values of the login form, depends on the provider,
+                or a saved login from ``on_login``.
+            on_login: Called with everything needed to continue later without
+                password (JSON values) whenever that has changed. Older values
+                may no longer work.
         """
 
     @abstractmethod

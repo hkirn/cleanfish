@@ -2,6 +2,7 @@ import QtQuick 2.6
 import Sailfish.Silica 1.0
 import io.thp.pyotherside 1.5
 import "pages"
+import "pages/Names.js" as Names
 
 ApplicationWindow {
     id: app
@@ -9,6 +10,10 @@ ApplicationWindow {
     // ---- state shared by all pages (filled by Python events) -------------
     property bool ready: false          // Python backend is loaded
     property var versions: ({})         // app, library, python
+    property var settings: ({})         // see config.py
+    property bool savedLogin: false     // a login is stored in Sailfish Secrets
+    property bool restoring: false      // logging in with it
+    property var account: ({})          // username and region of an expired login
     property var robots: []             // robots of the account, see core.models.Robot
     property var robot: ({})            // the selected one; empty = logged out
     property var status: ({})           // see core.models.RobotStatus
@@ -30,11 +35,41 @@ ApplicationWindow {
      * Log in; the backend answers with "loggedIn" or "error".
      * @param {string} provider  "dreame" or "demo"
      * @param {Object} settings  username, password and region; not kept here
+     * @param {bool} keep  stay logged in after the app is closed
      */
-    function login(provider, settings) {
+    function login(provider, settings, keep) {
         errorMessage = ""
-        py.call("cleanfish.backend.login", [provider, settings])
+        py.call("cleanfish.backend.login", [provider, settings, keep])
     }
+
+    /**
+     * Log in with the saved login.
+     * @param {bool} ask  the system may ask for the device lock
+     */
+    function restore(ask) {
+        errorMessage = ""
+        restoring = true
+        py.call("cleanfish.backend.restore", [ask])
+    }
+
+    /**
+     * Change and store a setting.
+     * @param {string} name  see config.py
+     * @param {var} value  new value
+     */
+    function setSetting(name, value) {
+        var changed = {}
+        for (var key in settings) changed[key] = settings[key]
+        changed[name] = value
+        settings = changed
+        py.call("cleanfish.backend.set_setting", [name, value])
+    }
+
+    /**
+     * Read the license texts.
+     * @param {function} done  called with the list, see licenses.py
+     */
+    function licenses(done) { py.call("cleanfish.backend.all_licenses", [], done) }
 
     /**
      * Show another robot of the account.
@@ -65,6 +100,17 @@ ApplicationWindow {
         py.call("cleanfish.backend.run_command", [command])
     }
 
+    /**
+     * Send a command, before a new cleaning with time to cancel if the user wants it.
+     * @param {string} command  see core.models.Command
+     */
+    function request(command) {
+        if (command === "start" && status.state !== "paused" && settings.confirm_start)
+            Remorse.popupAction(pageStack.currentPage, qsTr("Starting the cleaning"),
+                                function() { run(command) })
+        else run(command)
+    }
+
     /** Read the status unless something is running. */
     function refresh() {
         if (loggedIn && !busy) py.call("cleanfish.backend.refresh", [])
@@ -74,15 +120,11 @@ ApplicationWindow {
     function logout() { py.call("cleanfish.backend.logout", []) }
 
     /**
-     * Make a name of the library readable. Translations follow later.
-     * @param {string} name  e.g. "sweeping_and_mopping", may be missing
-     * @returns {string} e.g. "Sweeping and mopping", "–" without a name
+     * Translate a name of the library.
+     * @param {string} name  e.g. "charging_completed", may be missing
+     * @returns {string} e.g. "Fully charged", "–" without a name
      */
-    function readable(name) {
-        if (!name) return "–"
-        var text = String(name).replace(/_/g, " ")
-        return text.charAt(0).toUpperCase() + text.slice(1)
-    }
+    function readable(name) { return Names.text(name) }
 
     /**
      * Find the part that has to be replaced or cleaned next.
@@ -111,12 +153,25 @@ ApplicationWindow {
     /**
      * Describe an error of the backend.
      * @param {string} code  see core/errors.py
+     * @param {string} operation  what has failed, see backend.py
      * @returns {string} translated text
      */
-    function errorText(code) {
+    function errorText(code, operation) {
         switch (code) {
-        case "auth":          return qsTr("Login failed. Please check your credentials and the region. " +
+        case "auth":          return operation !== "login"
+                                     ? qsTr("The login has expired. Please log in again.")
+                                     : qsTr("Login failed. Please check your credentials and the region. " +
                                           "Do not try too often, the server might lock the account.")
+        case "locked":        return qsTr("Your login is stored encrypted. After a restart of the " +
+                                          "phone you have to release it once. Sailfish OS then asks " +
+                                          "for the device lock.")
+        case "not_released":  return qsTr("The saved login was not released. Try again or log in " +
+                                          "with your password.")
+        case "not_saved":     return operation === "save"
+                                     ? qsTr("The login could not be saved. You have to log in again " +
+                                            "after closing the app.")
+                                     : qsTr("The saved login could not be deleted. The app does not " +
+                                            "use it any more.")
         case "no_robot":      return qsTr("There is no robot vacuum in this account.")
         case "no_connection": return qsTr("No connection to the server.")
         case "rate_limited":  return qsTr("Too many requests. Please wait a while.")
@@ -132,6 +187,7 @@ ApplicationWindow {
 
     /** Show the login page and forget all values of the robot. */
     function showLogin() {
+        restoring = false
         robots = []
         robot = ({})
         status = ({})
@@ -142,7 +198,7 @@ ApplicationWindow {
 
     // Only while the app is visible; a failed refresh stops it until the user refreshes
     Timer {
-        interval: 15000
+        interval: (app.settings.interval || 15) * 1000
         repeat: true
         running: app.loggedIn && app.applicationActive
                  && !(app.errorMessage.length > 0 && app.errorOperation === "refresh")
@@ -161,6 +217,7 @@ ApplicationWindow {
             setHandler("busy", function(running) { app.busy = running })
             setHandler("loggedIn", function(robots) {
                 app.robots = robots
+                app.restoring = false
                 pageStack.replaceAbove(null, Qt.resolvedUrl("pages/StatusPage.qml"))
                 call("cleanfish.backend.refresh", [])
             })
@@ -187,29 +244,35 @@ ApplicationWindow {
                 app.errorMessage = ""
                 showLogin()
             })
+            setHandler("account", function(account) { app.account = account })
+            setHandler("savedLogin", function(exists) { app.savedLogin = exists })
             setHandler("error", function(code, operation) {
+                if (operation === "restore") app.restoring = false
                 if (operation === app.pendingCommand
                         || (operation === "refresh" && app.pendingConfirmed)) app.pendingCommand = ""
                 // a failed refresh must not hide the error of a command
                 if (operation === "refresh" && code !== "auth" && app.errorMessage.length > 0
                         && app.errorOperation !== "refresh") return
                 app.errorOperation = operation
-                app.errorMessage = errorText(code)
+                app.errorMessage = errorText(code, operation)
                 // the session was refused: back to the login, the message stays
                 if (code === "auth" && operation !== "login") showLogin()
             })
 
             importModule("cleanfish.backend", function() {
-                call("cleanfish.backend.startup", [], function(versions) {
-                    app.versions = versions
+                call("cleanfish.backend.startup", [], function(result) {
+                    app.versions = result.versions
+                    app.settings = result.settings
+                    app.savedLogin = result.settings.saved_login
                     app.ready = true
+                    if (app.savedLogin) app.restore(false)
                 })
             })
         }
 
         onError: {
             console.error("python error: " + traceback)
-            app.errorMessage = errorText("internal")
+            app.errorMessage = errorText("internal", "")
         }
     }
 

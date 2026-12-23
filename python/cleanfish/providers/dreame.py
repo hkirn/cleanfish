@@ -80,16 +80,28 @@ class DreameProvider(RobotProvider):
     id = "dreame"
 
     def __init__(
-        self, settings: dict[str, str], client: Callable[..., Any] = dreame_client.DreameCloud
+        self,
+        settings: dict[str, Any],
+        on_login: Callable[[dict[str, Any]], None] = lambda saved: None,
+        client: Callable[..., Any] = dreame_client.DreameCloud,
     ) -> None:
         """Prepare the client.
 
         Args:
-            settings: "username", "password" and "region".
+            settings: "username", "region" and "password" or, after a restart,
+                "session".
+            on_login: See the base class.
             client: Creates the cloud client, replaced in tests.
         """
+        account = {"username": settings["username"].strip(), "region": settings["region"]}
+        session = settings.get("session")
         self._cloud = client(
-            settings["username"].strip(), settings["password"], region=settings["region"])
+            account["username"],
+            settings.get("password"),
+            region=account["region"],
+            session=dreame_client.Session(**session) if session else None,
+            on_session=lambda new: on_login({**account, "session": new.to_dict()}),
+        )
         self._devices: dict[str, dreame_client.Device] = {}
 
     async def robots(self) -> list[Robot]:

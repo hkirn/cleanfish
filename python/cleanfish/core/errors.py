@@ -17,6 +17,24 @@ class LoginError(RobotError):
     code = "auth"
 
 
+class LoginLockedError(RobotError):
+    """The saved login has to be released with the device lock first."""
+
+    code = "locked"
+
+
+class NotReleasedError(RobotError):
+    """The saved login could not be read, e.g. because the user refused it."""
+
+    code = "not_released"
+
+
+class NotSavedError(RobotError):
+    """The login could not be stored or deleted; it only counts until the app is closed."""
+
+    code = "not_saved"
+
+
 class NoConnectionError(RobotError):
     """The server could not be reached."""
 

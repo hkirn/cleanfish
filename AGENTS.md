@@ -37,6 +37,11 @@ QML (Silica) ─PyOtherSide─▶ backend.py ─▶ core (neutral) ─▶ provid
 | `python/cleanfish/backend.py` | asyncio loop in a thread; the events are listed at its top |
 | `python/cleanfish/core/` | Neutral robot, status, commands, errors, provider interface |
 | `python/cleanfish/providers/` | Dreame and demo robots |
+| `python/cleanfish/secretstore.py` | Login in Sailfish Secrets (ctypes, copied from Wattfish) |
+| `python/cleanfish/config.py` | Settings as JSON (0600) in the Sailjail config directory |
+| `python/cleanfish/licenses.py` | License texts for the licenses page |
+| `qml/pages/Names.js` | Texts for the names of the library (states, warnings, …) |
+| `translations/`, `tools/translations_de.py` | German; the texts are in the tool |
 | `python/tests/` | Host tests with a simulated cloud |
 | `python/vendor/` | Unpacked wheels, only changed by `tools/vendor.sh` |
 | `third_party/python-dreame-client` | Own library as submodule |
@@ -61,14 +66,24 @@ Related projects of the user on this computer:
    backend. States without a rule only allow locate: washing, emptying, draining and
    mapping need special commands that the library does not have.
 5. A refused password must not be sent again automatically (account lock).
-6. Every token renewal returns new tokens. Once they are stored, save them at once
-   (`on_session` of `DreameCloud`), in Sailfish Secrets only, never the password.
-7. Refresh automatically only while the app is visible (every 15 s).
+6. Every token renewal returns new tokens. They are saved at once (`on_session` of
+   `DreameCloud` → `on_login` of the provider → `Backend._save`), in Sailfish Secrets
+   only, never as plain text and never the password. Without Secrets the login counts
+   until the app is closed and QML shows the error `not_saved`.
+   At the start Secrets is read silently; only the button *Use saved login* may make the
+   system ask for the device lock. Changing `COLLECTION` or `NAME` in `secretstore.py`
+   forces a new login.
+7. Refresh automatically only while the app is visible (15, 30 or 60 s, see the settings).
 8. Only `providers/dreame.py` imports `dreame_client`. `tests/test_rules.py` checks this,
    the documentation of functions, the error texts and the version numbers.
 
 ## 4. Commands
 ```sh
+# translations: add new German texts to DE in tools/translations_de.py, then
+~/SailfishOS/bin/sfdk tools exec SailfishOS-5.1.0.11-i486 -- sh -c \
+    "cd $PWD && lupdate -no-obsolete qml -ts translations/cleanfish-de.ts translations/cleanfish.ts"
+python3 tools/translations_de.py   # reports missing and unused texts
+
 git submodule update --init        # not --recursive: saves 140 MB nobody needs here
 
 # host tests, need pycryptodome; the library's environment has it
@@ -91,8 +106,8 @@ tools/vendor.sh                    # downloads the pinned Python packages again
 - The robot resets area and time to 0 a while after a cleaning.
 - This robot reports no value for the mop pads.
 - Confirmed on the real robot with the library: login, status, renewal, locate, start,
-  pause, resume, dock. Stop was never
-  confirmed individually (see section 6, step 3).
+  pause, resume, dock, stop (2026-12-23 from the app: it stops where it is, dock works
+  afterwards).
 - The phone has Python 3.11. There is no `qmllint` on this computer, so QML errors
   only show up on the phone or in the emulator.
 - **Emulator test without installing** (an installation needs the user's confirmation
@@ -117,12 +132,17 @@ Committed locally, no remote yet.
 3. ~~UI: main page with start/continue, pause, stop, dock and locate; consumables, robot
    selection, about page, cover~~ done as 0.0.3, checked in the emulator with the demo
    robots. The user tested it on the phone (2026-12-23) and reported that everything works;
-   which commands were tried was not itemized.
+   including stop and dock on the real robot.
    While a command is pending (`app.pendingCommand`: until the next status after its
    confirmation) all buttons are blocked. The cover only offers pause and continue, never
    a new cleaning, to avoid accidental starts.
-4. **Next.** Tokens in Sailfish Secrets (then `Permissions=Internet;Secrets`), settings, license
-   page, German translation, final icon. Test the token renewal on purpose.
+4. ~~Login in Sailfish Secrets, settings, license page, German translation~~ done as
+   0.0.4. 32 host tests, among them the renewal with the real library against a simulated
+   server. In the emulator with fake robots and a fake storage: login, restart, release,
+   logout, missing Secrets, all new pages in German. The icon stays as it is.
+   **Confirmed by the user on the phone** (2026-12-24): login kept in the real Sailfish
+   Secrets after closing the app, release after a phone restart, opening the app more
+   than two hours after the login (renewal) and again after that, logout.
 5. Version 0.1 as RPM, documentation.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
@@ -131,7 +151,7 @@ therefore pause is not offered while returning.
 Later: rooms, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.0.3 for aarch64 was built on 2026-12-23 (`build-aarch64/RPMS`, not in git).
+RPM of 0.0.4 for aarch64 was built on 2026-12-23 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |
@@ -140,4 +160,6 @@ RPM of 0.0.3 for aarch64 was built on 2026-12-23 (`build-aarch64/RPMS`, not in g
 | 2026-12-23 | Copy parts of Wattfish instead of sharing a library | Not worth it for two apps |
 | 2026-12-23 | Library as unchanged submodule | One source, easy updates |
 | 2026-12-23 | Provider decides the allowed commands | The rules depend on the manufacturer, UI and backend stay neutral |
+| 2026-12-23 | One secret with user name, region and tokens; password never stored | One question of the system, tokens are enough to continue |
+| 2026-12-23 | A new cleaning starts without delay by default | The delay is a setting |
 | 2026-12-23 | Step 1 stores nothing | Secrets follow in step 4 |

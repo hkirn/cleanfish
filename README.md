@@ -4,10 +4,14 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**State: early version 0.0.3.** It logs in to the Dreamehome cloud, shows status and
+**State: early version 0.0.4.** It logs in to the Dreamehome cloud, shows status and
 consumables of your robots and can start, pause, stop, locate them and send them to
 the station. *Start* cleans the whole home with the current settings of the robot.
-Without an account, choose *Try with a demo robot* on the login page. It stores nothing: password and tokens only exist in memory while the app is running.
+Without an account, choose *Try with a demo robot* on the login page.
+
+With *Stay logged in* the app stores the tokens of the login encrypted in Sailfish Secrets,
+but never the password. After a restart of the phone you have to release them once with
+the device lock. *Log out* deletes them. The app is available in English and German.
 
 ## Structure
 | Path | Content |

@@ -11,6 +11,8 @@ DISTFILES += \
     qml/cleanfish.qml \
     qml/cover/CoverPage.qml \
     qml/pages/*.qml \
+    qml/pages/Names.js \
+    translations/*.ts \
     rpm/cleanfish.spec \
     cleanfish.desktop
 
@@ -23,3 +25,6 @@ INSTALLS += python
 client.files = third_party/python-dreame-client/src/dreame_client
 client.path = /usr/share/$${TARGET}/python/vendor
 INSTALLS += client
+
+CONFIG += sailfishapp_i18n
+TRANSLATIONS += translations/cleanfish-de.ts

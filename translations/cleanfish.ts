@@ -1,0 +1,798 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="en">
+<context>
+    <name>AboutPage</name>
+    <message>
+        <source>Licenses</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unofficial app for robot vacuums of the Dreamehome cloud, not affiliated with Dreame.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Model</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Software</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ConsumablesPage</name>
+    <message>
+        <source>Consumables</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of operation left</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LicenseTextPage</name>
+    <message>
+        <source>Open project website</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>License text not available.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LicensesPage</name>
+    <message>
+        <source>Licenses</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LoginPage</name>
+    <message>
+        <source>Try with a demo robot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use saved login</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the account of the Dreamehome app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>E-mail address or phone number</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Region</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Europe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>USA</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Singapore</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Russia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>China</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stay logged in</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stores the login encrypted in Sailfish Secrets, but never your password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Logging in…</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Names</name>
+    <message>
+        <source>Sweeping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mopping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sweeping and mopping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Idle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returning to the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drying the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Washing the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Washing paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returning to wash the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mapping</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fully charged</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Updating the firmware</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returning to attach the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returning to remove the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Checking the water</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filling up water</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emptying the dust box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returning to empty the dust box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remote control</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Smart charging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Spot cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Waiting for a task</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cleaning the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returning to drain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draining</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draining water</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Emptying</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drying the dust bag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drying the dust bag paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Running a shortcut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Changing the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Attaching the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Removing the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Entering the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leaving the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not charging</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returning to charge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Returning to dry the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Quiet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Strong</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Turbo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Main brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Side brush</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sensors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mop pads</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wheels are in the air</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the cliff sensors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bumper is stuck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot is tilted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dust box is missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Water tank is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dust box is full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Main brush is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left wheel is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right wheel is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Station not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery is low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery is low, switching off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Charging error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Path is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Blocked by an obstacle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Filter is blocked or wet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Laser sensor error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Laser sensor is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot is in a no-go zone</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target cannot be reached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mop has come off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mop does not turn</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mops could not be attached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mops are missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mops not detected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirty water tank is missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirty water tank is full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the dirty water tank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirty water tank is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dirty water pump error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check the clean water tank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean water tank is empty</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dust bag is full or the duct is blocked</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Lid of the station is open or the dust bag is missing</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dust bag is full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean the washboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill up the clean water tank</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Water level in the station is too high</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Water level in the washboard is too high</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Washboard does not work</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draining failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Washing the mops failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No mops in the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Station has no power</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Station error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Could not return to the station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot is stuck</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck under furniture</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck in a narrow passage</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck on a threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck in a low area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck on a ramp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck at an obstacle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck on a slippery surface</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck on a carpet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stuck in a curtain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Floor is slippery</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Internal error of the robot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unknown warning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sweep</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sweep and mop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mop after sweeping</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>RobotsPage</name>
+    <message>
+        <source>Choose robot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsPage</name>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Only while the app is visible</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>every %1 seconds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Time to cancel before starting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A new cleaning of the whole home only starts after a few seconds. Continuing a paused one is not delayed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StatusPage</name>
+    <message>
+        <source>About</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Log out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose robot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Offline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reading status…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Error %1: %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Battery %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Locate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Area</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Duration</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Suction</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mop station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Consumables: %1 %2 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>cleanfish</name>
+    <message>
+        <source>Starting the cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The login has expired. Please log in again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Login failed. Please check your credentials and the region. Do not try too often, the server might lock the account.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your login is stored encrypted. After a restart of the phone you have to release it once. Sailfish OS then asks for the device lock.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The saved login was not released. Try again or log in with your password.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The login could not be saved. You have to log in again after closing the app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The saved login could not be deleted. The app does not use it any more.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no robot vacuum in this account.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No connection to the server.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Too many requests. Please wait a while.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The robot does not answer. Is it switched on and online?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This is not possible in the current state of the robot.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The robot refused the command.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>It is unclear whether the robot received the command. Please check the robot before you try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The server reported an error.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Internal error. See the system log for details.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+</TS>

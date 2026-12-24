@@ -65,6 +65,8 @@ class RobotStatus:
         cleaned_area: Area of the current cleaning in m².
         cleaning_time: Duration of the current cleaning in min.
         station: What the station does with the mops, e.g. "drying".
+        can_clean_station: Whether the robot knows Command.CLEAN_STATION at all; actions
+            tells whether it is possible now.
         consumables: Wearing part -> {"percent": rest in %, "hours": rest in h}.
     """
 
@@ -84,6 +86,7 @@ class RobotStatus:
     cleaned_area: int | None = None
     cleaning_time: int | None = None
     station: str | None = None
+    can_clean_station: bool = False
     consumables: dict[str, dict[str, int | None]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

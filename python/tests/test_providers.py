@@ -99,7 +99,7 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
         ):
             self.cloud.values = values
             status = await self.provider.status(self.robot)
-            self.assertEqual(status.warning, warning)
+            self.assertEqual((status.warning, status.can_clean_station), (warning, True))
             self.assertEqual({c.value for c in status.actions}
                              & {"clean_station", "clear_warning"}, extra)
 

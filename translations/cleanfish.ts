@@ -61,6 +61,14 @@
         <source>Maintenance</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Clean the washboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LicenseTextPage</name>
@@ -1094,10 +1102,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Clean the washboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Note: %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1119,6 +1123,10 @@
     </message>
     <message>
         <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode, suction and mop humidity.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maintenance</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

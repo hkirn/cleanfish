@@ -5,6 +5,7 @@ import "Names.js" as Names
 /* Main page: status of the robot and commands. */
 Page {
     id: page
+    objectName: "status"        // see CleanStationPage.qml
     allowedOrientations: Orientation.All
 
     readonly property var s: app.status
@@ -35,9 +36,6 @@ Page {
         })
     }
 
-    /** Explain the cleaning of the washboard and start it if the user agrees. */
-    function cleanStation() { pageStack.push(Qt.resolvedUrl("CleanStationPage.qml")) }
-
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height + Theme.paddingLarge
@@ -50,11 +48,6 @@ Page {
             MenuItem {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
-            }
-            MenuItem {
-                visible: app.can("clean_station")
-                text: qsTr("Clean the washboard")
-                onClicked: page.cleanStation()
             }
             MenuItem {
                 text: qsTr("Log out")
@@ -108,7 +101,7 @@ Page {
                         visible: s.error === "clean_mop_pad"
                         enabled: app.can("clean_station")
                         text: qsTr("Clean now")
-                        onClicked: page.cleanStation()
+                        onClicked: pageStack.push(Qt.resolvedUrl("CleanStationPage.qml"))
                     }
                     Button {
                         enabled: app.can("clear_warning")
@@ -246,7 +239,7 @@ Page {
                     value: app.readable(s.station)
                 }
                 BackgroundItem {
-                    visible: page.worn !== ""
+                    visible: page.worn !== "" || !!s.can_clean_station
                     onClicked: pageStack.push(Qt.resolvedUrl("ConsumablesPage.qml"))
                     Label {
                         anchors {
@@ -256,7 +249,8 @@ Page {
                         truncationMode: TruncationMode.Fade
                         color: page.wornPercent <= 10 ? Theme.errorColor
                                : parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                        text: qsTr("Maintenance: %1 %2 %").arg(app.readable(page.worn)).arg(page.wornPercent)
+                        text: page.worn === "" ? qsTr("Maintenance")
+                              : qsTr("Maintenance: %1 %2 %").arg(app.readable(page.worn)).arg(page.wornPercent)
                     }
                     Icon {
                         id: arrow

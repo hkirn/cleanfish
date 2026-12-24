@@ -563,6 +563,8 @@ DE = {
         "Nass",
     "Note: %1":
         "Hinweis: %1",
+    "Possible while the robot is in its station and has nothing to do.":
+        "Möglich, wenn der Roboter in der Station steht und nichts zu tun hat.",
     "Clean now":
         "Jetzt reinigen",
     "Done":

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1 – 2026-12-24
+
+- "Clean the washboard" is a button on the page "Maintenance" instead of a menu item
+
 ## 0.4.0 – 2026-12-24
 
 - Mop humidity can be chosen

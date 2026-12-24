@@ -165,6 +165,7 @@ class DemoProvider(RobotProvider):
             cleaned_area=int(r.cleaned / 60 * 0.9),
             cleaning_time=int(r.cleaned / 60),
             station=station,
+            can_clean_station=True,
         )
 
     async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:

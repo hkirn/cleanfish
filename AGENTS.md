@@ -217,6 +217,8 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    warning 114 was gone without a command of ours, reason unknown.
    Checked in the emulator with the demo robot. **Open:** test on the
    phone; `clear_warning` was never tried.
+13. Version 0.4.1: "Clean the washboard" moved from the pulley menu to `ConsumablesPage.qml`
+   (user's wish). 0.4.0 was installed on the phone on 2026-12-24, results are still open.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
@@ -224,7 +226,7 @@ therefore pause is not offered while returning.
 Later: rooms, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.4.0 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.4.1 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

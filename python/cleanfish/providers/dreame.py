@@ -168,7 +168,8 @@ class DreameProvider(RobotProvider):
         with _translated_errors():
             s = await self._cloud.get_status(self._devices[robot.id], consumables=False)
         actions = set(allowed_actions(s.state, s.station, s.charging))
-        if (dreame_client.can_clean_station(self._devices[robot.id])
+        can_clean_station = dreame_client.can_clean_station(self._devices[robot.id])
+        if (can_clean_station
                 and can_leave_for_cleaning(s.state, s.station, s.charging)):
             actions.add(Command.CLEAN_STATION)
         self._warnings.pop(robot.id, None)
@@ -197,6 +198,7 @@ class DreameProvider(RobotProvider):
             cleaned_area=s.cleaned_area,
             cleaning_time=s.cleaning_time,
             station=s.station,
+            can_clean_station=can_clean_station,
         )
 
     async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:

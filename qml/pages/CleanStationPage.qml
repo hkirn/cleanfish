@@ -6,6 +6,9 @@ Dialog {
     id: dialog
     allowedOrientations: Orientation.All
     canAccept: app.can("clean_station")
+    // the main page shows the state and errors, also if the maintenance page is in between
+    acceptDestination: pageStack.find(function(p) { return p.objectName === "status" })
+    acceptDestinationAction: PageStackAction.Pop
     onAccepted: app.run("clean_station")
 
     Column {

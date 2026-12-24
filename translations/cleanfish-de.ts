@@ -61,6 +61,14 @@
         <source>Maintenance</source>
         <translation>Wartung</translation>
     </message>
+    <message>
+        <source>Clean the washboard</source>
+        <translation>Waschplatte reinigen</translation>
+    </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do.</source>
+        <translation>Möglich, wenn der Roboter in der Station steht und nichts zu tun hat.</translation>
+    </message>
 </context>
 <context>
     <name>LicenseTextPage</name>
@@ -1094,10 +1102,6 @@
         <translation>Wartung: %1 %2 %</translation>
     </message>
     <message>
-        <source>Clean the washboard</source>
-        <translation>Waschplatte reinigen</translation>
-    </message>
-    <message>
         <source>Note: %1</source>
         <translation>Hinweis: %1</translation>
     </message>
@@ -1120,6 +1124,10 @@
     <message>
         <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode, suction and mop humidity.</source>
         <translation>In der Dreamehome-App sind Einstellungen pro Raum aktiv. Der Roboter verwendet sie statt Modus, Saugstufe und Wischfeuchte.</translation>
+    </message>
+    <message>
+        <source>Maintenance</source>
+        <translation>Wartung</translation>
     </message>
 </context>
 <context>

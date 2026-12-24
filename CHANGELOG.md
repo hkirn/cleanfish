@@ -1,6 +1,11 @@
 # Changelog
 
-## 0.3.2 – not released
+## 0.3.3 – not released
+
+- If a command got no answer, the status read afterwards decides: either the message
+  disappears or the app says that the command did not reach the robot
+
+## 0.3.2 – 2026-12-24
 
 - *Consumables* is now called *Maintenance*: the sensors are only cleaned, not replaced
 - A refresh takes about half the time: the values for the maintenance are read separately,

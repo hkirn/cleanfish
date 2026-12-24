@@ -38,6 +38,7 @@ class FakeProvider(RobotProvider):
         self.choices = {"mode": ("mopping",)}
         self.sent = []
         self.reads = 0
+        self.changed = {}           # fields of the status
         self.parts, self.part_reads, self.part_error = {}, 0, None
         self.closed = False
         self.list = [Robot("a", "A", "m"), Robot("b", "B", "m")]
@@ -65,7 +66,8 @@ class FakeProvider(RobotProvider):
         self.reads += 1
         if self.error:
             raise self.error
-        return RobotStatus(state=robot.id, actions=self.actions, choices=self.choices)
+        return RobotStatus(**{"state": robot.id, "actions": self.actions,
+                              "choices": self.choices, **self.changed})
 
     async def consumables(self, robot):
         """Return the parts or fail."""
@@ -83,6 +85,8 @@ class FakeProvider(RobotProvider):
     async def change(self, robot, setting, value):
         """Remember the setting."""
         self.sent.append((robot.id, setting, value))
+        if self.run_error:
+            raise self.run_error
 
     async def close(self):
         """Remember the call."""
@@ -280,10 +284,29 @@ class BackendTest(Base):
         with self.assertLogs("cleanfish.backend", "WARNING"):
             events = self.do("run_command", "start")
         self.assertEqual(events[-1], ("error", "not_confirmed", "start"))
-        end = time.monotonic() + 3
-        while provider.reads < 2 and time.monotonic() < end:
-            time.sleep(0.01)
+        self.wait_for(lambda: ("error", "not_arrived", "start") in self.events)
         self.assertEqual((provider.reads, len(provider.sent)), (2, 1))
+
+    def test_unclear_command_worked(self):
+        """The status shows that an unclear command or setting was carried out."""
+        provider = self.login()
+        self.do("refresh")
+        provider.run_error = errors.NotConfirmedError()
+        self.backend.follow_up_delays = (0.05,)
+        for name, args, new in (("run_command", ("pause",), {"state": "paused"}),
+                                ("change_setting", ("mode", "mopping"),
+                                 {"cleaning_mode": "mopping"})):
+            with self.assertLogs("cleanfish.backend", "WARNING"):
+                self.do(name, *args)
+            provider.changed = new
+            self.wait_for(lambda: ("commandDone", args[0]) in self.events)
+            self.assertNotIn(("error", "not_arrived", args[0]), self.events)
+        self.assertEqual(len(provider.sent), 2)
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.do("run_command", "locate")        # leaves no trace in the status
+        self.wait_for(lambda: not self.backend._following)
+        self.assertEqual([e for e in self.events if e[0] in ("error", "commandDone")],
+                         [("error", "not_confirmed", "locate")])
 
     def test_consumables(self):
         """They follow the first status, are kept and seldom read; failures are not shown."""

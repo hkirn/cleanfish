@@ -5,7 +5,7 @@ Name:       cleanfish
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Status and control of Dreame robot vacuums
-Version:    0.3.2
+Version:    0.3.3
 Release:    1
 License:    MIT
 Source0:    %{name}-%{version}.tar.bz2

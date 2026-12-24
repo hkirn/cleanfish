@@ -75,3 +75,9 @@ class NotConfirmedError(RobotError):
     """The command was sent without an answer. Never repeat it automatically."""
 
     code = "not_confirmed"
+
+
+class NotArrivedError(RobotError):
+    """Like NotConfirmedError, but the status read afterwards shows no effect."""
+
+    code = "not_arrived"

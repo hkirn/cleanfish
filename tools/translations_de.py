@@ -415,6 +415,8 @@ DE = {
         "Der Roboter hat den Befehl abgelehnt.",
     "It is unclear whether the robot received the command. Please check the robot before you try again.":
         "Es ist unklar, ob der Befehl beim Roboter angekommen ist. Bitte sieh nach, bevor du es noch einmal versuchst.",
+    "The command did not reach the robot. Please try again.":
+        "Der Befehl ist nicht angekommen. Bitte versuche es noch einmal.",
     "The server reported an error.":
         "Der Server hat einen Fehler gemeldet.",
     "Internal error. See the system log for details.":

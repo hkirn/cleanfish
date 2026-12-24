@@ -213,6 +213,7 @@ ApplicationWindow {
         case "refused":       return qsTr("The robot refused the command.")
         case "not_confirmed": return qsTr("It is unclear whether the robot received the command. " +
                                           "Please check the robot before you try again.")
+        case "not_arrived":   return qsTr("The command did not reach the robot. Please try again.")
         case "server":        return qsTr("The server reported an error.")
         default:              return qsTr("Internal error. See the system log for details.")
         }
@@ -270,6 +271,8 @@ ApplicationWindow {
             })
             setHandler("commandDone", function(command) {
                 app.pendingSent = true
+                // its answer was missing, but the status shows that it was carried out
+                if (app.errorOperation === command) app.errorMessage = ""
                 // locate changes no status; the one with a new setting has already arrived
                 if (["locate", "mode", "suction"].indexOf(command) >= 0) app.pendingCommand = ""
                 app.commandDone(command)

@@ -188,7 +188,12 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    In the code the name stays `consumables`, as in the library. A refresh needed two requests
    (22 values, 15 per request, about 5 s). Now library 0.6.0 reads the status alone (12
    values) and the consumables separately (`Backend._read_consumables`), after the first
-   status and every 10 min, never while the status after a command is missing. 42 host tests.
+   status and every 10 min, never while the status after a command is missing.
+   **Confirmed by the user on the phone** (2026-12-24): a refresh takes 2.5 s, the values of
+   the page match the Dreamehome app.
+10. Version 0.3.3: three commands were answered with 80001 up to now, none was carried out.
+   After `not_confirmed` the next status decides (`Backend._resolve_unclear`): `commandDone`
+   or the error `not_arrived`. Still never repeated automatically. 43 host tests.
    **Open:** test on the phone.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
@@ -197,7 +202,7 @@ therefore pause is not offered while returning.
 Later: rooms, mop humidity, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.3.2 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.3.3 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

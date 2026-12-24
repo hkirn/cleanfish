@@ -10,7 +10,8 @@ event            payload
 ``loggedIn``     (list of robots, see core.models.Robot)
 ``robot``        (dict of the selected robot)
 ``status``       (dict, see core.models.RobotStatus)
-``commandDone``  (str command or setting) the robot has confirmed it
+``commandDone``  (str command or setting) the robot has confirmed it, or the status
+                 shows that it was carried out although the answer was missing
 ``loggedOut``    ()
 ``account``      (dict username, region) of a saved login that has expired
 ``savedLogin``   (bool exists) whether a login is stored for the next start
@@ -42,6 +43,8 @@ from cleanfish.core.errors import (
     LoginLockedError,
     NoRobotError,
     NotAllowedError,
+    NotArrivedError,
+    NotConfirmedError,
     NotReleasedError,
     NotSavedError,
     RobotError,
@@ -118,6 +121,9 @@ class Backend:
         self._consumables_due = 0.0     # time.monotonic() of the next reading
         self._follow_up: asyncio.TimerHandle | None = None
         self._following = False         # the status after a command is still missing
+        #: Command without an answer: name, test of a new status whether it was carried
+        #: out, time.monotonic() from which on a status can show this
+        self._unclear: tuple[str, Callable[[RobotStatus], bool], float] | None = None
         self._lock = asyncio.Lock()     # one operation at a time
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(
@@ -271,6 +277,7 @@ class Backend:
     async def _close(self) -> None:
         """End the connection and forget the password."""
         self._stop_following()
+        self._unclear = None
         provider, self._provider = self._provider, None
         self._robots, self._robot, self._status = {}, None, None
         if provider:
@@ -332,6 +339,7 @@ class Backend:
         """
         self._robot, self._status = robot, None
         self._consumables, self._consumables_due = {}, 0.0
+        self._unclear = None
         self._send("robot", robot.to_dict())
 
     async def _select(self, robot_id: str) -> None:
@@ -425,8 +433,21 @@ class Backend:
                 self._follow(delays)
                 return
             self._stop_following()
+            self._unclear = None
             raise
         self._stop_following()
+        self._resolve_unclear()
+
+    def _resolve_unclear(self) -> None:
+        """Tell whether a command without an answer was carried out, from a new status."""
+        if self._unclear is None or self._status_time < self._unclear[2]:
+            return
+        (name, done, _), self._unclear = self._unclear, None
+        if done(self._status):
+            self._send("commandDone", name)
+        else:
+            requestlog.failure(name, NotArrivedError.code)
+            self._send("error", NotArrivedError.code, name)
 
     async def _run(self, command: Command) -> None:
         """Check a command against the status and send it once.
@@ -485,7 +506,9 @@ class Backend:
             await self._read_status()
         if not allowed(self._status):
             raise NotAllowedError
+        before = self._status
         read_at, self._status_time = self._status_time, float("-inf")   # outdated from now on
+        self._unclear = None
         try:
             await send()
             if field:
@@ -493,6 +516,14 @@ class Backend:
                 self._status_time = read_at
                 self._send("status", self._status.to_dict())
             self._send("commandDone", name)
+        except NotConfirmedError:
+            if name != Command.LOCATE.value:    # it changes nothing in the status
+                self._unclear = (
+                    name,
+                    (lambda new: getattr(new, field) == value) if field
+                    else (lambda new: new.state != before.state),
+                    time.monotonic() + self.follow_up_delays[0])
+            raise
         finally:
             # also after an error: the robot may have got the command
             self._follow(self.follow_up_delays)

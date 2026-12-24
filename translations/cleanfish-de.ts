@@ -1136,5 +1136,9 @@
         <source>Internal error. See the system log for details.</source>
         <translation>Interner Fehler. Einzelheiten stehen im Systemprotokoll.</translation>
     </message>
+    <message>
+        <source>The command did not reach the robot. Please try again.</source>
+        <translation>Der Befehl ist nicht angekommen. Bitte versuche es noch einmal.</translation>
+    </message>
 </context>
 </TS>

@@ -4,7 +4,7 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**Version 0.3.2**, see the [changelog](CHANGELOG.md).
+**Version 0.3.3**, see the [changelog](CHANGELOG.md).
 
 ## Features
 - Status with battery, area, duration, mode, suction, mop station and errors

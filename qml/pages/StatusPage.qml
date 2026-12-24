@@ -11,8 +11,6 @@ Page {
     readonly property bool known: s.state !== undefined
     readonly property string worn: known ? app.mostWorn() : ""
     readonly property int wornPercent: worn ? s.consumables[worn].percent : 100
-    // "start" continues a paused cleaning
-    readonly property bool paused: s.state === "paused"
 
     /**
      * Translate a cleaning mode.
@@ -104,6 +102,7 @@ Page {
                     ActionTile {
                         visible: noteButtons.washboard
                         width: noteButtons.cell
+                        enabled: app.washboardReady
                         text: qsTr("Clean")
                         onClicked: pageStack.push(Qt.resolvedUrl("CleanStationPage.qml"))
                     }
@@ -153,7 +152,7 @@ Page {
                     width: buttons.cell
                     command: offersPause ? "pause" : "start"
                     iconSource: offersPause ? "image://theme/icon-m-pause" : "image://theme/icon-m-play"
-                    text: offersPause ? qsTr("Pause") : page.paused ? qsTr("Continue") : qsTr("Start")
+                    text: offersPause ? qsTr("Pause") : s.continues ? qsTr("Continue") : qsTr("Start")
                 }
                 CommandButton {
                     width: buttons.cell

@@ -87,6 +87,19 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
                          ["start", "pause", "stop", "return_to_dock", "locate",
                           "start_station_cleaning", "clear_warning"])
 
+    async def test_interrupted_washing(self):
+        """After an empty water tank, "start" continues washing; values of a real robot."""
+        self.cloud.values = {(2, 1): 21, (4, 25): 4, (3, 2): 1}
+        status = await self.provider.status(self.robot)
+        self.assertEqual((status.state, status.continues), ("washing_paused", True))
+        self.assertEqual((status.actions, status.choices),
+                         ({Command.START, Command.STOP} | LOCATE, {}))
+        await self.provider.run(self.robot, Command.START)
+        self.cloud.values = {}
+        self.assertFalse((await self.provider.status(self.robot)).continues)
+        await self.provider.run(self.robot, Command.START)
+        self.assertEqual([c[0] for c in self.cloud.calls], ["continue_washing", "start"])
+
     async def test_warnings_and_station(self):
         """A reminder is no error; the robot only leaves if it is docked and free."""
         self.provider._devices["7"] = replace(self.provider._devices["7"], firmware="4.3.9_1642")
@@ -164,8 +177,10 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
     def test_allowed_actions(self):
         """Pause and stop are blocked while the station works or the robot maps."""
         for state in codes.STATES.values():
-            for station in ("washing", "clean_add_water", "returning_to_drain", "paused"):
+            for station in ("washing", "clean_add_water", "returning_to_drain"):
                 self.assertEqual(allowed_actions(state, station, "charging"), LOCATE)
+            self.assertEqual(allowed_actions(state, "paused", "charging"),
+                             {Command.START, Command.STOP} | LOCATE)
         for state in ("washing", "auto_emptying", "draining", "building", "returning_to_wash",
                       "unknown_999", None):
             self.assertEqual(allowed_actions(state, "idle", "not_charging"), LOCATE)

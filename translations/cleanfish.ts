@@ -101,6 +101,10 @@
         <source>Clean the washboard</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>LicenseTextPage</name>

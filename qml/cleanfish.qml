@@ -101,6 +101,14 @@ ApplicationWindow {
         return pendingCommand === "" && status.actions !== undefined && status.actions.indexOf(command) >= 0
     }
 
+    // The robot can leave its station for the cleaning of the washboard or has done so. Not
+    // while it works or is paused: "dock" would then end the cleaning.
+    readonly property bool washboardReady: {
+        var actions = status.actions || []
+        return actions.indexOf("clean_station") >= 0 || status.state === "station_cleaning"
+               || (actions.indexOf("dock") >= 0 && actions.indexOf("pause") < 0 && !status.continues)
+    }
+
     /**
      * Send a command to the robot. The backend checks it again and never repeats it.
      * @param {string} command  see core.models.Command
@@ -117,7 +125,7 @@ ApplicationWindow {
      * @param {string} command  see core.models.Command
      */
     function request(command) {
-        if (command === "start" && status.state !== "paused" && settings.confirm_start)
+        if (command === "start" && !status.continues && settings.confirm_start)
             Remorse.popupAction(pageStack.currentPage, qsTr("Starting the cleaning"),
                                 function() { run(command) })
         else run(command)

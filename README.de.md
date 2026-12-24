@@ -4,7 +4,7 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Version 0.4.2**, siehe [Changelog](CHANGELOG.md) (englisch).
+**Version 0.4.3**, siehe [Changelog](CHANGELOG.md) (englisch).
 
 ## Funktionen
 - Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Wischfeuchte, Mopp-Station, Fehlern und Hinweisen

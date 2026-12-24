@@ -6,9 +6,6 @@ Page {
     id: page
     allowedOrientations: Orientation.All
 
-    readonly property var actions: app.status.actions || []
-    readonly property bool canLeave: actions.indexOf("clean_station") >= 0
-    readonly property bool canReturn: actions.indexOf("dock") >= 0
     readonly property bool leaving: app.status.state === "station_cleaning"
 
     SilicaFlickable {
@@ -59,7 +56,7 @@ Page {
                     text: qsTr("Send out")
                 }
                 Label {
-                    visible: !page.canLeave && !page.canReturn && !page.leaving
+                    visible: !app.washboardReady
                     width: parent.width
                     wrapMode: Text.Wrap
                     font.pixelSize: Theme.fontSizeExtraSmall
@@ -93,6 +90,7 @@ Page {
                 CommandButton {
                     width: parent.width
                     command: "dock"
+                    enabled: app.can("dock") && app.washboardReady
                     iconSource: "image://theme/icon-m-home"
                     text: qsTr("To station")
                 }

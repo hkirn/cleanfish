@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.3 – 2026-12-24
+
+- Fix: after an interrupted washing of the mops, e.g. by an empty water tank, all buttons were
+  blocked. "Continue" and "Stop" are possible now
+- "Clean the washboard" is blocked while the robot is working
+- Library python-dreame-client 0.7.1
+
 ## 0.4.2 – 2026-12-24
 
 - "Clean the washboard" opens a page that explains the steps and sends the robot out and back

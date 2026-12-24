@@ -44,8 +44,19 @@ Page {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
                 opensPage: true
+                enabled: app.washboardReady
                 text: qsTr("Clean the washboard")
                 onClicked: pageStack.push(Qt.resolvedUrl("CleanStationPage.qml"))
+            }
+            Label {
+                visible: !app.washboardReady
+                x: Theme.horizontalPageMargin + Theme.paddingLarge
+                width: parent.width - 2 * x
+                topPadding: Theme.paddingSmall
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+                text: qsTr("Possible while the robot is in its station and has nothing to do.")
             }
         }
         VerticalScrollDecorator { }

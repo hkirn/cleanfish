@@ -152,6 +152,7 @@ class DemoProvider(RobotProvider):
         return RobotStatus(
             state=r.state,
             actions=frozenset(actions),
+            continues=r.state == "paused",
             error="clean_mop_pad" if r.reminder else None,
             error_code=114 if r.reminder else 0,
             warning=r.reminder,

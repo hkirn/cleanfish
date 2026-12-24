@@ -101,6 +101,10 @@
         <source>Clean the washboard</source>
         <translation>Waschplatte reinigen</translation>
     </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do.</source>
+        <translation>Möglich, wenn der Roboter in der Station steht und nichts zu tun hat.</translation>
+    </message>
 </context>
 <context>
     <name>LicenseTextPage</name>

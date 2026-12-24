@@ -222,6 +222,18 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
 14. Version 0.4.2 (user's wish): `CleanStationPage.qml` is a guide that stays open, with
    "Send out" and "To station". Use `ActionTile`/`CommandButton`, not Silica's `Button`: the
    user finds that it does not fit the design. 0.4.1 was installed on the phone.
+   0.4.2 on the phone: sending out and "To station" work (`station_cleaning` lasts about 1.5 to
+   2 minutes before `idle`), humidity "wet" (28.1=27) is accepted.
+15. Version 0.4.3, library 0.7.1: dead end found by the user. The water tank ran empty at the
+   start: `sweeping_and_mopping`, then `washing_paused`, station `paused`, first with error 107.
+   The error disappeared after filling the tank, but the robot did not go on. "Start" now sends
+   `continue_washing` (4.4 with "1,1") in this case; `RobotStatus.continues` tells QML that it is
+   no new cleaning. Tried with the real robot through
+   `dreame-control continue-washing`: accepted, 3 s later `sweeping_and_mopping`. "Stop" in this
+   state was never tried.
+   `washboardReady` in `cleanfish.qml` blocks the guide while the robot works (user's wish), but
+   not while it stands outside for the cleaning.
+   Similar and still blocked: `paused` while the station reports `returning_to_drain`.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
@@ -229,7 +241,7 @@ therefore pause is not offered while returning.
 Later: rooms, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.4.2 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.4.3 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

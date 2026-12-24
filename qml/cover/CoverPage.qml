@@ -5,7 +5,7 @@ import "../pages"
 CoverBackground {
     id: cover
 
-    readonly property bool continues: app.status.state === "paused" && app.can("start")
+    readonly property bool continues: !!app.status.continues && app.can("start")
 
     CoverPlaceholder {
         visible: !app.loggedIn

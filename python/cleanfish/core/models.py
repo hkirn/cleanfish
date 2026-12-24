@@ -49,6 +49,7 @@ class RobotStatus:
     Attributes:
         state: What the robot is doing, e.g. "sweeping".
         actions: Commands that are useful and safe now.
+        continues: Whether Command.START continues something instead of beginning a cleaning.
         battery: Battery level in %.
         charging: E.g. "charging" or "not_charging".
         error: Name of the current error, None = no error.
@@ -72,6 +73,7 @@ class RobotStatus:
 
     state: str | None
     actions: frozenset[Command] = frozenset()
+    continues: bool = False
     battery: int | None = None
     charging: str | None = None
     error: str | None = None

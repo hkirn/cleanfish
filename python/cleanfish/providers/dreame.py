@@ -34,7 +34,10 @@ _ERRORS = (
 _CLEANING = {"sweeping", "mopping", "sweeping_and_mopping", "second_cleaning", "spot_cleaning"}
 _READY = {"idle", "charging", "charging_completed", "smart_charging", "drying", "error"}
 #: The station is busy with the mops, also if the state says something else
-_STATION_BUSY = {"washing", "paused", "clean_add_water", "returning_to_drain"}
+_STATION_BUSY = {"washing", "clean_add_water", "returning_to_drain"}
+#: Washing the mops was interrupted, e.g. by an empty water tank. The state is then usually
+#: "washing_paused", at first still that of the cleaning.
+_STATION_PAUSED = "paused"
 #: Mop humidities that the app sets; other values are shown exactly
 _WETNESS_SET = {5, 16, 27}
 
@@ -55,7 +58,10 @@ def allowed_actions(
     actions = {Command.LOCATE}
     if station in _STATION_BUSY:
         return frozenset(actions)
-    if state in _CLEANING:
+    if station == _STATION_PAUSED:
+        # it does not go on by itself when the cause is gone; see DreameProvider.run
+        actions |= {Command.START, Command.STOP}
+    elif state in _CLEANING:
         actions |= {Command.PAUSE, Command.STOP, Command.DOCK}
     elif state == "paused":
         actions |= {Command.START, Command.STOP, Command.DOCK}
@@ -99,7 +105,7 @@ def possible_choices(
     Returns:
         See RobotStatus.choices.
     """
-    if state not in _READY or station in _STATION_BUSY:
+    if state not in _READY or station in _STATION_BUSY | {_STATION_PAUSED}:
         return {}
     choices = {}
     if modes:
@@ -150,6 +156,7 @@ class DreameProvider(RobotProvider):
             on_request=lambda r: requestlog.request(r.name, r.seconds, r.result, r.attempt),
         )
         self._devices: dict[str, dreame_client.Device] = {}
+        self._washing_paused: set[str] = set()      # ids of robots, see run()
         self._warnings: dict[str, int] = {}     # robot id -> warning that can be confirmed
 
     async def robots(self) -> list[Robot]:
@@ -172,6 +179,9 @@ class DreameProvider(RobotProvider):
         if (can_clean_station
                 and can_leave_for_cleaning(s.state, s.station, s.charging)):
             actions.add(Command.CLEAN_STATION)
+        self._washing_paused.discard(robot.id)
+        if s.station == _STATION_PAUSED:
+            self._washing_paused.add(robot.id)
         self._warnings.pop(robot.id, None)
         if s.clearable:
             self._warnings[robot.id] = s.error_code
@@ -183,6 +193,7 @@ class DreameProvider(RobotProvider):
         return RobotStatus(
             state=s.state,
             actions=frozenset(actions),
+            continues=s.state == "paused" or s.station == _STATION_PAUSED,
             battery=s.battery,
             charging=s.charging,
             error=s.error,
@@ -225,7 +236,8 @@ class DreameProvider(RobotProvider):
                 await self._cloud.clear_warning(self._devices[robot.id], self._warnings[robot.id])
             return
         send = {
-            Command.START: self._cloud.start,
+            Command.START: (self._cloud.continue_washing if robot.id in self._washing_paused
+                            else self._cloud.start),
             Command.PAUSE: self._cloud.pause,
             Command.STOP: self._cloud.stop,
             Command.DOCK: self._cloud.return_to_dock,

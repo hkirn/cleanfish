@@ -211,6 +211,36 @@
     </message>
 </context>
 <context>
+    <name>MapCard</name>
+    <message>
+        <source>Loading the map…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MapPage</name>
+    <message>
+        <source>Map</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loading the map…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>As of %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reload the map</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Names</name>
     <message>
         <source>Sweeping</source>
@@ -992,6 +1022,70 @@
         <source>Wet</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Room %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Living room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bedroom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Study</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Kitchen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dining room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bathroom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Balcony</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Utility room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Closet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Meeting room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Office</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fitness room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Recreation room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Second bedroom</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RobotsPage</name>
@@ -1238,6 +1332,10 @@
     </message>
     <message>
         <source>For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The robot sent no map. Please try again in a moment.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

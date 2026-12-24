@@ -3,19 +3,29 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 import dreame_client
 
 from cleanfish import requestlog
 from cleanfish.core import errors
-from cleanfish.core.models import Command, Robot, RobotStatus
+from cleanfish.core.models import Command, Robot, RobotMap, RobotStatus
 from cleanfish.core.provider import RobotProvider
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 LIBRARY_VERSION = dreame_client.__version__
+
+# for the demo robots
+MapData, MapPosition = dreame_client.VacuumMap, dreame_client.Position
+MapRoom, MapTrack = dreame_client.Room, dreame_client.Track
+FLOOR, WALL = dreame_client.FLOOR, dreame_client.WALL
+
+#: Colors of the rooms; half transparent, so they fit light and dark backgrounds
+_ROOM_COLORS = ((51, 154, 240), (81, 207, 102), (252, 196, 25), (240, 101, 149),
+                (132, 94, 247), (34, 184, 207), (255, 146, 43), (148, 216, 45))
 
 #: Error of the library -> error of the app; the first match counts
 _ERRORS = (
@@ -40,6 +50,41 @@ _STATION_BUSY = {"washing", "clean_add_water", "returning_to_drain"}
 _STATION_PAUSED = "paused"
 #: Mop humidities that the app sets; other values are shown exactly
 _WETNESS_SET = {5, 16, 27}
+
+
+def convert_map(data: dreame_client.VacuumMap, wall: tuple[int, int, int]) -> RobotMap:
+    """Prepare a map for the app.
+
+    Args:
+        data: Map of the library.
+        wall: Color of the walls.
+    """
+
+    def place(x: float, y: float) -> tuple[float, float]:
+        """Convert a position to pixels of the drawing.
+
+        Args:
+            x: Position in mm.
+            y: Position in mm.
+        """
+        across, down = data.place(x, y)
+        return round(across, 1), round(down, 1)
+
+    palette = {FLOOR: (134, 142, 150, 90), WALL: (*wall, 200)}
+    for i, room in enumerate(data.rooms):
+        palette[room.id] = (*_ROOM_COLORS[i % len(_ROOM_COLORS)], 130)
+    rooms = []
+    for room in data.rooms:
+        x, y = place(room.x, room.y)
+        rooms.append({"id": room.id, "name": room.name, "kind": room.kind,
+                      "number": room.number, "x": x, "y": y})
+    width, height = data.size
+    return RobotMap(
+        width, height, data.png(palette), tuple(rooms),
+        robot=place(data.robot.x, data.robot.y) if data.robot else None,
+        station=place(data.station.x, data.station.y) if data.station else None,
+        tracks=tuple(tuple(v for point in track.points for v in place(*point))
+                     for track in data.tracks))
 
 
 def allowed_actions(
@@ -156,6 +201,9 @@ class DreameProvider(RobotProvider):
             on_request=lambda r: requestlog.request(r.name, r.seconds, r.result, r.attempt),
         )
         self._devices: dict[str, dreame_client.Device] = {}
+        self._times: dict[str, int | None] = {}     # robot id -> duration of the cleaning (min)
+        #: Robot id -> duration at that time and last way of the robot, see _complete()
+        self._ways: dict[str, tuple[int, tuple[dreame_client.Track, ...]]] = {}
         self._washing_paused: set[str] = set()      # ids of robots, see run()
         self._warnings: dict[str, int] = {}     # robot id -> warning that can be confirmed
 
@@ -174,6 +222,7 @@ class DreameProvider(RobotProvider):
         """
         with _translated_errors():
             s = await self._cloud.get_status(self._devices[robot.id], consumables=False)
+        self._times[robot.id] = s.cleaning_time
         actions = set(allowed_actions(s.state, s.station, s.charging))
         can_clean_station = dreame_client.can_clean_station(self._devices[robot.id])
         if (can_clean_station
@@ -221,6 +270,42 @@ class DreameProvider(RobotProvider):
         with _translated_errors():
             parts = await self._cloud.get_consumables(self._devices[robot.id])
         return {name: {"percent": c.percent, "hours": c.hours} for name, c in parts.items()}
+
+    async def map(self, robot: Robot, wall: tuple[int, int, int]) -> RobotMap:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            wall: Color of the walls.
+        """
+        try:
+            with _translated_errors():
+                data = await self._cloud.get_map(self._devices[robot.id])
+        except errors.RobotError as error:
+            if type(error) is errors.RobotError:    # without a more exact reason
+                raise errors.NoMapError from None
+            raise
+        return convert_map(self._complete(robot.id, data), wall)
+
+    def _complete(self, robot_id: str, data: dreame_client.VacuumMap) -> dreame_client.VacuumMap:
+        """Add the last known way if the robot sent none during the same cleaning.
+
+        Args:
+            robot_id: Id of the robot.
+            data: New map.
+        """
+        time = self._times.get(robot_id)
+        before, tracks = self._ways.get(robot_id, (0, ()))
+        # the duration starts again with a new cleaning
+        kept = not data.tracks and bool(tracks) and time is not None and time >= before
+        requestlog.map_loaded(len(data.tracks), kept)
+        if kept:
+            return replace(data, tracks=tracks)
+        if data.tracks and time is not None:
+            self._ways[robot_id] = time, data.tracks
+        else:
+            self._ways.pop(robot_id, None)
+        return data
 
     async def run(self, robot: Robot, command: Command) -> None:
         """See the base class.

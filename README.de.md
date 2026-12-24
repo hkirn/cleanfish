@@ -12,12 +12,13 @@ Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden
 - Modus, Saugstufe und Wischfeuchte wählen
 - Den Roboter zum Reinigen der Waschplatte aus der Station schicken, die Erinnerung bestätigen
 - Restlaufzeit von Bürsten, Filter und Sensoren
+- Karte mit Räumen, Station, Roboter und dem Weg der letzten Reinigung
 - Mehrere Roboter in einem Konto
 - Cover mit Akku, Zustand und Pause oder Fortsetzen
 - Demo-Roboter, um die App ohne Konto auszuprobieren
 - Deutsch und Englisch
 
-Noch nicht möglich: Räume, Karte, Wischfeuchte, Zeitpläne.
+Noch nicht möglich: einzelne Räume reinigen, Zeitpläne.
 
 ## Voraussetzungen
 - Ein Telefon mit Sailfish OS und 64-Bit-Prozessor (aarch64). Getestet auf einem Jolla
@@ -48,6 +49,10 @@ Entwicklermodus.
 - **Hinweise:** Erinnerungen des Roboters sind keine Fehler. *Erledigt* bestätigt sie.
 - **Waschplatte reinigen:** Die Seite *Wartung* führt zu einer Anleitung, die den Roboter aus
   der Station und wieder zurück schickt.
+- **Karte:** Tippe auf der Hauptseite auf die kleine Karte, um sie groß zu sehen. Zwei Finger
+  oder doppeltes Tippen vergrößern. Während einer Reinigung aktualisiert sich die Karte etwa
+  einmal pro Minute, sonst bei einem neuen Zustand oder mit *Karte neu laden*. Namen und Typen der Räume kommen aus der
+  Dreamehome-App. Teppiche, Sperrzonen und Möbel werden nicht gezeigt.
 - **Aktualisieren:** Solange die App sichtbar ist, aktualisiert sie alle 15, 30 oder 60
   Sekunden. Schlägt das fehl, macht sie erst weiter, wenn du selbst aktualisierst oder die
   Meldung schließt.
@@ -60,6 +65,8 @@ Entwicklermodus.
   Sailfish Secrets, aber nie das Passwort. *Abmelden* löscht sie.
 - Nach einem Neustart des Telefons musst du sie einmal freigeben: Tippe auf *Gespeicherte
   Anmeldung verwenden*, dann fragt Sailfish OS nach der Gerätesperre.
+- Die Karte ist der Grundriss deiner Wohnung. Die App lädt sie aus der Dreame-Cloud und behält
+  sie nur im Arbeitsspeicher, nicht in Dateien oder im Protokoll.
 - Die Einstellungen liegen in `~/.config/org.cleanfish/cleanfish/settings.json`. Darin steht
   die Kennung des zuletzt gewählten Roboters, aber keine Anmeldedaten.
 - Die App verbindet sich nur mit den Servern der Dreamehome-Cloud.

@@ -5,10 +5,21 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING, Any
 
-from cleanfish.core.models import Command, Robot, RobotStatus
+from cleanfish.core.models import Command, Robot, RobotMap, RobotStatus
 from cleanfish.core.provider import RobotProvider
 
-from .dreame import allowed_actions, can_leave_for_cleaning, possible_choices
+from .dreame import (
+    FLOOR,
+    WALL,
+    MapData,
+    MapPosition,
+    MapRoom,
+    MapTrack,
+    allowed_actions,
+    can_leave_for_cleaning,
+    convert_map,
+    possible_choices,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -22,6 +33,38 @@ _CLEANING = {"sweeping": "sweeping", "mopping": "mopping",
 #: State -> (duration in simulated s, next state)
 _NEXT = {"returning": (120, "washing"), "washing": (180, "drying"),
          "drying": (3600, "charging_completed"), "station_cleaning": (60, "idle")}
+
+
+def _demo_map(docked: bool, cleaned: float) -> MapData:
+    """Draw an invented home of 8 x 6 m: kitchen, hall and two rooms.
+
+    Args:
+        docked: The robot is in its station, else at the end of its way.
+        cleaned: Duration of the cleaning in s, decides how far it has come.
+    """
+    width, height, grid = 160, 120, 50
+    rooms = [(1, 0, 0, 80, 70), (2, 80, 0, 160, 50), (3, 80, 50, 160, 70), (4, 0, 70, 160, 120)]
+    doors = [(76, 55, 84, 65), (110, 46, 120, 54), (90, 66, 100, 74)]
+    pixels = bytearray(width * height)
+    for number, x0, y0, x1, y1 in rooms:
+        for y in range(y0, y1):
+            for x in range(x0, x1):
+                edge = x in (x0, x1 - 1) or y in (y0, y1 - 1)
+                door = any(a <= x < c and b <= y < d for a, b, c, d in doors)
+                pixels[y * width + x] = FLOOR if edge and door else WALL if edge else number
+    way = [(5000, 3000), (4300, 3000), (3700, 3000)]
+    for i in range(12):
+        way += [(3700 if i % 2 == 0 else 300, 3000 - i * 220), (300 if i % 2 == 0 else 3700, 3000 - i * 220)]
+    way = way[:min(len(way), int(cleaned / 60) + 1)]
+    station = MapPosition(5000, 3000)
+    return MapData(
+        width, height, grid, 0, 0, pixels=bytes(pixels),
+        rooms=(MapRoom(1, "", "kitchen", 1, 2000, 1750, 14.0),
+               MapRoom(2, "", "bathroom", 1, 6000, 1250, 10.0),
+               MapRoom(3, "", "corridor", 1, 7000, 3000, 4.0),
+               MapRoom(4, "Demo", "room", 4, 4000, 4750, 20.0)),
+        robot=station if docked else MapPosition(*way[-1]), station=station,
+        tracks=(MapTrack("sweeping", tuple(way)),) if len(way) > 1 else ())
 
 
 class _DemoRobot:
@@ -181,6 +224,17 @@ class DemoProvider(RobotProvider):
             "filter": {"percent": 66, "hours": 100},
             "sensors": {"percent": 5, "hours": 1},
         }
+
+    async def map(self, robot: Robot, wall: tuple[int, int, int]) -> RobotMap:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            wall: Color of the walls.
+        """
+        r = self._robots[robot.id]
+        r.advance(self._now())
+        return convert_map(_demo_map(r.docked, r.cleaned), wall)
 
     async def run(self, robot: Robot, command: Command) -> None:
         """See the base class.

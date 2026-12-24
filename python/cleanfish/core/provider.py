@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from .models import Command, Robot, RobotStatus
+    from .models import Command, Robot, RobotMap, RobotStatus
 
 
 class RobotProvider(ABC):
@@ -60,6 +60,18 @@ class RobotProvider(ABC):
             Empty if the robot has none.
         """
         return {}
+
+    @abstractmethod
+    async def map(self, robot: Robot, wall: tuple[int, int, int]) -> RobotMap:
+        """Read the map; may take long and run at the same time as other methods.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            wall: Color (red, green, blue) of the walls, fits the background.
+
+        Raises:
+            NoMapError: The robot sent no usable map.
+        """
 
     @abstractmethod
     async def run(self, robot: Robot, command: Command) -> None:

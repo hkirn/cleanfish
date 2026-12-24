@@ -12,12 +12,13 @@ Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 - Choose cleaning mode, suction and mop humidity
 - Send the robot out of its station to clean the washboard, confirm the reminder for it
 - Remaining life of brushes, filter and sensors
+- Map with rooms, station, robot and the way of the last cleaning
 - Several robots in one account
 - Cover with battery, state and pause or continue
 - Demo robots to try the app without an account
 - English and German
 
-Not possible yet: rooms, map, mop humidity, schedules.
+Not possible yet: cleaning single rooms, schedules.
 
 ## Requirements
 - A phone with Sailfish OS and a 64-bit processor (aarch64). Tested on a Jolla Phone with
@@ -47,6 +48,10 @@ It asks for the IP address and twice for the password of the developer mode.
 - **Notes:** Reminders of the robot are no errors. *Done* confirms them.
 - **Clean the washboard:** The page *Maintenance* leads to a guide that sends the robot out of
   its station and back again.
+- **Map:** Tap the small map on the main page to enlarge it. Two fingers or a double tap zoom.
+  During a cleaning the map refreshes about once a minute, otherwise when the state changes or
+  with *Reload the map*. Names and types of the rooms come from the Dreamehome app. Carpets, no-go zones
+  and furniture are not shown.
 - **Refresh:** The app refreshes while it is visible, every 15, 30 or 60 seconds. After a
   failed refresh it stops until you refresh or close the message.
 - **Settings:** There you can also switch on a few seconds to cancel before a new cleaning.
@@ -57,6 +62,8 @@ It asks for the IP address and twice for the password of the developer mode.
   Secrets, but never the password. *Log out* deletes them.
 - After a restart of the phone you have to release them once: tap *Use saved login*, then
   Sailfish OS asks for the device lock.
+- The map is the floor plan of your home. The app loads it from the Dreame cloud and only keeps
+  it in memory, not in files or the log.
 - The settings are in `~/.config/org.cleanfish/cleanfish/settings.json`. They contain the id
   of the robot chosen last, but no login data.
 - The app only connects to the servers of the Dreamehome cloud.

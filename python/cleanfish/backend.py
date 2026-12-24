@@ -10,6 +10,7 @@ event            payload
 ``loggedIn``     (list of robots, see core.models.Robot)
 ``robot``        (dict of the selected robot)
 ``status``       (dict, see core.models.RobotStatus)
+``map``          (dict, see core.models.RobotMap)
 ``commandDone``  (str command or setting) the robot has confirmed it, or the status
                  shows that it was carried out although the answer was missing
 ``loggedOut``    ()
@@ -17,7 +18,7 @@ event            payload
 ``savedLogin``   (bool exists) whether a login is stored for the next start
 ``error``        (str code, str operation), codes see core.errors, or "internal";
                  operation: "login", "restore", "select", "refresh", "logout",
-                 "save", a command or a setting ("mode", "suction", "humidity")
+                 "save", "map", a command or a setting ("mode", "suction", "humidity")
 ===============  ===========================================================
 
 The password only exists in memory. If the user wants to stay logged in, the
@@ -399,6 +400,34 @@ class Backend:
             self._status = replace(self._status, consumables=parts)
             self._send("status", self._status.to_dict())
 
+    async def _read_map(self, wall: tuple[int, int, int]) -> None:
+        """Read and send the map without blocking the other operations.
+
+        Args:
+            wall: Color of the walls.
+        """
+        provider, robot = self._provider, self._robot
+        if provider is None:
+            return
+        try:
+            result = (await provider.map(robot, wall)).to_dict()
+        except Exception as error:  # noqa: BLE001 - never lose an error
+            if self._provider is not provider or self._robot is not robot:
+                return      # logged out or another robot: nobody waits for it
+            code = error.code if isinstance(error, RobotError) else "internal"
+            # without the text, it could contain parts of the map
+            LOG.warning("map failed: %s", type(error).__name__)
+            requestlog.failure("map", code)
+            if isinstance(error, LoginError):
+                async with self._lock:
+                    if self._provider is not provider:
+                        return
+                    await self._expire()
+            self._send("error", code, "map")
+            return
+        if self._provider is provider and self._robot is robot:
+            self._send("map", result)
+
     def _stop_following(self) -> None:
         """Do not read the status because of the last command any more."""
         self._following = False
@@ -572,6 +601,17 @@ class Backend:
         """Read the status; answers with ``status`` or ``error``."""
         return self._submit("refresh", self._refresh())
 
+    def read_map(self, wall: str) -> Future[None]:
+        """Read the map; answers with ``map`` or ``error``, without ``busy``.
+
+        No answer comes if the user logs out or selects another robot meanwhile.
+
+        Args:
+            wall: Color of the walls as "#rrggbb" or "#aarrggbb".
+        """
+        return asyncio.run_coroutine_threadsafe(
+            self._read_map(tuple(bytes.fromhex(wall[-6:]))), self._loop)
+
     def run_command(self, name: str) -> Future[None]:
         """Send a command; answers with ``commandDone`` or ``error``, later ``status``.
 
@@ -698,6 +738,15 @@ def select_robot(robot_id: str) -> None:
 def refresh() -> None:
     """Call :meth:`Backend.refresh`."""
     _backend.refresh()
+
+
+def read_map(wall: str) -> None:
+    """Call :meth:`Backend.read_map`.
+
+    Args:
+        wall: Color of the walls.
+    """
+    _backend.read_map(wall)
 
 
 def run_command(name: str) -> None:

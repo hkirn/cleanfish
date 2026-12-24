@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.5.2 – 2026-12-24
+
+- The way of the robot stays visible if the robot sends a map without it during a cleaning
+- The request log contains the number of lines of the way
+
+## 0.5.1 – 2026-12-24
+
+- The main page shows the map; tapping it opens the large one. While the app is visible, the map
+  is loaded at the start, about once a minute during a cleaning and after a change of the state
+
+## 0.5.0 – 2026-12-24
+
+- Map with rooms, walls, station, robot and the way of the last cleaning; zoom with two fingers
+  or a double tap. It is loaded when the page is opened and with "Reload the map"
+- Library python-dreame-client 0.8.0
+
 ## 0.4.3 – 2026-12-24
 
 - Fix: after an interrupted washing of the mops, e.g. by an empty water tank, all buttons were

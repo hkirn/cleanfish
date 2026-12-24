@@ -83,6 +83,17 @@ def failure(operation: str, code: str) -> None:
         _log.info("error     %s: %s", operation, code)
 
 
+def map_loaded(lines: int, kept: bool) -> None:
+    """Write how much of the way a new map contains; nothing else of the map.
+
+    Args:
+        lines: Number of lines the robot sent.
+        kept: The app shows the lines of the map before instead.
+    """
+    if _handler is not None:
+        _log.info("map       %d lines%s", lines, ", the ones before are shown" if kept else "")
+
+
 def state(robot: str | None, station: str | None, error: str | None = None,
           error_code: int | None = None) -> None:
     """Log what the robot has reported.

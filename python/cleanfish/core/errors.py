@@ -53,6 +53,12 @@ class UnavailableError(RobotError):
     code = "unavailable"
 
 
+class NoMapError(RobotError):
+    """The robot sent no usable map."""
+
+    code = "no_map"
+
+
 class NoRobotError(RobotError):
     """The account contains no robot vacuum."""
 

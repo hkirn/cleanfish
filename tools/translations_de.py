@@ -591,6 +591,46 @@ DE = {
         "Der Roboter fährt aus der Station, damit du an die Waschplatte kommst. Halte den Platz vor der Station frei.",
     "For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.":
         "Für nasse Mopps muss der Roboter sie öfter waschen. Stelle den Abstand in der Dreamehome-App auf höchstens 20.",
+    "Map":
+        "Karte",
+    "Loading the map…":
+        "Karte wird geladen…",
+    "Reload the map":
+        "Karte neu laden",
+    "The robot sent no map. Please try again in a moment.":
+        "Der Roboter hat keine Karte geschickt. Bitte versuche es gleich noch einmal.",
+    "Room %1":
+        "Raum %1",
+    "Living room":
+        "Wohnzimmer",
+    "Bedroom":
+        "Schlafzimmer",
+    "Study":
+        "Arbeitszimmer",
+    "Kitchen":
+        "Küche",
+    "Dining room":
+        "Esszimmer",
+    "Bathroom":
+        "Bad",
+    "Balcony":
+        "Balkon",
+    "Hall":
+        "Flur",
+    "Utility room":
+        "Hauswirtschaftsraum",
+    "Closet":
+        "Abstellraum",
+    "Meeting room":
+        "Besprechungsraum",
+    "Office":
+        "Büro",
+    "Fitness room":
+        "Fitnessraum",
+    "Recreation room":
+        "Freizeitraum",
+    "Second bedroom":
+        "Zweites Schlafzimmer",
 }
 
 path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "cleanfish-de.ts"

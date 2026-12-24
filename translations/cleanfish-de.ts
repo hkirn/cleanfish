@@ -211,6 +211,36 @@
     </message>
 </context>
 <context>
+    <name>MapCard</name>
+    <message>
+        <source>Loading the map…</source>
+        <translation>Karte wird geladen…</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>Karte</translation>
+    </message>
+</context>
+<context>
+    <name>MapPage</name>
+    <message>
+        <source>Map</source>
+        <translation>Karte</translation>
+    </message>
+    <message>
+        <source>Loading the map…</source>
+        <translation>Karte wird geladen…</translation>
+    </message>
+    <message>
+        <source>As of %1</source>
+        <translation>Stand %1</translation>
+    </message>
+    <message>
+        <source>Reload the map</source>
+        <translation>Karte neu laden</translation>
+    </message>
+</context>
+<context>
     <name>Names</name>
     <message>
         <source>Sweeping</source>
@@ -992,6 +1022,70 @@
         <source>Wet</source>
         <translation>Nass</translation>
     </message>
+    <message>
+        <source>Room %1</source>
+        <translation>Raum %1</translation>
+    </message>
+    <message>
+        <source>Living room</source>
+        <translation>Wohnzimmer</translation>
+    </message>
+    <message>
+        <source>Bedroom</source>
+        <translation>Schlafzimmer</translation>
+    </message>
+    <message>
+        <source>Study</source>
+        <translation>Arbeitszimmer</translation>
+    </message>
+    <message>
+        <source>Kitchen</source>
+        <translation>Küche</translation>
+    </message>
+    <message>
+        <source>Dining room</source>
+        <translation>Esszimmer</translation>
+    </message>
+    <message>
+        <source>Bathroom</source>
+        <translation>Bad</translation>
+    </message>
+    <message>
+        <source>Balcony</source>
+        <translation>Balkon</translation>
+    </message>
+    <message>
+        <source>Hall</source>
+        <translation>Flur</translation>
+    </message>
+    <message>
+        <source>Utility room</source>
+        <translation>Hauswirtschaftsraum</translation>
+    </message>
+    <message>
+        <source>Closet</source>
+        <translation>Abstellraum</translation>
+    </message>
+    <message>
+        <source>Meeting room</source>
+        <translation>Besprechungsraum</translation>
+    </message>
+    <message>
+        <source>Office</source>
+        <translation>Büro</translation>
+    </message>
+    <message>
+        <source>Fitness room</source>
+        <translation>Fitnessraum</translation>
+    </message>
+    <message>
+        <source>Recreation room</source>
+        <translation>Freizeitraum</translation>
+    </message>
+    <message>
+        <source>Second bedroom</source>
+        <translation>Zweites Schlafzimmer</translation>
+    </message>
 </context>
 <context>
     <name>RobotsPage</name>
@@ -1239,6 +1333,10 @@
     <message>
         <source>For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.</source>
         <translation>Für nasse Mopps muss der Roboter sie öfter waschen. Stelle den Abstand in der Dreamehome-App auf höchstens 20.</translation>
+    </message>
+    <message>
+        <source>The robot sent no map. Please try again in a moment.</source>
+        <translation>Der Roboter hat keine Karte geschickt. Bitte versuche es gleich noch einmal.</translation>
     </message>
 </context>
 </TS>

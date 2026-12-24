@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 from dataclasses import asdict, dataclass, field
 from enum import Enum
 from typing import Any
@@ -97,3 +98,48 @@ class RobotStatus:
         data["actions"] = [c.value for c in Command if c in self.actions]
         data["choices"] = {name: list(values) for name, values in self.choices.items()}
         return data
+
+
+@dataclass(frozen=True)
+class RobotMap:
+    """Map of a home, ready to be drawn. Personal data, neither log nor store it.
+
+    All positions are pixels of ``image`` from its top left corner, fractions included.
+
+    Attributes:
+        width: Width of ``image``.
+        height: Height of ``image``.
+        image: Rooms and walls as PNG.
+        rooms: For each room "id", "name" ("" = none), "kind" (e.g. "kitchen"), "number"
+            (distinguishes rooms of a kind), "x" and "y" for the label.
+        robot: (x, y) or None.
+        station: (x, y) or None.
+        tracks: Lines the robot has driven, each as x, y, x, y, ...
+    """
+
+    width: int
+    height: int
+    image: bytes = field(repr=False)
+    rooms: tuple[dict[str, Any], ...] = ()
+    robot: tuple[float, float] | None = None
+    station: tuple[float, float] | None = None
+    tracks: tuple[tuple[float, ...], ...] = field(default=(), repr=False)
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return all fields for QML; the image becomes a data URL."""
+
+        def place(point: tuple[float, float] | None) -> dict[str, float] | None:
+            """Name the coordinates.
+
+            Args:
+                point: (x, y) or None.
+            """
+            return {"x": point[0], "y": point[1]} if point else None
+
+        return {
+            "width": self.width, "height": self.height,
+            "image": "data:image/png;base64," + base64.b64encode(self.image).decode(),
+            "rooms": [dict(room) for room in self.rooms],
+            "robot": place(self.robot), "station": place(self.station),
+            "tracks": [list(track) for track in self.tracks],
+        }

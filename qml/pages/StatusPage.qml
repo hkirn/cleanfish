@@ -136,6 +136,11 @@ Page {
                 }
             }
 
+            MapCard {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+            }
+
             Grid {
                 id: buttons
                 x: Theme.horizontalPageMargin
@@ -242,28 +247,12 @@ Page {
                     label: qsTr("Mop station")
                     value: app.readable(s.station)
                 }
-                BackgroundItem {
+                LinkItem {
                     visible: page.worn !== "" || !!s.can_clean_station
+                    warning: page.wornPercent <= 10
+                    text: page.worn === "" ? qsTr("Maintenance")
+                          : qsTr("Maintenance: %1 %2 %").arg(app.readable(page.worn)).arg(page.wornPercent)
                     onClicked: pageStack.push(Qt.resolvedUrl("ConsumablesPage.qml"))
-                    Label {
-                        anchors {
-                            left: parent.left; leftMargin: Theme.horizontalPageMargin
-                            right: arrow.left; verticalCenter: parent.verticalCenter
-                        }
-                        truncationMode: TruncationMode.Fade
-                        color: page.wornPercent <= 10 ? Theme.errorColor
-                               : parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                        text: page.worn === "" ? qsTr("Maintenance")
-                              : qsTr("Maintenance: %1 %2 %").arg(app.readable(page.worn)).arg(page.wornPercent)
-                    }
-                    Icon {
-                        id: arrow
-                        anchors {
-                            right: parent.right; rightMargin: Theme.horizontalPageMargin
-                            verticalCenter: parent.verticalCenter
-                        }
-                        source: "image://theme/icon-m-right"
-                    }
                 }
             }
         }

@@ -203,6 +203,83 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
         self.assertLessEqual(dreame._STATION_BUSY, set(codes.STATION_STATES.values()))
 
 
+class MapTest(unittest.IsolatedAsyncioTestCase):
+    """Map for the app."""
+
+    async def test_dreame(self):
+        """Positions are pixels of the picture, errors have a code of their own."""
+        provider = DreameProvider({"username": "me", "password": "pw", "region": "eu"},
+                                  client=FakeCloud)
+        [robot] = await provider.robots()
+        data = dreame_client.VacuumMap(
+            4, 2, 50, -100, 0, 0, bytes([1, 1, 255, 0, 1, 1, 254, 0]),
+            (dreame_client.Room(1, "", "kitchen", 1, -50, 50, 0.0),),
+            station=dreame_client.Position(0, 0),
+            tracks=(dreame_client.Track("sweeping", ((-100, 0), (0, 100))),))
+
+        async def load(_device):
+            """Return the map or fail."""
+            if provider._cloud.error:
+                raise provider._cloud.error
+            return data
+
+        provider._cloud.get_map = load
+        result = await provider.map(robot, (1, 2, 3))
+        self.assertEqual((result.width, result.height, result.station, result.robot),
+                         (4, 2, (2.0, 2.0), None))
+        self.assertEqual(result.tracks, ((0.0, 2.0, 2.0, 0.0),))
+        self.assertEqual([(r["kind"], r["x"], r["y"]) for r in result.rooms], [("kitchen", 1, 1)])
+        self.assertIn(bytes((1, 2, 3)), result.image)
+        for error, expected in ((dreame_client.ServerError("x"), errors.NoMapError),
+                                (dreame_client.NoConnectionError("x"), errors.NoConnectionError)):
+            provider._cloud.error = error
+            with self.assertRaises(expected):
+                await provider.map(robot, (1, 2, 3))
+
+    async def test_missing_way(self):
+        """The last way stays visible until a new cleaning begins."""
+        provider = DreameProvider({"username": "me", "password": "pw", "region": "eu"},
+                                  client=FakeCloud)
+        [robot] = await provider.robots()
+        track = dreame_client.Track("sweeping", ((0, 0), (100, 0)))
+
+        async def lines(left, minutes, *tracks):
+            """Load a map and return its lines.
+
+            Args:
+                left: Position of its first column; may change during a cleaning.
+                minutes: Duration of the cleaning according to the status.
+                tracks: What the robot sends.
+            """
+            async def load(_device):
+                """Return the map."""
+                return dreame_client.VacuumMap(4, 2, 50, left, 0, 0, bytes(8), tracks=tracks)
+
+            provider._cloud.get_map = load
+            provider._cloud.values = {(4, 2): minutes}
+            await provider.status(robot)
+            return (await provider.map(robot, (0, 0, 0))).tracks
+
+        self.assertEqual(await lines(0, 5), ())
+        self.assertEqual(await lines(0, 6, track), ((0.0, 2.0, 2.0, 2.0),))
+        self.assertEqual(await lines(-50, 7), ((1.0, 2.0, 3.0, 2.0),))
+        self.assertEqual(await lines(0, 0), ())
+        self.assertEqual(await lines(0, 8), ())
+
+    async def test_demo(self):
+        """The demo robot stands in its station, later at the end of its way."""
+        clock = [0.0]
+        provider = DemoProvider({}, clock=lambda: clock[0])
+        robot = (await provider.robots())[0]
+        result = await provider.map(robot, (0, 0, 0))
+        self.assertEqual((result.robot, result.tracks, len(result.rooms)), (result.station, (), 4))
+        await provider.run(robot, Command.START)
+        clock[0] += 600 / SPEED
+        result = await provider.map(robot, (0, 0, 0))
+        self.assertEqual(result.robot, result.tracks[0][-2:])
+        self.assertNotEqual(result.robot, result.station)
+
+
 class RenewalTest(unittest.IsolatedAsyncioTestCase):
     """Continuing with stored tokens, with the real library and a simulated server."""
 

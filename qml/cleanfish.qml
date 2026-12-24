@@ -23,6 +23,12 @@ ApplicationWindow {
     property string errorOperation: ""  // operation errorMessage belongs to
     property string pendingCommand: ""  // command or setting: sent, but its effect is not in the status yet
     property bool pendingSent: false        // pendingCommand only waits for the next status
+    property var map: ({})              // see core.models.RobotMap, only in memory
+    property string mapTime: ""         // local time of the map
+    property string mapError: ""
+    property bool mapLoading: false
+    property double mapRequested: 0     // time in ms of the last request, 0 = never
+    property string mapState: ""        // state of the robot at that time
     readonly property bool loggedIn: robot.id !== undefined
 
     signal commandDone(string command)  // the robot confirmed a command
@@ -157,6 +163,37 @@ ApplicationWindow {
         if (loggedIn && !busy) py.call("cleanfish.backend.refresh", [])
     }
 
+    /** Read the map; the backend answers with "map" or "error". */
+    function loadMap() {
+        if (!loggedIn || mapLoading) return
+        mapError = ""
+        mapLoading = true
+        mapRequested = Date.now()
+        mapState = status.state || ""
+        py.call("cleanfish.backend.read_map", [Theme.primaryColor.toString()])
+    }
+
+    /**
+     * Load the map if the one on the main page may be outdated: at first, during a cleaning
+     * once a minute and after the state has changed. After a failure not for ten minutes.
+     */
+    function updateMap() {
+        if (pendingCommand !== "" || !applicationActive) return
+        var age = (Date.now() - mapRequested) / 1000
+        var cleaning = (status.actions || []).indexOf("pause") >= 0
+        if (mapRequested === 0 || (mapError !== "" ? age >= 600
+                : age >= 55 && (cleaning || status.state !== mapState))) loadMap()
+    }
+
+    /** Forget the map, it belongs to another robot. */
+    function clearMap() {
+        map = ({})
+        mapTime = ""
+        mapError = ""
+        mapLoading = false
+        mapRequested = 0
+    }
+
     /** Forget the login. */
     function logout() { py.call("cleanfish.backend.logout", []) }
 
@@ -214,6 +251,7 @@ ApplicationWindow {
                                      : qsTr("The saved login could not be deleted. The app does not " +
                                             "use it any more.")
         case "no_robot":      return qsTr("There is no robot vacuum in this account.")
+        case "no_map":        return qsTr("The robot sent no map. Please try again in a moment.")
         case "no_connection": return qsTr("No connection to the server.")
         case "rate_limited":  return qsTr("Too many requests. Please wait a while.")
         case "unavailable":   return qsTr("The robot does not answer. Is it switched on and online?")
@@ -237,6 +275,7 @@ ApplicationWindow {
         status = ({})
         statusTime = ""
         pendingCommand = ""
+        clearMap()
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/LoginPage.qml"))
     }
 
@@ -269,6 +308,7 @@ ApplicationWindow {
                 app.status = ({})       // never show the values of another robot
                 app.pendingCommand = ""
                 app.statusTime = ""
+                app.clearMap()
                 app.robot = robot
             })
             setHandler("status", function(status) {
@@ -278,6 +318,12 @@ ApplicationWindow {
                 // errors of a command stay visible until the next action
                 if (app.errorOperation === "refresh" || app.errorOperation === "select")
                     app.errorMessage = ""
+                app.updateMap()
+            })
+            setHandler("map", function(map) {
+                app.map = map
+                app.mapTime = Qt.formatTime(new Date(), "hh:mm:ss")
+                app.mapLoading = false
             })
             setHandler("commandDone", function(command) {
                 app.pendingSent = true
@@ -295,6 +341,11 @@ ApplicationWindow {
             setHandler("savedLogin", function(exists) { app.savedLogin = exists })
             setHandler("error", function(code, operation) {
                 if (operation === "restore") app.restoring = false
+                if (operation === "map" && code !== "auth") {
+                    app.mapLoading = false
+                    app.mapError = errorText(code, operation)
+                    return
+                }
                 // perhaps it was carried out: the buttons stay blocked until the next status
                 if (operation === app.pendingCommand && code === "not_confirmed") app.pendingSent = true
                 else if (operation === app.pendingCommand

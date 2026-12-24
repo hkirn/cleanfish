@@ -1,6 +1,45 @@
 // Texts for the names that the library dreame_client uses.
 
 /**
+ * Name a room of the map.
+ * @param {Object} room  see core.models.RobotMap
+ * @returns {string} name given by the user, otherwise its type, both with a number if necessary
+ */
+function room(room) {
+    if (room.name) return room.name
+    var text = roomKind(room.kind)
+    if (text === "") return qsTr("Room %1").arg(room.number)
+    return room.number > 1 ? text + " " + room.number : text
+}
+
+/**
+ * Translate the type of a room.
+ * @param {string} kind  name used by the library
+ * @returns {string} translated text, "" if it says nothing
+ */
+function roomKind(kind) {
+    switch (kind) {
+    case "living_room": return qsTr("Living room")
+    case "primary_bedroom": return qsTr("Bedroom")
+    case "study": return qsTr("Study")
+    case "kitchen": return qsTr("Kitchen")
+    case "dining_hall": return qsTr("Dining room")
+    case "bathroom": return qsTr("Bathroom")
+    case "balcony": return qsTr("Balcony")
+    case "corridor": return qsTr("Hall")
+    case "utility_room": return qsTr("Utility room")
+    case "closet": return qsTr("Closet")
+    case "meeting_room": return qsTr("Meeting room")
+    case "office": return qsTr("Office")
+    case "fitness_area": return qsTr("Fitness room")
+    case "recreation_area": return qsTr("Recreation room")
+    case "secondary_bedroom": return qsTr("Second bedroom")
+    case "room":
+    default: return ""
+    }
+}
+
+/**
  * Translate a state, warning, suction level or wearing part.
  * @param {string} name  name used by the library
  * @returns {string} translated text, "" if there is none

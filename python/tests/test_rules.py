@@ -44,7 +44,7 @@ class RulesTest(unittest.TestCase):
 
         known = set(re.findall(r'case "(\w+)"', (ROOT / "qml/pages/Names.js").read_text()))
         for table in (codes.STATES, codes.ERRORS, codes.CHARGING, codes.SUCTION_LEVELS,
-                      codes.STATION_STATES):
+                      codes.STATION_STATES, codes.ROOM_TYPES):
             for name in table.values():
                 self.assertTrue({name, re.sub(r"_[0-9]+$", "", name)} & known, name)
 

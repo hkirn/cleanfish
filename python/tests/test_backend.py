@@ -1,5 +1,6 @@
 """Tests of the backend with a provider made for them; no network, no account."""
 
+import asyncio
 import json
 import os
 import pathlib
@@ -12,7 +13,7 @@ from unittest import mock
 import common  # noqa: F401 - sets the import paths
 from cleanfish import backend, requestlog
 from cleanfish.core import errors
-from cleanfish.core.models import Command, Robot, RobotStatus
+from cleanfish.core.models import Command, Robot, RobotMap, RobotStatus
 from cleanfish.config import Config
 from cleanfish.core.provider import RobotProvider
 from cleanfish.secretstore import SecretsError, SecretsLockedError
@@ -41,6 +42,7 @@ class FakeProvider(RobotProvider):
         self.changed = {}           # fields of the status
         self.parts, self.part_reads, self.part_error = {}, 0, None
         self.closed = False
+        self.walls, self.map_waits, self.map_error = [], False, None
         self.list = [Robot("a", "A", "m"), Robot("b", "B", "m")]
         if settings.get("password") == "wrong":
             self.error = errors.LoginError("secret server text")
@@ -75,6 +77,15 @@ class FakeProvider(RobotProvider):
         if self.part_error:
             raise self.part_error
         return self.parts
+
+    async def map(self, robot, wall):
+        """Return a tiny map, as soon as the test allows it, or fail."""
+        self.walls.append(wall)
+        while self.map_waits:
+            await asyncio.sleep(0.01)
+        if self.map_error:
+            raise self.map_error
+        return RobotMap(2, 1, robot.id.encode(), station=(1.0, 0.5))
 
     async def run(self, robot, command):
         """Remember the command, then fail if wanted."""
@@ -211,6 +222,52 @@ class BackendTest(Base):
                                              "clear_warning"])
         events = self.do("select_robot", "b")
         self.assertEqual((events[0][1]["id"], events[1][1]["state"]), ("b", "b"))
+
+    def test_map(self):
+        """The map arrives without blocking other operations."""
+        provider = self.login()
+        provider.map_waits = True
+        self.events.clear()
+        result = self.backend.read_map("#ff102030")
+        self.wait_for(lambda: provider.walls)
+        self.assertEqual(self.do("run_command", "pause")[-1], ("commandDone", "pause"))
+        self.events.clear()
+        provider.map_waits = False
+        result.result(5)
+        [(event, data)] = self.events
+        self.assertEqual((event, data["width"], data["station"], data["robot"]),
+                         ("map", 2, {"x": 1.0, "y": 0.5}, None))
+        self.assertEqual(data["image"], "data:image/png;base64,YQ==")
+        self.assertEqual(provider.walls, [(16, 32, 48)])
+
+    def test_map_of_another_robot(self):
+        """A map that arrives too late is dropped, also its error."""
+        for error in (None, errors.NoMapError()):
+            provider = self.login()
+            provider.map_waits, provider.map_error = True, error
+            result = self.backend.read_map("#102030")
+            self.wait_for(lambda: provider.walls)
+            self.do("select_robot", "a" if self.backend._robot.id == "b" else "b")
+            self.events.clear()
+            provider.map_waits = False
+            result.result(5)
+            self.assertEqual(self.events, [])
+
+    def test_map_errors(self):
+        """Errors have their own operation; a refused session ends the login."""
+        provider = self.login()
+        for error, code in ((errors.NoMapError(), "no_map"), (ValueError("secret"), "internal"),
+                            (errors.LoginError(), "auth")):
+            provider.map_error = error
+            self.events.clear()
+            with self.assertLogs("cleanfish.backend", "WARNING") as logs:
+                self.backend.read_map("#102030").result(5)
+            self.assertEqual(self.events[-1], ("error", code, "map"))
+            self.assertNotIn("secret", "".join(logs.output))
+        self.assertTrue(provider.closed)
+        self.events.clear()
+        self.backend.read_map("#102030").result(5)
+        self.assertEqual(self.events, [])
 
     def test_login_failures(self):
         """A failed login leaves nothing behind and logs no server text."""

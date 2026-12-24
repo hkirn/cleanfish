@@ -223,7 +223,8 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    "Send out" and "To station". Use `ActionTile`/`CommandButton`, not Silica's `Button`: the
    user finds that it does not fit the design. 0.4.1 was installed on the phone.
    0.4.2 on the phone: sending out and "To station" work (`station_cleaning` lasts about 1.5 to
-   2 minutes before `idle`), humidity "wet" (28.1=27) is accepted.
+   2 minutes before `idle`), humidity "wet" (28.1=27) is accepted;
+   the user confirmed that choosing the humidity works.
 15. Version 0.4.3, library 0.7.1: dead end found by the user. The water tank ran empty at the
    start: `sweeping_and_mopping`, then `washing_paused`, station `paused`, first with error 107.
    The error disappeared after filling the tank, but the robot did not go on. "Start" now sends
@@ -235,13 +236,37 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    not while it stands outside for the cleaning.
    Similar and still blocked: `paused` while the station reports `returning_to_drain`.
 
+16. Version 0.5.0, library 0.8.0: `MapPage.qml`. `Backend._read_map` runs outside the operation
+   lock (it takes several seconds) and drops its result if the robot has changed. Provider method
+   `map` → `core.models.RobotMap`: PNG with pixels as positions, colors in `providers/dreame.py`.
+   The map is personal: only in memory. The library's drawing of the real home matched the
+   Dreamehome app, also during a cleaning (user, 2026-12-24). The robot once answered without a
+   map; the library asks up to three times, then the error is `no_map`.
+   Checked in the emulator with the demo robot: page, `zoomTo()`, reloading, error text.
+   **Open:** test on the phone, above all zooming with two fingers (not possible there).
+
+17. Version 0.5.1 (user's wish): the map is on the main page (`MapCard.qml`, same drawing
+   `MapDrawing.qml` as `MapPage.qml`). `updateMap()` in `cleanfish.qml` decides when it is loaded:
+   first status, every minute during a cleaning, change of the state, 10 min after a failure.
+   Checked in the emulator with the demo robot. **Confirmed by the user on the phone**
+   (2026-12-24): the map appears at once, size and place of the card, zooming with two fingers,
+   refreshing during a cleaning (a bit behind the robot, as expected), pause and continue.
+18. Version 0.5.2: the user reported that the way is missing sometimes. The canvas is not the
+   reason (emulator: growing map, map arriving while the page is covered). The way is optional in
+   the map, so presumably the robot omits it. `DreameProvider._complete` then keeps the last one as
+   long as the duration of the cleaning does not decrease; the log shows "map  0 lines, …".
+   On the phone (2026-12-24) the way was always visible for 6 minutes of a cleaning, 7 maps had 30
+   to 35 lines, none had 0. So the fix had nothing to do and the reason is **still open**.
+
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
 
-Later: rooms, map, live updates (MQTT); they need work in the library first.
+Next: tap rooms on the map to clean them, then a live map (perhaps by loading it regularly:
+during a cleaning the complete map contained the current way). Later: live updates (MQTT);
+they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.4.3 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.5.2 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

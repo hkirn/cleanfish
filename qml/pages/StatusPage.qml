@@ -222,7 +222,7 @@ Page {
                         truncationMode: TruncationMode.Fade
                         color: page.wornPercent <= 10 ? Theme.errorColor
                                : parent.highlighted ? Theme.highlightColor : Theme.primaryColor
-                        text: qsTr("Consumables: %1 %2 %").arg(app.readable(page.worn)).arg(page.wornPercent)
+                        text: qsTr("Maintenance: %1 %2 %").arg(app.readable(page.worn)).arg(page.wornPercent)
                     }
                     Icon {
                         id: arrow

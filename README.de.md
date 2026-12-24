@@ -4,7 +4,7 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Version 0.2.0**, siehe [Changelog](CHANGELOG.md) (englisch).
+**Version 0.3.2**, siehe [Changelog](CHANGELOG.md) (englisch).
 
 ## Funktionen
 - Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Mopp-Station und Fehlern
@@ -59,6 +59,10 @@ Entwicklermodus.
 - Die Einstellungen liegen in `~/.config/org.cleanfish/cleanfish/settings.json`. Darin steht
   die Kennung des zuletzt gewählten Roboters, aber keine Anmeldedaten.
 - Die App verbindet sich nur mit den Servern der Dreamehome-Cloud.
+- Sind Anfragen langsam oder schlagen fehl, schreibt *Einstellungen → Anfragen
+  protokollieren* ein Protokoll. Es enthält Zeit, Name, Dauer und Ergebniscodes jeder
+  Anfrage und den Zustand des Roboters, aber keine Anmeldedaten, keine Namen und keine Antworten des Servers. Es bleibt
+  auf dem Telefon, bis du es kopierst oder löschst.
 
 ## Probleme
 - **„Die Anmeldung ist abgelaufen“:** Melde dich mit deinem Passwort neu an.

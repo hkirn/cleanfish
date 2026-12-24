@@ -1,6 +1,31 @@
 # Changelog
 
-## 0.2.0 – not released
+## 0.3.2 – not released
+
+- *Consumables* is now called *Maintenance*: the sensors are only cleaned, not replaced
+- A refresh takes about half the time: the values for the maintenance are read separately,
+  after the first status and then every 10 minutes
+- Library python-dreame-client 0.6.0
+
+## 0.3.1 – 2026-12-24
+
+- "Device offline" answers of the server (code 80001), which are often wrong, are tried again
+  when reading; for commands the app says that the result is unclear
+- If the status cannot be read after a command, the app tries again after 5 to 10 s, and the
+  buttons stay blocked until then
+- The request log also contains the state of the robot
+- Library python-dreame-client 0.5.1
+
+## 0.3.0 – 2026-12-24
+
+- *Settings → Record requests* writes duration and result of every request to a log that can
+  be shown, copied and deleted; off by default, without login data and names
+- A changed mode or suction is shown as soon as the robot has confirmed it
+- Reading gives up after 8 s instead of 15 s per attempt
+- After a failed refresh the app tries again every minute
+- Library python-dreame-client 0.5.0
+
+## 0.2.0 – 2026-12-24
 
 - Choose cleaning mode and suction by tapping their tiles
 - Hint if CleanGenius or settings per room replace them; the maximum suction is shown

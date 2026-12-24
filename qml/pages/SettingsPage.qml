@@ -41,6 +41,23 @@ Page {
                                   "seconds. Continuing a paused one is not delayed.")
                 onClicked: app.setSetting("confirm_start", !checked)
             }
+
+            SectionHeader { text: qsTr("Troubleshooting") }
+
+            TextSwitch {
+                automaticCheck: false
+                checked: app.settings.request_log === true
+                text: qsTr("Record requests")
+                description: qsTr("Writes duration and result of every request and the state of " +
+                                  "the robot to a file in the private folder of the app. It " +
+                                  "contains no login data and no names.")
+                onClicked: app.setSetting("request_log", !checked)
+            }
+            Button {
+                anchors.horizontalCenter: parent.horizontalCenter
+                text: qsTr("Show log")
+                onClicked: pageStack.push(Qt.resolvedUrl("LogPage.qml"))
+            }
         }
         VerticalScrollDecorator { }
     }

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any
 
 import dreame_client
 
+from cleanfish import requestlog
 from cleanfish.core import errors
 from cleanfish.core.models import Command, Robot, RobotStatus
 from cleanfish.core.provider import RobotProvider
@@ -126,6 +127,7 @@ class DreameProvider(RobotProvider):
             region=account["region"],
             session=dreame_client.Session(**session) if session else None,
             on_session=lambda new: on_login({**account, "session": new.to_dict()}),
+            on_request=lambda r: requestlog.request(r.name, r.seconds, r.result, r.attempt),
         )
         self._devices: dict[str, dreame_client.Device] = {}
 
@@ -143,7 +145,7 @@ class DreameProvider(RobotProvider):
             robot: Robot from :meth:`robots`.
         """
         with _translated_errors():
-            s = await self._cloud.get_status(self._devices[robot.id])
+            s = await self._cloud.get_status(self._devices[robot.id], consumables=False)
         # without a value the library could not change the mode either
         modes = dreame_client.cleaning_modes(robot.model) if s.cleaning_mode else ()
         overridden = "cleangenius" if s.cleangenius else "rooms" if s.room_settings else None
@@ -162,9 +164,17 @@ class DreameProvider(RobotProvider):
             cleaned_area=s.cleaned_area,
             cleaning_time=s.cleaning_time,
             station=s.station,
-            consumables={name: {"percent": c.percent, "hours": c.hours}
-                         for name, c in s.consumables.items()},
         )
+
+    async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+        """
+        with _translated_errors():
+            parts = await self._cloud.get_consumables(self._devices[robot.id])
+        return {name: {"percent": c.percent, "hours": c.hours} for name, c in parts.items()}
 
     async def run(self, robot: Robot, command: Command) -> None:
         """See the base class.

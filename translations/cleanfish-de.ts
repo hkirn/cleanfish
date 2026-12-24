@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="de">
 <context>
     <name>AboutPage</name>
@@ -35,12 +34,12 @@
 <context>
     <name>ConsumablesPage</name>
     <message>
-        <source>Consumables</source>
-        <translation>Verschleißteile</translation>
-    </message>
-    <message>
         <source>%1 of operation left</source>
         <translation>noch %1 Betriebszeit</translation>
+    </message>
+    <message>
+        <source>Maintenance</source>
+        <translation>Wartung</translation>
     </message>
 </context>
 <context>
@@ -59,6 +58,33 @@
     <message>
         <source>Licenses</source>
         <translation>Lizenzen</translation>
+    </message>
+</context>
+<context>
+    <name>LogPage</name>
+    <message>
+        <source>Delete</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Deleting the log</source>
+        <translation>Protokoll wird gelöscht</translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation>Kopieren</translation>
+    </message>
+    <message>
+        <source>Request log</source>
+        <translation>Protokoll</translation>
+    </message>
+    <message>
+        <source>The log is empty</source>
+        <translation>Das Protokoll ist leer</translation>
     </message>
 </context>
 <context>
@@ -928,6 +954,22 @@
         <source>A new cleaning of the whole home only starts after a few seconds. Continuing a paused one is not delayed.</source>
         <translation>Eine neue Reinigung der ganzen Wohnung beginnt erst nach einigen Sekunden. Das Fortsetzen nach einer Pause wird nicht verzögert.</translation>
     </message>
+    <message>
+        <source>Troubleshooting</source>
+        <translation>Fehlersuche</translation>
+    </message>
+    <message>
+        <source>Record requests</source>
+        <translation>Anfragen protokollieren</translation>
+    </message>
+    <message>
+        <source>Show log</source>
+        <translation>Protokoll anzeigen</translation>
+    </message>
+    <message>
+        <source>Writes duration and result of every request and the state of the robot to a file in the private folder of the app. It contains no login data and no names.</source>
+        <translation>Schreibt Dauer und Ergebnis jeder Anfrage und den Zustand des Roboters in eine Datei im privaten Ordner der App. Sie enthält keine Anmeldedaten und keine Namen.</translation>
+    </message>
 </context>
 <context>
     <name>StatusPage</name>
@@ -1016,16 +1058,16 @@
         <translation>Mopp-Station</translation>
     </message>
     <message>
-        <source>Consumables: %1 %2 %</source>
-        <translation>Verschleißteile: %1 %2 %</translation>
-    </message>
-    <message>
         <source>CleanGenius is on in the Dreamehome app. The robot then chooses mode and suction itself.</source>
         <translation>In der Dreamehome-App ist CleanGenius aktiv. Der Roboter wählt Modus und Saugstufe dann selbst.</translation>
     </message>
     <message>
         <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode and suction.</source>
         <translation>In der Dreamehome-App sind Einstellungen pro Raum aktiv. Der Roboter verwendet sie statt Modus und Saugstufe.</translation>
+    </message>
+    <message>
+        <source>Maintenance: %1 %2 %</source>
+        <translation>Wartung: %1 %2 %</translation>
     </message>
 </context>
 <context>

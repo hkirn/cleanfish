@@ -17,6 +17,7 @@ LOG = logging.getLogger(__name__)
 DEFAULTS: dict[str, Any] = {
     "interval": 15,             # seconds between two automatic refreshes
     "confirm_start": False,     # time to cancel before a new cleaning starts
+    "request_log": False,       # write requestlog.py
     "robot": "",                # id of the robot shown last
     "saved_login": False,       # there is a login in Sailfish Secrets
 }

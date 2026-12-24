@@ -32,9 +32,10 @@ import logging
 import platform
 import threading
 import time
+from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
-from cleanfish import __version__, licenses
+from cleanfish import __version__, licenses, requestlog
 from cleanfish.config import Config
 from cleanfish.core.errors import (
     LoginError,
@@ -75,10 +76,14 @@ def _send_to_qml(event: str, *args: Any) -> None:
 class Backend:
     """State and operations behind the user interface."""
 
-    #: Seconds until the status is read after a command
-    follow_up_delay = 3.0
+    #: Seconds until the status is read after a command or a changed setting, then until
+    #: each new try if that fails
+    follow_up_delays = (3.0, 5.0, 5.0, 10.0)
     #: A status older than this (s) is read again before a command is checked
     status_max_age = 20.0
+    #: Seconds until the consumables are read again, after a success and after a failure
+    consumables_interval = 600.0
+    consumables_retry = 60.0
 
     def __init__(
         self,
@@ -109,6 +114,10 @@ class Backend:
         self._robot: Robot | None = None
         self._status: RobotStatus | None = None
         self._status_time = 0.0         # time.monotonic() of the last status
+        self._consumables: dict[str, dict[str, int | None]] = {}
+        self._consumables_due = 0.0     # time.monotonic() of the next reading
+        self._follow_up: asyncio.TimerHandle | None = None
+        self._following = False         # the status after a command is still missing
         self._lock = asyncio.Lock()     # one operation at a time
         self._loop = asyncio.new_event_loop()
         self._thread = threading.Thread(
@@ -136,6 +145,7 @@ class Backend:
                     code = error.code if isinstance(error, RobotError) else "internal"
                     LOG.warning("%s failed: %s", operation, type(error).__name__,
                                 exc_info=code == "internal")
+                    requestlog.failure(operation, code)
                     if isinstance(error, LoginError) and operation != "login":
                         await self._expire()
                     self._send("error", code, operation)
@@ -260,6 +270,7 @@ class Backend:
     # ---- operations ------------------------------------------------------
     async def _close(self) -> None:
         """End the connection and forget the password."""
+        self._stop_following()
         provider, self._provider = self._provider, None
         self._robots, self._robot, self._status = {}, None, None
         if provider:
@@ -320,6 +331,7 @@ class Backend:
             robot: Robot of the account.
         """
         self._robot, self._status = robot, None
+        self._consumables, self._consumables_due = {}, 0.0
         self._send("robot", robot.to_dict())
 
     async def _select(self, robot_id: str) -> None:
@@ -331,14 +343,90 @@ class Backend:
         self._choose(self._robots[robot_id])
         self._set_config("robot", robot_id)
         await self._read_status()
+        await self._read_consumables()
 
     async def _read_status(self) -> None:
         """Read and send the status; does nothing without a login."""
         if self._provider is None:
             return
-        self._status = await self._provider.status(self._robot)
+        self._status = replace(await self._provider.status(self._robot),
+                               consumables=self._consumables)
         self._status_time = time.monotonic()
+        requestlog.state(self._status.state, self._status.station)
         self._send("status", self._status.to_dict())
+
+    async def _refresh(self) -> None:
+        """Read the status; while it is read after a command anyway, failures are not shown."""
+        try:
+            await self._read_status()
+        except LoginError:
+            raise
+        except RobotError as error:
+            if not self._following:
+                raise
+            requestlog.failure("refresh", f"{error.code}, not shown")
+            return
+        if not self._following:     # else the user may be about to send the next command
+            await self._read_consumables()
+
+    async def _read_consumables(self) -> None:
+        """Add the consumables to the status if it is time; failures are only logged.
+
+        They need a request of their own, so the status is shown before.
+        """
+        if self._provider is None or time.monotonic() < self._consumables_due:
+            return
+        self._consumables_due = time.monotonic() + self.consumables_retry
+        try:
+            parts = await self._provider.consumables(self._robot)
+        except LoginError:
+            raise
+        except RobotError as error:
+            requestlog.failure("consumables", f"{error.code}, not shown")
+            return
+        self._consumables_due = time.monotonic() + self.consumables_interval
+        if parts:
+            self._consumables = parts
+            self._status = replace(self._status, consumables=parts)
+            self._send("status", self._status.to_dict())
+
+    def _stop_following(self) -> None:
+        """Do not read the status because of the last command any more."""
+        self._following = False
+        if self._follow_up:
+            self._follow_up.cancel()
+            self._follow_up = None
+
+    def _follow(self, delays: tuple[float, ...]) -> None:
+        """Read the status later, because a command has changed it.
+
+        Args:
+            delays: Seconds until then and until each new try after a failure.
+        """
+        self._stop_following()
+        self._following = True
+        # an operation of its own, so that the next command need not wait for it
+        self._follow_up = self._loop.call_later(
+            delays[0], lambda: self._submit("refresh", self._read_after_command(delays[1:])))
+
+    async def _read_after_command(self, delays: tuple[float, ...]) -> None:
+        """Read the status after a command, trying again after failures.
+
+        Args:
+            delays: Remaining delays, see :meth:`_follow`; empty = the last try.
+        """
+        try:
+            await self._read_status()
+        except LoginError:
+            raise
+        except RobotError as error:
+            if delays:
+                requestlog.failure("refresh", f"{error.code}, again in {delays[0]:.0f} s")
+                self._follow(delays)
+                return
+            self._stop_following()
+            raise
+        self._stop_following()
 
     async def _run(self, command: Command) -> None:
         """Check a command against the status and send it once.
@@ -355,6 +443,8 @@ class Backend:
     async def _change(self, setting: str, value: str) -> None:
         """Check a new value for a setting against the status and send it once.
 
+        The robot confirms settings, so the new value is reported without reading it.
+
         Args:
             setting: Key of RobotStatus.choices.
             value: New value.
@@ -363,13 +453,17 @@ class Backend:
             NotAllowedError: It cannot be changed now; nothing was sent.
         """
         await self._send_once(setting, lambda status: value in status.choices.get(setting, ()),
-                              lambda: self._provider.change(self._robot, setting, value))
+                              lambda: self._provider.change(self._robot, setting, value),
+                              {"mode": "cleaning_mode", "suction": "suction"}.get(setting),
+                              value)
 
     async def _send_once(
         self,
         name: str,
         allowed: Callable[[RobotStatus], bool],
         send: Callable[[], Coroutine[Any, Any, None]],
+        field: str | None = None,
+        value: str | None = None,
     ) -> None:
         """Send something to the robot if the status allows it, then read the status.
 
@@ -377,6 +471,9 @@ class Backend:
             name: Payload of ``commandDone``.
             allowed: Tells whether it fits a status.
             send: Sends it.
+            field: Field of RobotStatus that is ``value`` afterwards; the rest of the
+                status stays valid. None = the whole status is outdated.
+            value: See ``field``.
 
         Raises:
             NotAllowedError: It does not fit the current state; nothing was sent.
@@ -388,14 +485,17 @@ class Backend:
             await self._read_status()
         if not allowed(self._status):
             raise NotAllowedError
-        self._status_time = float("-inf")   # outdated from now on
+        read_at, self._status_time = self._status_time, float("-inf")   # outdated from now on
         try:
             await send()
+            if field:
+                self._status = replace(self._status, **{field: value})
+                self._status_time = read_at
+                self._send("status", self._status.to_dict())
             self._send("commandDone", name)
         finally:
-            # also after an error: the robot may have got the command. Runs as an
-            # operation of its own, so that the next command need not wait for it.
-            self._loop.call_later(self.follow_up_delay, self.refresh)
+            # also after an error: the robot may have got the command
+            self._follow(self.follow_up_delays)
 
     async def _logout(self) -> None:
         """Forget the login, also the stored one, and tell QML."""
@@ -437,7 +537,7 @@ class Backend:
 
     def refresh(self) -> Future[None]:
         """Read the status; answers with ``status`` or ``error``."""
-        return self._submit("refresh", self._read_status())
+        return self._submit("refresh", self._refresh())
 
     def run_command(self, name: str) -> Future[None]:
         """Send a command; answers with ``commandDone`` or ``error``, later ``status``.
@@ -489,6 +589,7 @@ def startup() -> dict[str, dict[str, Any]]:
     global _backend
     if _backend is None:
         _backend = Backend()
+        _configure_log()
     return {
         "versions": {"app": __version__, "library": LIBRARY_VERSION,
                      "python": platform.python_version()},
@@ -504,6 +605,27 @@ def set_setting(name: str, value: Any) -> None:
         value: New value of the same type as the default.
     """
     _backend.config.set(name, value)
+    if name == "request_log":
+        _configure_log()
+
+
+def _configure_log() -> None:
+    """Switch the request log as in the settings; the app also works without it."""
+    try:
+        requestlog.configure(_backend.config["request_log"])
+    except OSError as error:
+        LOG.warning("request log not written: %s", type(error).__name__)
+
+
+def request_log() -> dict[str, Any]:
+    """Call :func:`requestlog.content`."""
+    return requestlog.content()
+
+
+def clear_request_log() -> dict[str, Any]:
+    """Delete the request log; returns the new :func:`requestlog.content`."""
+    requestlog.clear()
+    return requestlog.content()
 
 
 def all_licenses() -> list[dict[str, str]]:

@@ -1,14 +1,16 @@
 """Tests of the backend with a provider made for them; no network, no account."""
 
 import json
+import os
 import pathlib
 import tempfile
 import threading
 import time
 import unittest
+from unittest import mock
 
 import common  # noqa: F401 - sets the import paths
-from cleanfish import backend
+from cleanfish import backend, requestlog
 from cleanfish.core import errors
 from cleanfish.core.models import Command, Robot, RobotStatus
 from cleanfish.config import Config
@@ -36,6 +38,7 @@ class FakeProvider(RobotProvider):
         self.choices = {"mode": ("mopping",)}
         self.sent = []
         self.reads = 0
+        self.parts, self.part_reads, self.part_error = {}, 0, None
         self.closed = False
         self.list = [Robot("a", "A", "m"), Robot("b", "B", "m")]
         if settings.get("password") == "wrong":
@@ -63,6 +66,13 @@ class FakeProvider(RobotProvider):
         if self.error:
             raise self.error
         return RobotStatus(state=robot.id, actions=self.actions, choices=self.choices)
+
+    async def consumables(self, robot):
+        """Return the parts or fail."""
+        self.part_reads += 1
+        if self.part_error:
+            raise self.part_error
+        return self.parts
 
     async def run(self, robot, command):
         """Remember the command, then fail if wanted."""
@@ -137,7 +147,7 @@ class Base(unittest.TestCase):
         self.backend = backend.Backend(
             lambda *e: events.append(e), {"fake": FakeProvider, "demo": DemoLike},
             Config(self.path), self.store)
-        self.backend.follow_up_delay = 60       # not during a test
+        self.backend.follow_up_delays = (60,)       # not during a test
         self.addCleanup(self.stop, self.backend)
 
     def stop(self, old=None):
@@ -251,7 +261,10 @@ class BackendTest(Base):
         """A setting is sent once; values that are not offered are not sent."""
         provider = self.login()
         self.assertEqual(self.do("refresh")[0][1]["choices"], {"mode": ["mopping"]})
-        self.assertEqual(self.do("change_setting", "mode", "mopping"), [("commandDone", "mode")])
+        events = self.do("change_setting", "mode", "mopping")
+        self.assertEqual([e[0] for e in events], ["status", "commandDone"])
+        self.assertEqual((events[0][1]["cleaning_mode"], events[0][1]["state"]), ("mopping", "a"))
+        self.assertEqual(provider.reads, 1)     # the new value is known without reading
         self.assertEqual(provider.sent, [("a", "mode", "mopping")])
         for setting, value in (("mode", "fly"), ("suction", "quiet")):
             with self.assertLogs("cleanfish.backend", "WARNING"):
@@ -263,7 +276,7 @@ class BackendTest(Base):
         """An unclear command is not repeated, but the status is read afterwards."""
         provider = self.login()
         provider.run_error = errors.NotConfirmedError()
-        self.backend.follow_up_delay = 0.05
+        self.backend.follow_up_delays = (0.05,)
         with self.assertLogs("cleanfish.backend", "WARNING"):
             events = self.do("run_command", "start")
         self.assertEqual(events[-1], ("error", "not_confirmed", "start"))
@@ -271,6 +284,44 @@ class BackendTest(Base):
         while provider.reads < 2 and time.monotonic() < end:
             time.sleep(0.01)
         self.assertEqual((provider.reads, len(provider.sent)), (2, 1))
+
+    def test_consumables(self):
+        """They follow the first status, are kept and seldom read; failures are not shown."""
+        provider = self.login()
+        provider.parts = {"filter": {"percent": 5, "hours": 1}}
+        first, second = self.do("refresh")
+        self.assertEqual((first[1]["consumables"], second[1]["consumables"]), ({}, provider.parts))
+        [(_, status)] = self.do("refresh")
+        self.assertEqual((status["consumables"], provider.part_reads), (provider.parts, 1))
+        provider.part_error = errors.UnavailableError()
+        self.backend._consumables_due = 0
+        [(_, status)] = self.do("refresh")
+        self.assertEqual((status["consumables"], provider.part_reads), (provider.parts, 2))
+        self.do("refresh")
+        self.assertEqual(provider.part_reads, 2)    # not at once again
+        self.assertEqual([e[0] for e in self.do("select_robot", "b")], ["robot", "status"])
+        self.assertEqual((provider.part_reads, self.events[2][1]["consumables"]), (3, {}))
+
+    def test_status_after_command(self):
+        """The status after a command is tried several times before an error is shown."""
+        provider = self.login()
+        self.do("refresh")
+        self.backend.follow_up_delays = (0.02, 0.4, 0.02)
+        self.do("run_command", "pause")
+        provider.error = errors.UnavailableError()
+        self.wait_for(lambda: provider.reads >= 2)
+        self.assertEqual(self.do("refresh"), [])        # also not shown meanwhile
+        provider.error = None
+        self.wait_for(lambda: not self.backend._following)
+        self.assertEqual([e for e in self.events if e[0] == "error"], [])
+        self.assertEqual(self.events[-2][0], "status")
+        self.do("run_command", "pause")
+        provider.error = errors.UnavailableError()
+        reads = provider.reads
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.wait_for(lambda: ("error", "unavailable", "refresh") in self.events)
+        self.assertEqual(provider.reads - reads, 3)
+        self.assertFalse(self.backend._following)
 
     def test_logout(self):
         """Logout closes the provider; a new login replaces an old one."""
@@ -420,6 +471,48 @@ class SavedLoginTest(Base):
             self.backend.config.set("saved_login", True)
             events = self.do("restore", False)
             self.assertEqual(events, [("savedLogin", False), expected])
+
+
+class RequestLogTest(Base):
+    """The log for troubleshooting."""
+
+    def setUp(self):
+        """Use a data folder of the test."""
+        super().setUp()
+        patch = mock.patch.dict(os.environ, XDG_DATA_HOME=str(self.path.parent.parent))
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.addCleanup(requestlog.configure, False)
+
+    def test_switch(self):
+        """It only writes while it is on, survives switching off and can be deleted."""
+        requestlog.request("login", 1, "HTTP 200", 1)
+        self.assertEqual(requestlog.content()["size"], 0)
+        requestlog.configure(True)
+        requestlog.request("get_properties", 2.64, "ReadTimeout", 2)
+        provider = self.login()
+        provider.error = errors.LoginError("secret")
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.do("refresh")
+        requestlog.configure(False)
+        requestlog.request("login", 1, "HTTP 200", 1)
+        log = requestlog.content()
+        lines = [line[21:] for line in log["text"].splitlines()]
+        self.assertEqual(lines, ["log switched on", "  2.6 s  get_properties: ReadTimeout  (attempt 2)",
+                                 "error     refresh: auth", "log switched off"])
+        self.assertEqual(pathlib.Path(log["path"]).parent.stat().st_mode & 0o777, 0o700)
+        requestlog.clear()
+        self.assertEqual(requestlog.content()["text"], "")
+
+    def test_limit(self):
+        """Old entries are dropped, the page shows the newest ones."""
+        requestlog.configure(True)
+        for number in range(12000):
+            requestlog.request(str(number), 0, "HTTP 200", 1)
+        log = requestlog.content()
+        self.assertLessEqual(log["size"], 2 * requestlog.MAX_BYTES)
+        self.assertEqual(len(log["text"].splitlines()), requestlog.SHOWN_LINES)
+        self.assertIn(" 11999: ", log["text"])
 
 
 class ConfigTest(Base):

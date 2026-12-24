@@ -35,11 +35,11 @@
 <context>
     <name>ConsumablesPage</name>
     <message>
-        <source>Consumables</source>
+        <source>%1 of operation left</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>%1 of operation left</source>
+        <source>Maintenance</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -58,6 +58,33 @@
     <name>LicensesPage</name>
     <message>
         <source>Licenses</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>LogPage</name>
+    <message>
+        <source>Delete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deleting the log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Update</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Copy</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Request log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The log is empty</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -928,6 +955,22 @@
         <source>A new cleaning of the whole home only starts after a few seconds. Continuing a paused one is not delayed.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Troubleshooting</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Record requests</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Show log</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Writes duration and result of every request and the state of the robot to a file in the private folder of the app. It contains no login data and no names.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>StatusPage</name>
@@ -1016,15 +1059,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Consumables: %1 %2 %</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>CleanGenius is on in the Dreamehome app. The robot then chooses mode and suction itself.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode and suction.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Maintenance: %1 %2 %</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

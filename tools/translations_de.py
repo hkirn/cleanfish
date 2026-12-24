@@ -493,12 +493,12 @@ DE = {
         "Bedenkzeit vor dem Start",
     "A new cleaning of the whole home only starts after a few seconds. Continuing a paused one is not delayed.":
         "Eine neue Reinigung der ganzen Wohnung beginnt erst nach einigen Sekunden. Das Fortsetzen nach einer Pause wird nicht verzögert.",
-    "Consumables":
-        "Verschleißteile",
+    "Maintenance":
+        "Wartung",
     "%1 of operation left":
         "noch %1 Betriebszeit",
-    "Consumables: %1 %2 %":
-        "Verschleißteile: %1 %2 %",
+    "Maintenance: %1 %2 %":
+        "Wartung: %1 %2 %",
     "Offline":
         "Offline",
     "As of %1":
@@ -531,6 +531,26 @@ DE = {
         "Saugstufe",
     "Mop station":
         "Mopp-Station",
+    "Troubleshooting":
+        "Fehlersuche",
+    "Record requests":
+        "Anfragen protokollieren",
+    "Writes duration and result of every request and the state of the robot to a file in the private folder of the app. It contains no login data and no names.":
+        "Schreibt Dauer und Ergebnis jeder Anfrage und den Zustand des Roboters in eine Datei im privaten Ordner der App. Sie enthält keine Anmeldedaten und keine Namen.",
+    "Show log":
+        "Protokoll anzeigen",
+    "Request log":
+        "Protokoll",
+    "The log is empty":
+        "Das Protokoll ist leer",
+    "Deleting the log":
+        "Protokoll wird gelöscht",
+    "Delete":
+        "Löschen",
+    "Update":
+        "Aktualisieren",
+    "Copy":
+        "Kopieren",
 }
 
 path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "cleanfish-de.ts"

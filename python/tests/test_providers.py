@@ -21,9 +21,10 @@ MODES = dreame_client.CLEANING_MODES
 class FakeCloud:
     """Replacement for DreameCloud."""
 
-    def __init__(self, username, password, *, region, session, on_session):
+    def __init__(self, username, password, *, region, session, on_session, on_request):
         """Remember the login data."""
         self.login_data = (username, password, region)
+        self.on_request = on_request
         self.error = None
         self.values = {}            # additional raw values
         self.calls = []
@@ -32,11 +33,15 @@ class FakeCloud:
         """Return one robot."""
         return [dreame_client.Device("7", "Robbi", "dreame.vacuum.r2469x", None, True, "")]
 
-    async def get_status(self, device):
+    async def get_status(self, device, consumables):
         """Return values of a real robot that has finished."""
         return parse_status(device.model, {(2, 1): 13, (2, 2): 0, (3, 1): 100, (3, 2): 1,
                                            (4, 23): 3840, (4, 25): 0, (9, 2): 83, (9, 1): 250,
                                            (4, 4): 1, **self.values})
+
+    async def get_consumables(self, device):
+        """Return one part."""
+        return {"main_brush": dreame_client.Consumable(83, 250)}
 
     def __getattr__(self, name):
         """Offer every command and remember its use."""
@@ -65,7 +70,8 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
         status = (await self.provider.status(self.robot)).to_dict()
         self.assertEqual((status["state"], status["battery"]), ("charging_completed", 100))
         self.assertEqual(status["actions"], ["start", "locate"])
-        self.assertEqual(status["consumables"]["main_brush"], {"percent": 83, "hours": 250})
+        self.assertEqual(await self.provider.consumables(self.robot),
+                         {"main_brush": {"percent": 83, "hours": 250}})
 
     async def test_commands(self):
         """Every command calls the right function of the library."""

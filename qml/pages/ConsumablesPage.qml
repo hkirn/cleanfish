@@ -1,7 +1,7 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 
-/* Remaining life of the wearing parts. */
+/* When parts have to be replaced or, like the sensors, cleaned. */
 Page {
     id: page
     allowedOrientations: Orientation.All
@@ -10,7 +10,7 @@ Page {
 
     SilicaListView {
         anchors.fill: parent
-        header: PageHeader { title: qsTr("Consumables") }
+        header: PageHeader { title: qsTr("Maintenance") }
         spacing: Theme.paddingLarge
         // a new model only when the list of names changes, not with every status
         property string names: Object.keys(page.parts).join(",")

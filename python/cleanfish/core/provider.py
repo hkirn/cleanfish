@@ -44,11 +44,22 @@ class RobotProvider(ABC):
 
     @abstractmethod
     async def status(self, robot: Robot) -> RobotStatus:
-        """Read the current status.
+        """Read the current status, as fast as possible without ``consumables``.
 
         Args:
             robot: Robot from :meth:`robots`.
         """
+
+    async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:
+        """Read RobotStatus.consumables; they change slowly and are read seldom.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+
+        Returns:
+            Empty if the robot has none.
+        """
+        return {}
 
     @abstractmethod
     async def run(self, robot: Robot, command: Command) -> None:

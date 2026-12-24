@@ -22,7 +22,7 @@ ApplicationWindow {
     property string errorMessage: ""
     property string errorOperation: ""  // operation errorMessage belongs to
     property string pendingCommand: ""  // command or setting: sent, but its effect is not in the status yet
-    property bool pendingConfirmed: false   // the robot has confirmed pendingCommand
+    property bool pendingSent: false        // pendingCommand only waits for the next status
     readonly property bool loggedIn: robot.id !== undefined
 
     signal commandDone(string command)  // the robot confirmed a command
@@ -72,6 +72,18 @@ ApplicationWindow {
     function licenses(done) { py.call("cleanfish.backend.all_licenses", [], done) }
 
     /**
+     * Read the request log.
+     * @param {function} done  called with the result, see requestlog.content()
+     */
+    function requestLog(done) { py.call("cleanfish.backend.request_log", [], done) }
+
+    /**
+     * Delete the request log.
+     * @param {function} done  called like the one of requestLog()
+     */
+    function clearRequestLog(done) { py.call("cleanfish.backend.clear_request_log", [], done) }
+
+    /**
      * Show another robot of the account.
      * @param {string} id  id from the list "robots"
      */
@@ -95,7 +107,7 @@ ApplicationWindow {
      */
     function run(command) {
         errorMessage = ""
-        pendingConfirmed = false
+        pendingSent = false
         pendingCommand = command
         py.call("cleanfish.backend.run_command", [command])
     }
@@ -127,7 +139,7 @@ ApplicationWindow {
      */
     function change(setting, value) {
         errorMessage = ""
-        pendingConfirmed = false
+        pendingSent = false
         pendingCommand = setting
         py.call("cleanfish.backend.change_setting", [setting, value])
     }
@@ -217,12 +229,12 @@ ApplicationWindow {
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/LoginPage.qml"))
     }
 
-    // Only while the app is visible; a failed refresh stops it until the user refreshes
+    // Only while the app is visible; less often after a failed refresh
     Timer {
-        interval: (app.settings.interval || 15) * 1000
+        interval: (app.errorMessage.length > 0 && app.errorOperation === "refresh"
+                   ? 60 : app.settings.interval || 15) * 1000
         repeat: true
         running: app.loggedIn && app.applicationActive
-                 && !(app.errorMessage.length > 0 && app.errorOperation === "refresh")
         onTriggered: app.refresh()
     }
 
@@ -251,14 +263,15 @@ ApplicationWindow {
             setHandler("status", function(status) {
                 app.status = status
                 app.statusTime = Qt.formatTime(new Date(), "hh:mm:ss")
-                if (app.pendingConfirmed) app.pendingCommand = ""
+                if (app.pendingSent) app.pendingCommand = ""
                 // errors of a command stay visible until the next action
                 if (app.errorOperation === "refresh" || app.errorOperation === "select")
                     app.errorMessage = ""
             })
             setHandler("commandDone", function(command) {
-                app.pendingConfirmed = true
-                if (command === "locate") app.pendingCommand = ""   // changes no status
+                app.pendingSent = true
+                // locate changes no status; the one with a new setting has already arrived
+                if (["locate", "mode", "suction"].indexOf(command) >= 0) app.pendingCommand = ""
                 app.commandDone(command)
             })
             setHandler("loggedOut", function() {
@@ -269,8 +282,10 @@ ApplicationWindow {
             setHandler("savedLogin", function(exists) { app.savedLogin = exists })
             setHandler("error", function(code, operation) {
                 if (operation === "restore") app.restoring = false
-                if (operation === app.pendingCommand
-                        || (operation === "refresh" && app.pendingConfirmed)) app.pendingCommand = ""
+                // perhaps it was carried out: the buttons stay blocked until the next status
+                if (operation === app.pendingCommand && code === "not_confirmed") app.pendingSent = true
+                else if (operation === app.pendingCommand
+                         || (operation === "refresh" && app.pendingSent)) app.pendingCommand = ""
                 // a failed refresh must not hide the error of a command
                 if (operation === "refresh" && code !== "auth" && app.errorMessage.length > 0
                         && app.errorOperation !== "refresh") return

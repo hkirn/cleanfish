@@ -4,7 +4,7 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**Version 0.2.0**, see the [changelog](CHANGELOG.md).
+**Version 0.3.2**, see the [changelog](CHANGELOG.md).
 
 ## Features
 - Status with battery, area, duration, mode, suction, mop station and errors
@@ -56,6 +56,9 @@ It asks for the IP address and twice for the password of the developer mode.
 - The settings are in `~/.config/org.cleanfish/cleanfish/settings.json`. They contain the id
   of the robot chosen last, but no login data.
 - The app only connects to the servers of the Dreamehome cloud.
+- If requests are slow or fail, *Settings → Record requests* writes a log. It contains the
+  time, name, duration and result codes of every request and the state of the robot, but no login data, no names and
+  no answers of the server. It stays on the phone until you copy or delete it.
 
 ## Problems
 - **"The login has expired":** Log in again with your password.

@@ -149,13 +149,20 @@ class DemoProvider(RobotProvider):
             cleaned_area=int(r.cleaned / 60 * 0.9),
             cleaning_time=int(r.cleaned / 60),
             station=station,
-            consumables={
-                "main_brush": {"percent": 83, "hours": 250},
-                "side_brush": {"percent": 75, "hours": 150},
-                "filter": {"percent": 66, "hours": 100},
-                "sensors": {"percent": 5, "hours": 1},
-            },
         )
+
+    async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+        """
+        return {
+            "main_brush": {"percent": 83, "hours": 250},
+            "side_brush": {"percent": 75, "hours": 150},
+            "filter": {"percent": 66, "hours": 100},
+            "sensors": {"percent": 5, "hours": 1},
+        }
 
     async def run(self, robot: Robot, command: Command) -> None:
         """See the base class.

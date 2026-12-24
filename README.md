@@ -4,7 +4,7 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**Version 0.4.1**, see the [changelog](CHANGELOG.md).
+**Version 0.4.2**, see the [changelog](CHANGELOG.md).
 
 ## Features
 - Status with battery, area, duration, mode, suction, mop humidity, mop station, errors and notes
@@ -44,9 +44,9 @@ It asks for the IP address and twice for the password of the developer mode.
   only possible while the robot is neither cleaning nor paused. While CleanGenius or settings
   per room are on in the Dreamehome app, the robot ignores them; the app then tells you so.
   Choosing a suction level switches off the maximum suction.
-- **Notes:** Reminders of the robot are no errors. *Done* confirms them. *Clean the washboard*
-  (also on the page *Maintenance*) lets the robot leave its station; send it back with *To station* or
-  with the button on the robot.
+- **Notes:** Reminders of the robot are no errors. *Done* confirms them.
+- **Clean the washboard:** The page *Maintenance* leads to a guide that sends the robot out of
+  its station and back again.
 - **Refresh:** The app refreshes while it is visible, every 15, 30 or 60 seconds. After a
   failed refresh it stops until you refresh or close the message.
 - **Settings:** There you can also switch on a few seconds to cancel before a new cleaning.

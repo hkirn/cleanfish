@@ -553,6 +553,26 @@ DE = {
         "Aktualisieren",
     "Copy":
         "Kopieren",
+    "Clean":
+        "Reinigen",
+    "The station washes the mops on the washboard. Dirt and dirty water remain there and begin to smell after a while.":
+        "Auf der Waschplatte wäscht die Station die Mopps. Schmutz und Schmutzwasser bleiben dort zurück und riechen mit der Zeit.",
+    "Robot: %1":
+        "Roboter: %1",
+    "1. Send the robot out":
+        "1. Roboter herausfahren lassen",
+    "Send out":
+        "Herausfahren",
+    "2. Clean":
+        "2. Reinigen",
+    "Wait until the robot stands still. Then clean the washboard and the area below it as described in the manual of your robot. Put everything back in place.":
+        "Warte, bis der Roboter steht. Reinige dann die Waschplatte und den Bereich darunter, wie in der Anleitung deines Roboters beschrieben. Setze danach alles wieder richtig ein.",
+    "3. Send the robot back":
+        "3. Roboter zurückschicken",
+    "Make sure that the way is free. The button on the robot works, too.":
+        "Achte darauf, dass der Weg frei ist. Die Taste am Roboter geht auch.",
+    "Possible as soon as the robot has finished driving out.":
+        "Möglich, sobald der Roboter fertig herausgefahren ist.",
     "Mop humidity":
         "Wischfeuchte",
     "Slightly damp":
@@ -565,14 +585,10 @@ DE = {
         "Hinweis: %1",
     "Possible while the robot is in its station and has nothing to do.":
         "Möglich, wenn der Roboter in der Station steht und nichts zu tun hat.",
-    "Clean now":
-        "Jetzt reinigen",
     "Done":
         "Erledigt",
     "The robot leaves its station, so that you can reach the washboard. Keep the space in front of the station free.":
         "Der Roboter fährt aus der Station, damit du an die Waschplatte kommst. Halte den Platz vor der Station frei.",
-    "When you have finished, send it back with 'To station' or with the button on the robot.":
-        "Schick ihn danach mit „Station“ oder mit der Taste am Roboter zurück.",
     "For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.":
         "Für nasse Mopps muss der Roboter sie öfter waschen. Stelle den Abstand in der Dreamehome-App auf höchstens 20.",
 }

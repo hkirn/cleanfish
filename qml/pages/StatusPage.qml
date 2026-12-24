@@ -5,7 +5,6 @@ import "Names.js" as Names
 /* Main page: status of the robot and commands. */
 Page {
     id: page
-    objectName: "status"        // see CleanStationPage.qml
     allowedOrientations: Orientation.All
 
     readonly property var s: app.status
@@ -95,15 +94,21 @@ Page {
                     text: s.warning ? qsTr("Note: %1").arg(app.readable(s.error))
                           : qsTr("Error %1: %2").arg(s.error_code).arg(app.readable(s.error))
                 }
-                ButtonLayout {
+                Row {
+                    id: noteButtons
                     visible: (s.actions || []).indexOf("clear_warning") >= 0
-                    Button {
-                        visible: s.error === "clean_mop_pad"
-                        enabled: app.can("clean_station")
-                        text: qsTr("Clean now")
+                    width: parent.width
+                    spacing: Theme.paddingMedium
+                    readonly property bool washboard: s.error === "clean_mop_pad" && !!s.can_clean_station
+                    readonly property real cell: washboard ? (width - spacing) / 2 : width
+                    ActionTile {
+                        visible: noteButtons.washboard
+                        width: noteButtons.cell
+                        text: qsTr("Clean")
                         onClicked: pageStack.push(Qt.resolvedUrl("CleanStationPage.qml"))
                     }
-                    Button {
+                    ActionTile {
+                        width: noteButtons.cell
                         enabled: app.can("clear_warning")
                         text: qsTr("Done")
                         onClicked: app.run("clear_warning")

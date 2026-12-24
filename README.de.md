@@ -4,7 +4,7 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Version 0.4.1**, siehe [Changelog](CHANGELOG.md) (englisch).
+**Version 0.4.2**, siehe [Changelog](CHANGELOG.md) (englisch).
 
 ## Funktionen
 - Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Wischfeuchte, Mopp-Station, Fehlern und Hinweisen
@@ -46,8 +46,8 @@ Entwicklermodus.
   Dreamehome-App CleanGenius oder Einstellungen pro Raum aktiv, übergeht der Roboter sie;
   die App weist dann darauf hin. Eine gewählte Saugstufe schaltet die maximale Saugkraft aus.
 - **Hinweise:** Erinnerungen des Roboters sind keine Fehler. *Erledigt* bestätigt sie.
-  *Waschplatte reinigen* (auch auf der Seite *Wartung*) lässt den Roboter aus der Station fahren; schick
-  ihn danach mit *Station* oder mit der Taste am Roboter zurück.
+- **Waschplatte reinigen:** Die Seite *Wartung* führt zu einer Anleitung, die den Roboter aus
+  der Station und wieder zurück schickt.
 - **Aktualisieren:** Solange die App sichtbar ist, aktualisiert sie alle 15, 30 oder 60
   Sekunden. Schlägt das fehl, macht sie erst weiter, wenn du selbst aktualisierst oder die
   Meldung schließt.

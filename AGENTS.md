@@ -219,6 +219,9 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    phone; `clear_warning` was never tried.
 13. Version 0.4.1: "Clean the washboard" moved from the pulley menu to `ConsumablesPage.qml`
    (user's wish). 0.4.0 was installed on the phone on 2026-12-24, results are still open.
+14. Version 0.4.2 (user's wish): `CleanStationPage.qml` is a guide that stays open, with
+   "Send out" and "To station". Use `ActionTile`/`CommandButton`, not Silica's `Button`: the
+   user finds that it does not fit the design. 0.4.1 was installed on the phone.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
@@ -226,7 +229,7 @@ therefore pause is not offered while returning.
 Later: rooms, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.4.1 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.4.2 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

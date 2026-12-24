@@ -39,16 +39,52 @@
         <translation>Waschplatte reinigen</translation>
     </message>
     <message>
-        <source>Start</source>
-        <translation>Start</translation>
-    </message>
-    <message>
         <source>The robot leaves its station, so that you can reach the washboard. Keep the space in front of the station free.</source>
         <translation>Der Roboter fährt aus der Station, damit du an die Waschplatte kommst. Halte den Platz vor der Station frei.</translation>
     </message>
     <message>
-        <source>When you have finished, send it back with &apos;To station&apos; or with the button on the robot.</source>
-        <translation>Schick ihn danach mit „Station“ oder mit der Taste am Roboter zurück.</translation>
+        <source>The station washes the mops on the washboard. Dirt and dirty water remain there and begin to smell after a while.</source>
+        <translation>Auf der Waschplatte wäscht die Station die Mopps. Schmutz und Schmutzwasser bleiben dort zurück und riechen mit der Zeit.</translation>
+    </message>
+    <message>
+        <source>Robot: %1</source>
+        <translation>Roboter: %1</translation>
+    </message>
+    <message>
+        <source>1. Send the robot out</source>
+        <translation>1. Roboter herausfahren lassen</translation>
+    </message>
+    <message>
+        <source>Send out</source>
+        <translation>Herausfahren</translation>
+    </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do.</source>
+        <translation>Möglich, wenn der Roboter in der Station steht und nichts zu tun hat.</translation>
+    </message>
+    <message>
+        <source>2. Clean</source>
+        <translation>2. Reinigen</translation>
+    </message>
+    <message>
+        <source>Wait until the robot stands still. Then clean the washboard and the area below it as described in the manual of your robot. Put everything back in place.</source>
+        <translation>Warte, bis der Roboter steht. Reinige dann die Waschplatte und den Bereich darunter, wie in der Anleitung deines Roboters beschrieben. Setze danach alles wieder richtig ein.</translation>
+    </message>
+    <message>
+        <source>3. Send the robot back</source>
+        <translation>3. Roboter zurückschicken</translation>
+    </message>
+    <message>
+        <source>Make sure that the way is free. The button on the robot works, too.</source>
+        <translation>Achte darauf, dass der Weg frei ist. Die Taste am Roboter geht auch.</translation>
+    </message>
+    <message>
+        <source>To station</source>
+        <translation>Station</translation>
+    </message>
+    <message>
+        <source>Possible as soon as the robot has finished driving out.</source>
+        <translation>Möglich, sobald der Roboter fertig herausgefahren ist.</translation>
     </message>
 </context>
 <context>
@@ -64,10 +100,6 @@
     <message>
         <source>Clean the washboard</source>
         <translation>Waschplatte reinigen</translation>
-    </message>
-    <message>
-        <source>Possible while the robot is in its station and has nothing to do.</source>
-        <translation>Möglich, wenn der Roboter in der Station steht und nichts zu tun hat.</translation>
     </message>
 </context>
 <context>
@@ -1106,10 +1138,6 @@
         <translation>Hinweis: %1</translation>
     </message>
     <message>
-        <source>Clean now</source>
-        <translation>Jetzt reinigen</translation>
-    </message>
-    <message>
         <source>Done</source>
         <translation>Erledigt</translation>
     </message>
@@ -1128,6 +1156,10 @@
     <message>
         <source>Maintenance</source>
         <translation>Wartung</translation>
+    </message>
+    <message>
+        <source>Clean</source>
+        <translation>Reinigen</translation>
     </message>
 </context>
 <context>

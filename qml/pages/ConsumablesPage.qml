@@ -40,23 +40,12 @@ Page {
             height: visible ? implicitHeight : 0
             topPadding: Theme.paddingLarge
             bottomPadding: Theme.paddingLarge
-            spacing: Theme.paddingMedium
-            Button {
-                anchors.horizontalCenter: parent.horizontalCenter
-                preferredWidth: Theme.buttonWidthLarge
-                enabled: app.can("clean_station")
-                text: qsTr("Clean the washboard")
-                onClicked: pageStack.push(Qt.resolvedUrl("CleanStationPage.qml"))
-            }
-            Label {
-                visible: !app.can("clean_station")
+            ActionTile {
                 x: Theme.horizontalPageMargin
                 width: parent.width - 2 * x
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.Wrap
-                font.pixelSize: Theme.fontSizeExtraSmall
-                color: Theme.secondaryHighlightColor
-                text: qsTr("Possible while the robot is in its station and has nothing to do.")
+                opensPage: true
+                text: qsTr("Clean the washboard")
+                onClicked: pageStack.push(Qt.resolvedUrl("CleanStationPage.qml"))
             }
         }
         VerticalScrollDecorator { }

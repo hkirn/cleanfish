@@ -39,15 +39,51 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Start</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>The robot leaves its station, so that you can reach the washboard. Keep the space in front of the station free.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>When you have finished, send it back with &apos;To station&apos; or with the button on the robot.</source>
+        <source>The station washes the mops on the washboard. Dirt and dirty water remain there and begin to smell after a while.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1. Send the robot out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Send out</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>2. Clean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wait until the robot stands still. Then clean the washboard and the area below it as described in the manual of your robot. Put everything back in place.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>3. Send the robot back</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Make sure that the way is free. The button on the robot works, too.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>To station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Possible as soon as the robot has finished driving out.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -63,10 +99,6 @@
     </message>
     <message>
         <source>Clean the washboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Possible while the robot is in its station and has nothing to do.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1106,10 +1138,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Clean now</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Done</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1127,6 +1155,10 @@
     </message>
     <message>
         <source>Maintenance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

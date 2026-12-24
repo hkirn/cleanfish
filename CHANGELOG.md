@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 – 2026-12-24
+
+- "Clean the washboard" opens a page that explains the steps and sends the robot out and back
+- Its buttons match the rest of the app
+
 ## 0.4.1 – 2026-12-24
 
 - "Clean the washboard" is a button on the page "Maintenance" instead of a menu item

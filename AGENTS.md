@@ -202,7 +202,10 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
 11. Version 0.3.4, library 0.6.1: no pycryptodome any more (archive in git, compiled by the
    spec). The library encrypts its one AES header in plain Python. The app now only contains
    Python and QML. The request log names errors of the robot.
-   RPM built and checked. **Open:** test on the phone.
+   **Confirmed on the phone** (2026-12-24): the real cloud accepts the header; status, locate
+   and mode work. A suction level answered with 80001 after 8.9 s was carried out according to
+   the next status (no `not_arrived` in the log). So 80001 does not tell whether a command
+   arrived; never repeat it automatically.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.

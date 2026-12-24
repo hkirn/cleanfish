@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.4 – not released
+## 0.3.4 – 2026-12-24
 
 - pycryptodome is not needed any more: smaller package without compiled code
 - The request log also shows number and name of an error of the robot

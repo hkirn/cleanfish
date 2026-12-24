@@ -24,6 +24,7 @@ _ERRORS = (
     (dreame_client.DeviceUnavailableError, errors.UnavailableError),
     (dreame_client.NotConfirmedError, errors.NotConfirmedError),
     (dreame_client.CommandError, errors.RefusedError),
+    (dreame_client.NotSupportedError, errors.NotAllowedError),
     (dreame_client.DreameError, errors.RobotError),
 )
 
@@ -63,6 +64,30 @@ def allowed_actions(
         if charging == "not_charging" and state != "drying":
             actions.add(Command.DOCK)
     return frozenset(actions)
+
+
+def possible_choices(
+    state: str | None, station: str | None, modes: tuple[str, ...], suction: str | None
+) -> dict[str, tuple[str, ...]]:
+    """Decide which settings can be changed: none during a cleaning or a pause.
+
+    Args:
+        state: State of the robot.
+        station: State of the mop station or None.
+        modes: Cleaning modes of the model, empty = they cannot be changed.
+        suction: Current suction level or None.
+
+    Returns:
+        See RobotStatus.choices.
+    """
+    if state not in _READY or station in _STATION_BUSY:
+        return {}
+    choices = {}
+    if modes:
+        choices["mode"] = modes
+    if suction is not None:
+        choices["suction"] = dreame_client.SUCTION_LEVELS
+    return choices
 
 
 @contextmanager
@@ -119,6 +144,9 @@ class DreameProvider(RobotProvider):
         """
         with _translated_errors():
             s = await self._cloud.get_status(self._devices[robot.id])
+        # without a value the library could not change the mode either
+        modes = dreame_client.cleaning_modes(robot.model) if s.cleaning_mode else ()
+        overridden = "cleangenius" if s.cleangenius else "rooms" if s.room_settings else None
         return RobotStatus(
             state=s.state,
             actions=allowed_actions(s.state, s.station, s.charging),
@@ -127,7 +155,10 @@ class DreameProvider(RobotProvider):
             error=s.error,
             error_code=s.error_code,
             cleaning_mode=s.cleaning_mode,
-            suction=s.suction,
+            suction="maximum" if s.max_suction else s.suction,
+            choices={} if overridden else possible_choices(
+                s.state, s.station, modes, s.suction),
+            overridden=overridden,
             cleaned_area=s.cleaned_area,
             cleaning_time=s.cleaning_time,
             station=s.station,
@@ -151,6 +182,18 @@ class DreameProvider(RobotProvider):
         }[command]
         with _translated_errors():
             await send(self._devices[robot.id])
+
+    async def change(self, robot: Robot, setting: str, value: str) -> None:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            setting: "mode" or "suction".
+            value: Name used by the library.
+        """
+        send = {"mode": self._cloud.set_cleaning_mode, "suction": self._cloud.set_suction}[setting]
+        with _translated_errors():
+            await send(self._devices[robot.id], value)
 
     async def close(self) -> None:
         """See the base class."""

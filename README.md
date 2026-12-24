@@ -4,25 +4,27 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**Version 0.1.0**, see the [changelog](CHANGELOG.md).
+**Version 0.2.0**, see the [changelog](CHANGELOG.md).
 
 ## Features
 - Status with battery, area, duration, mode, suction, mop station and errors
 - Start, pause, continue, stop, send to the station and locate
+- Choose cleaning mode and suction
 - Remaining life of brushes, filter and sensors
 - Several robots in one account
 - Cover with battery, state and pause or continue
 - Demo robots to try the app without an account
 - English and German
 
-Not possible yet: rooms, map, changing the cleaning mode or suction, schedules.
+Not possible yet: rooms, map, mop humidity, schedules.
 
 ## Requirements
 - A phone with Sailfish OS and a 64-bit processor (aarch64). Tested on a Jolla Phone with
   Sailfish OS 5.2.
 - A robot in the **Dreamehome** app and the e-mail address or phone number and password
   of that account. Tested with a Dreame L10s Ultra Gen 2 in the region Europe; other
-  models may show wrong values or refuse commands.
+  models are not tested. They may show wrong values or refuse commands; on some, the mode
+  cannot be chosen.
 - An internet connection. The app talks to the cloud, not directly to the robot.
 
 ## Installation
@@ -37,6 +39,10 @@ It asks for the IP address and twice for the password of the developer mode.
 - **Buttons:** Only commands that fit the current state are active. *Start* cleans the whole
   home with the current settings of the robot. While the station washes the mops, only
   *Locate* is possible.
+- **Mode and suction:** Tap the tile to choose another value for the next cleaning. This is
+  only possible while the robot is neither cleaning nor paused. While CleanGenius or settings
+  per room are on in the Dreamehome app, the robot ignores both; the app then tells you so.
+  Choosing a suction level switches off the maximum suction.
 - **Refresh:** The app refreshes while it is visible, every 15, 30 or 60 seconds. After a
   failed refresh it stops until you refresh or close the message.
 - **Settings:** There you can also switch on a few seconds to cancel before a new cleaning.

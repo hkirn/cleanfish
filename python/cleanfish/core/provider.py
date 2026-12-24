@@ -63,5 +63,18 @@ class RobotProvider(ABC):
         """
 
     @abstractmethod
+    async def change(self, robot: Robot, setting: str, value: str) -> None:
+        """Change a setting of the robot, sent exactly once.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            setting: Key of RobotStatus.choices.
+            value: One of its values. The caller has checked that.
+
+        Raises:
+            NotConfirmedError: It is unknown whether the robot got it.
+        """
+
+    @abstractmethod
     async def close(self) -> None:
         """Close connections and forget the login."""

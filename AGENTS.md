@@ -65,7 +65,10 @@ Related projects of the user on this computer:
    backend reads the status 3 s after every command, also after an error.
    Which commands are possible is decided by the provider (`allowed_actions()` in
    `providers/dreame.py`, sent to QML as `status.actions`) and checked again by the
-   backend. States without a rule only allow locate: washing, emptying, draining and
+   backend. Settings (mode, suction) work the same way: `possible_choices()` →
+   `status.choices`, sent with `Backend.change_setting`; blocked during a cleaning or pause
+   and while CleanGenius or room settings replace them (`status.overridden`).
+   States without a rule only allow locate: washing, emptying, draining and
    mapping need special commands that the library does not have.
 5. A refused password must not be sent again automatically (account lock).
 6. Every token renewal returns new tokens. They are saved at once (`on_session` of
@@ -150,14 +153,22 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    READMEs and changelog. 35 host tests.
    **Confirmed by the user on the phone** (2026-12-24): update from 0.0.4 with the login
    kept, status, locate, cover.
+6. Version 0.2.0: choice of cleaning mode and suction, library 0.4.0
+   (the RPM tested first had 0.3.0; 0.4.0 adds the modes of other models, taken from the
+   original project and not tested). 38 host tests, in the
+   emulator with demo robots. With the library's `dreame-control`, the user set `sweeping`,
+   `sweeping_and_mopping`, `quiet` and `standard` on the real robot and compared them with
+   the Dreamehome app. **Confirmed by the user on the phone** (2026-12-24): changing the
+   settings works (which values were tried is not known). **Open:** a real cleaning with
+   changed settings, tiles blocked during it, the hint for CleanGenius.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
 
-Later: rooms, map, live updates (MQTT); they need work in the library first.
+Later: rooms, mop humidity, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.1.0 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.2.0 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

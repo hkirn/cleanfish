@@ -4,25 +4,27 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Version 0.1.0**, siehe [Changelog](CHANGELOG.md) (englisch).
+**Version 0.2.0**, siehe [Changelog](CHANGELOG.md) (englisch).
 
 ## Funktionen
 - Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Mopp-Station und Fehlern
 - Starten, pausieren, fortsetzen, stoppen, zur Station schicken und orten
+- Modus und Saugstufe wählen
 - Restlaufzeit von Bürsten, Filter und Sensoren
 - Mehrere Roboter in einem Konto
 - Cover mit Akku, Zustand und Pause oder Fortsetzen
 - Demo-Roboter, um die App ohne Konto auszuprobieren
 - Deutsch und Englisch
 
-Noch nicht möglich: Räume, Karte, Modus oder Saugstufe ändern, Zeitpläne.
+Noch nicht möglich: Räume, Karte, Wischfeuchte, Zeitpläne.
 
 ## Voraussetzungen
 - Ein Telefon mit Sailfish OS und 64-Bit-Prozessor (aarch64). Getestet auf einem Jolla
   Phone mit Sailfish OS 5.2.
 - Ein Roboter in der **Dreamehome**-App und die E-Mail-Adresse oder Telefonnummer samt
   Passwort dieses Kontos. Getestet mit einem Dreame L10s Ultra Gen 2 in der Region Europa;
-  andere Modelle zeigen womöglich falsche Werte oder lehnen Befehle ab.
+  andere Modelle sind nicht getestet. Sie zeigen womöglich falsche Werte oder lehnen Befehle
+  ab, und bei manchen lässt sich der Modus nicht wählen.
 - Eine Internetverbindung. Die App spricht mit der Cloud, nicht direkt mit dem Roboter.
 
 ## Installation
@@ -38,6 +40,10 @@ Entwicklermodus.
 - **Tasten:** Aktiv sind nur Befehle, die zum aktuellen Zustand passen. *Start* reinigt die
   ganze Wohnung mit den aktuellen Einstellungen des Roboters. Während die Station die Mopps
   wäscht, geht nur *Orten*.
+- **Modus und Saugstufe:** Tippe auf die Kachel, um für die nächste Reinigung einen anderen
+  Wert zu wählen. Das geht nur, solange der Roboter weder reinigt noch pausiert. Sind in der
+  Dreamehome-App CleanGenius oder Einstellungen pro Raum aktiv, übergeht der Roboter beides;
+  die App weist dann darauf hin. Eine gewählte Saugstufe schaltet die maximale Saugkraft aus.
 - **Aktualisieren:** Solange die App sichtbar ist, aktualisiert sie alle 15, 30 oder 60
   Sekunden. Schlägt das fehl, macht sie erst weiter, wenn du selbst aktualisierst oder die
   Meldung schließt.

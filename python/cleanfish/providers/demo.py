@@ -8,13 +8,17 @@ from typing import TYPE_CHECKING, Any
 from cleanfish.core.models import Command, Robot, RobotStatus
 from cleanfish.core.provider import RobotProvider
 
-from .dreame import allowed_actions
+from .dreame import allowed_actions, possible_choices
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
 #: The simulation runs this many times faster than a real robot
 SPEED = 20
+#: Cleaning mode -> state while cleaning, simplified
+_CLEANING = {"sweeping": "sweeping", "mopping": "mopping",
+             "sweeping_and_mopping": "sweeping_and_mopping",
+             "mopping_after_sweeping": "sweeping"}
 #: State -> (duration in simulated s, next state)
 _NEXT = {"returning": (120, "washing"), "washing": (180, "drying"),
          "drying": (3600, "charging_completed")}
@@ -32,6 +36,7 @@ class _DemoRobot:
         """
         self.state = "charging_completed" if battery >= 100 else "charging"
         self.battery = battery
+        self.settings = {"mode": "sweeping_and_mopping", "suction": "standard"}
         self.cleaned = 0.0      # duration of the cleaning in s
         self.since = now        # start of the current state
         self.last = now
@@ -60,7 +65,7 @@ class _DemoRobot:
             duration, following = _NEXT.get(self.state, (None, None))
             end = now if duration is None else min(now, self.since + duration)
             passed = max(0.0, end - self.last)
-            if self.state == "sweeping_and_mopping":
+            if self.state in _CLEANING.values():
                 self.cleaned += passed
                 self.battery = max(20.0, self.battery - passed / 90)
             elif self.docked:
@@ -81,7 +86,7 @@ class _DemoRobot:
         if command is Command.START:
             if self.state != "paused":
                 self.cleaned = 0.0
-            self.enter("sweeping_and_mopping", now)
+            self.enter(_CLEANING[self.settings["mode"]], now)
         elif command is Command.PAUSE:
             self.enter("paused", now)
         elif command is Command.STOP:
@@ -138,8 +143,9 @@ class DemoProvider(RobotProvider):
             actions=allowed_actions(r.state, station, charging),
             battery=round(r.battery),
             charging=charging,
-            cleaning_mode="sweeping_and_mopping",
-            suction="standard",
+            cleaning_mode=r.settings["mode"],
+            suction=r.settings["suction"],
+            choices=possible_choices(r.state, station, tuple(_CLEANING), r.settings["suction"]),
             cleaned_area=int(r.cleaned / 60 * 0.9),
             cleaning_time=int(r.cleaned / 60),
             station=station,
@@ -161,6 +167,16 @@ class DemoProvider(RobotProvider):
         now = self._now()
         self._robots[robot.id].advance(now)
         self._robots[robot.id].run(command, now)
+
+    async def change(self, robot: Robot, setting: str, value: str) -> None:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            setting: "mode" or "suction".
+            value: New value.
+        """
+        self._robots[robot.id].settings[setting] = value
 
     async def close(self) -> None:
         """Nothing to close."""

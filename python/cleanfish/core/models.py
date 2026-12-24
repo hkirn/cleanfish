@@ -52,7 +52,11 @@ class RobotStatus:
         error: Name of the current error, None = no error.
         error_code: Its number.
         cleaning_mode: E.g. "sweeping_and_mopping".
-        suction: E.g. "standard".
+        suction: E.g. "standard" or "maximum".
+        choices: Setting ("mode" or "suction") -> values that can be chosen now, see
+            RobotProvider.change. A setting that cannot be changed now is missing.
+        overridden: What makes the robot ignore cleaning_mode and suction: "cleangenius",
+            "rooms" (settings per room) or None.
         cleaned_area: Area of the current cleaning in m².
         cleaning_time: Duration of the current cleaning in min.
         station: What the station does with the mops, e.g. "drying".
@@ -67,13 +71,16 @@ class RobotStatus:
     error_code: int | None = None
     cleaning_mode: str | None = None
     suction: str | None = None
+    choices: dict[str, tuple[str, ...]] = field(default_factory=dict)
+    overridden: str | None = None
     cleaned_area: int | None = None
     cleaning_time: int | None = None
     station: str | None = None
     consumables: dict[str, dict[str, int | None]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        """Return all fields for QML; actions become a list of strings."""
+        """Return all fields for QML; actions and choices become lists of strings."""
         data = asdict(self)
         data["actions"] = [c.value for c in Command if c in self.actions]
+        data["choices"] = {name: list(values) for name, values in self.choices.items()}
         return data

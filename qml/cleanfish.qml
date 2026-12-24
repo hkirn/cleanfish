@@ -21,7 +21,7 @@ ApplicationWindow {
     property bool busy: false
     property string errorMessage: ""
     property string errorOperation: ""  // operation errorMessage belongs to
-    property string pendingCommand: ""  // sent, but its effect is not in the status yet
+    property string pendingCommand: ""  // command or setting: sent, but its effect is not in the status yet
     property bool pendingConfirmed: false   // the robot has confirmed pendingCommand
     readonly property bool loggedIn: robot.id !== undefined
 
@@ -109,6 +109,27 @@ ApplicationWindow {
             Remorse.popupAction(pageStack.currentPage, qsTr("Starting the cleaning"),
                                 function() { run(command) })
         else run(command)
+    }
+
+    /**
+     * List the values that can be chosen for a setting of the robot now.
+     * @param {string} setting  "mode" or "suction"
+     * @returns {Array} names of the library, empty if it cannot be changed
+     */
+    function choices(setting) {
+        return pendingCommand === "" && status.choices && status.choices[setting] || []
+    }
+
+    /**
+     * Change a setting of the robot. The backend checks it again and never repeats it.
+     * @param {string} setting  "mode" or "suction"
+     * @param {string} value  one of choices(setting)
+     */
+    function change(setting, value) {
+        errorMessage = ""
+        pendingConfirmed = false
+        pendingCommand = setting
+        py.call("cleanfish.backend.change_setting", [setting, value])
     }
 
     /** Read the status unless something is running. */

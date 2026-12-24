@@ -886,6 +886,10 @@
         <source>Main wheels error</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Maximum</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RobotsPage</name>
@@ -1013,6 +1017,14 @@
     </message>
     <message>
         <source>Consumables: %1 %2 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CleanGenius is on in the Dreamehome app. The robot then chooses mode and suction itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode and suction.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

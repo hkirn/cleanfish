@@ -10,11 +10,12 @@ import httpx
 from cleanfish.core import errors
 from cleanfish.core.models import Command, Robot
 from cleanfish.providers.demo import SPEED, DemoProvider
-from cleanfish.providers.dreame import DreameProvider, allowed_actions
+from cleanfish.providers.dreame import DreameProvider, allowed_actions, possible_choices
 from dreame_client import codes
 from dreame_client.models import parse_status
 
 LOCATE = {Command.LOCATE}
+MODES = dreame_client.CLEANING_MODES
 
 
 class FakeCloud:
@@ -24,6 +25,7 @@ class FakeCloud:
         """Remember the login data."""
         self.login_data = (username, password, region)
         self.error = None
+        self.values = {}            # additional raw values
         self.calls = []
 
     async def list_vacuums(self):
@@ -33,15 +35,16 @@ class FakeCloud:
     async def get_status(self, device):
         """Return values of a real robot that has finished."""
         return parse_status(device.model, {(2, 1): 13, (2, 2): 0, (3, 1): 100, (3, 2): 1,
-                                           (4, 23): 3840, (4, 25): 0, (9, 2): 83, (9, 1): 250})
+                                           (4, 23): 3840, (4, 25): 0, (9, 2): 83, (9, 1): 250,
+                                           (4, 4): 1, **self.values})
 
     def __getattr__(self, name):
         """Offer every command and remember its use."""
-        async def call(device):
+        async def call(device, *args):
             """Remember the call or fail."""
             if self.error:
                 raise self.error
-            self.calls.append((name, device.id))
+            self.calls.append((name, device.id, *args))
         return call
 
 
@@ -80,6 +83,7 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
             (dreame_client.DeviceUnavailableError("secret"), errors.UnavailableError),
             (dreame_client.NotConfirmedError("secret"), errors.NotConfirmedError),
             (dreame_client.CommandError("secret"), errors.RefusedError),
+            (dreame_client.NotSupportedError("secret"), errors.NotAllowedError),
             (dreame_client.ServerError("secret"), errors.RobotError),
         ):
             self.cloud.error = old
@@ -87,6 +91,32 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
                 await self.provider.run(self.robot, Command.START)
             self.assertIs(type(caught.exception), new)
             self.assertNotIn("secret", str(caught.exception))
+
+    async def test_settings(self):
+        """Settings reach the library; CleanGenius and room settings block them."""
+        choices = (await self.provider.status(self.robot)).choices
+        self.assertEqual(set(choices), {"mode", "suction"})
+        self.assertEqual(choices["mode"], MODES)
+        await self.provider.change(self.robot, "mode", choices["mode"][1])
+        await self.provider.change(self.robot, "suction", choices["suction"][0])
+        self.assertEqual(self.cloud.calls, [("set_cleaning_mode", "7", "mopping"),
+                                            ("set_suction", "7", "quiet")])
+        for values, overridden, suction in (
+            ({(4, 50): '[{"k":"SmartHost","v":1}]', (4, 26): 1}, "cleangenius", "standard"),
+            ({(4, 26): 1}, "rooms", "standard"),
+            ({(4, 50): '[{"k":"SuctionMax","v":1}]'}, None, "maximum"),
+        ):
+            self.cloud.values = values
+            status = await self.provider.status(self.robot)
+            self.assertEqual((status.overridden, status.suction), (overridden, suction))
+            self.assertEqual(status.choices == {}, overridden is not None)
+
+    def test_possible_choices(self):
+        """Nothing can be changed while the robot or the station works."""
+        for state in ("sweeping", "paused", "returning", "washing", "building", None):
+            self.assertEqual(possible_choices(state, "idle", MODES, "quiet"), {})
+        self.assertEqual(possible_choices("idle", "washing", MODES, "quiet"), {})
+        self.assertEqual(set(possible_choices("drying", "drying", (), "quiet")), {"suction"})
 
     def test_allowed_actions(self):
         """Pause and stop are blocked while the station works or the robot maps."""
@@ -183,6 +213,11 @@ class DemoTest(unittest.TestCase):
             asyncio.run(provider.run(robot, Command(name)))
 
         self.assertEqual(after(5).state, "charging_completed")
+        asyncio.run(provider.change(robot, "mode", "mopping"))
+        run("start")
+        self.assertEqual((after(1).state, after(0).choices), ("mopping", {}))
+        run("stop")
+        asyncio.run(provider.change(robot, "mode", "sweeping_and_mopping"))
         run("start")
         status = after(10)
         self.assertEqual((status.state, status.cleaning_time, status.cleaned_area),

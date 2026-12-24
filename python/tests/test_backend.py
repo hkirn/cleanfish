@@ -33,6 +33,7 @@ class FakeProvider(RobotProvider):
         self.error = None           # raised by every request
         self.run_error = None       # raised by commands
         self.actions = ALL
+        self.choices = {"mode": ("mopping",)}
         self.sent = []
         self.reads = 0
         self.closed = False
@@ -61,13 +62,17 @@ class FakeProvider(RobotProvider):
         self.reads += 1
         if self.error:
             raise self.error
-        return RobotStatus(state=robot.id, actions=self.actions)
+        return RobotStatus(state=robot.id, actions=self.actions, choices=self.choices)
 
     async def run(self, robot, command):
         """Remember the command, then fail if wanted."""
         self.sent.append((robot.id, command))
         if self.run_error:
             raise self.run_error
+
+    async def change(self, robot, setting, value):
+        """Remember the setting."""
+        self.sent.append((robot.id, setting, value))
 
     async def close(self):
         """Remember the call."""
@@ -241,6 +246,18 @@ class BackendTest(Base):
         with self.assertLogs("cleanfish.backend", "WARNING"):
             self.assertEqual(self.do("run_command", "dock"), [("error", "no_connection", "dock")])
         self.assertEqual(provider.sent, [])
+
+    def test_setting(self):
+        """A setting is sent once; values that are not offered are not sent."""
+        provider = self.login()
+        self.assertEqual(self.do("refresh")[0][1]["choices"], {"mode": ["mopping"]})
+        self.assertEqual(self.do("change_setting", "mode", "mopping"), [("commandDone", "mode")])
+        self.assertEqual(provider.sent, [("a", "mode", "mopping")])
+        for setting, value in (("mode", "fly"), ("suction", "quiet")):
+            with self.assertLogs("cleanfish.backend", "WARNING"):
+                events = self.do("change_setting", setting, value)
+            self.assertEqual(events[-1], ("error", "not_allowed", setting))
+        self.assertEqual(len(provider.sent), 1)
 
     def test_unclear_command(self):
         """An unclear command is not repeated, but the status is read afterwards."""

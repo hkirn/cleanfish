@@ -101,6 +101,12 @@ DE = {
         "Stark",
     "Turbo":
         "Turbo",
+    "Maximum":
+        "Maximum",
+    "CleanGenius is on in the Dreamehome app. The robot then chooses mode and suction itself.":
+        "In der Dreamehome-App ist CleanGenius aktiv. Der Roboter wählt Modus und Saugstufe dann selbst.",
+    "Settings per room are on in the Dreamehome app. The robot uses them instead of mode and suction.":
+        "In der Dreamehome-App sind Einstellungen pro Raum aktiv. Der Roboter verwendet sie statt Modus und Saugstufe.",
     "Main brush":
         "Hauptbürste",
     "Side brush":

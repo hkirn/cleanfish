@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 – not released
+
+- Choose cleaning mode and suction by tapping their tiles
+- Hint if CleanGenius or settings per room replace them; the maximum suction is shown
+- The mode can also be chosen on other models with a known format; not tested with them
+- Library python-dreame-client 0.4.0
+
 ## 0.1.0 – 2026-12-24
 
 First complete version.

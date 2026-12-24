@@ -10,13 +10,13 @@ event            payload
 ``loggedIn``     (list of robots, see core.models.Robot)
 ``robot``        (dict of the selected robot)
 ``status``       (dict, see core.models.RobotStatus)
-``commandDone``  (str command) the robot has confirmed it
+``commandDone``  (str command or setting) the robot has confirmed it
 ``loggedOut``    ()
 ``account``      (dict username, region) of a saved login that has expired
 ``savedLogin``   (bool exists) whether a login is stored for the next start
 ``error``        (str code, str operation), codes see core.errors, or "internal";
                  operation: "login", "restore", "select", "refresh", "logout",
-                 "save" or a command
+                 "save", a command or a setting ("mode", "suction")
 ===============  ===========================================================
 
 The password only exists in memory. If the user wants to stay logged in, the
@@ -349,17 +349,49 @@ class Backend:
         Raises:
             NotAllowedError: It does not fit the current state; nothing was sent.
         """
+        await self._send_once(command.value, lambda status: command in status.actions,
+                              lambda: self._provider.run(self._robot, command))
+
+    async def _change(self, setting: str, value: str) -> None:
+        """Check a new value for a setting against the status and send it once.
+
+        Args:
+            setting: Key of RobotStatus.choices.
+            value: New value.
+
+        Raises:
+            NotAllowedError: It cannot be changed now; nothing was sent.
+        """
+        await self._send_once(setting, lambda status: value in status.choices.get(setting, ()),
+                              lambda: self._provider.change(self._robot, setting, value))
+
+    async def _send_once(
+        self,
+        name: str,
+        allowed: Callable[[RobotStatus], bool],
+        send: Callable[[], Coroutine[Any, Any, None]],
+    ) -> None:
+        """Send something to the robot if the status allows it, then read the status.
+
+        Args:
+            name: Payload of ``commandDone``.
+            allowed: Tells whether it fits a status.
+            send: Sends it.
+
+        Raises:
+            NotAllowedError: It does not fit the current state; nothing was sent.
+        """
         if self._provider is None:
             return
-        if (self._status is None or command not in self._status.actions
+        if (self._status is None or not allowed(self._status)
                 or time.monotonic() - self._status_time > self.status_max_age):
             await self._read_status()
-        if command not in self._status.actions:
+        if not allowed(self._status):
             raise NotAllowedError
         self._status_time = float("-inf")   # outdated from now on
         try:
-            await self._provider.run(self._robot, command)
-            self._send("commandDone", command.value)
+            await send()
+            self._send("commandDone", name)
         finally:
             # also after an error: the robot may have got the command. Runs as an
             # operation of its own, so that the next command need not wait for it.
@@ -415,6 +447,15 @@ class Backend:
         """
         command = Command(name)
         return self._submit(command.value, self._run(command))
+
+    def change_setting(self, setting: str, value: str) -> Future[None]:
+        """Change a setting of the robot; answers like :meth:`run_command`.
+
+        Args:
+            setting: Key of RobotStatus.choices.
+            value: One of its values.
+        """
+        return self._submit(setting, self._change(setting, value))
 
     def logout(self) -> Future[None]:
         """Forget the login; answers with ``loggedOut``."""
@@ -511,6 +552,16 @@ def run_command(name: str) -> None:
         name: Value of core.models.Command.
     """
     _backend.run_command(name)
+
+
+def change_setting(setting: str, value: str) -> None:
+    """Call :meth:`Backend.change_setting`.
+
+    Args:
+        setting: Key of core.models.RobotStatus.choices.
+        value: One of its values.
+    """
+    _backend.change_setting(setting, value)
 
 
 def logout() -> None:

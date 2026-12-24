@@ -14,6 +14,27 @@ Page {
     // "start" continues a paused cleaning
     readonly property bool paused: s.state === "paused"
 
+    /**
+     * Translate a cleaning mode.
+     * @param {string} name  name of the library, may be missing
+     * @returns {string} text for the tile and the choice
+     */
+    function modeText(name) { return Names.mode(name) || app.readable(name) }
+
+    /**
+     * Open the choice for a setting of the robot.
+     * @param {string} setting  "mode" or "suction"
+     * @param {string} title  title of the page
+     * @param {string} current  value the robot has now
+     * @param {function} label  value -> translated text
+     */
+    function choose(setting, title, current, label) {
+        pageStack.push(Qt.resolvedUrl("ChoicePage.qml"), {
+            setting: setting, title: title, current: current || "",
+            values: app.choices(setting), label: label
+        })
+    }
+
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height + Theme.paddingLarge
@@ -154,13 +175,33 @@ Page {
                 ValueTile {
                     width: tiles.cell
                     label: qsTr("Mode")
-                    value: Names.mode(s.cleaning_mode) || app.readable(s.cleaning_mode)
+                    value: page.modeText(s.cleaning_mode)
+                    changeable: app.choices("mode").length > 0
+                    pending: app.pendingCommand === "mode"
+                    onClicked: page.choose("mode", label, s.cleaning_mode, page.modeText)
                 }
                 ValueTile {
                     width: tiles.cell
                     label: qsTr("Suction")
                     value: app.readable(s.suction)
+                    changeable: app.choices("suction").length > 0
+                    pending: app.pendingCommand === "suction"
+                    onClicked: page.choose("suction", label, s.suction, app.readable)
                 }
+            }
+
+            Label {
+                visible: !!s.overridden
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeExtraSmall
+                color: Theme.secondaryHighlightColor
+                text: s.overridden === "cleangenius"
+                      ? qsTr("CleanGenius is on in the Dreamehome app. The robot then chooses mode " +
+                             "and suction itself.")
+                      : qsTr("Settings per room are on in the Dreamehome app. The robot uses them " +
+                             "instead of mode and suction.")
             }
 
             Column {

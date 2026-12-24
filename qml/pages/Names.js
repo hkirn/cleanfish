@@ -86,6 +86,7 @@ function translated(name) {
     case "standard": return qsTr("Standard")
     case "strong": return qsTr("Strong")
     case "turbo": return qsTr("Turbo")
+    case "maximum": return qsTr("Maximum")
     // consumables
     case "main_brush": return qsTr("Main brush")
     case "side_brush": return qsTr("Side brush")

@@ -83,15 +83,19 @@ def failure(operation: str, code: str) -> None:
         _log.info("error     %s: %s", operation, code)
 
 
-def state(robot: str | None, station: str | None) -> None:
+def state(robot: str | None, station: str | None, error: str | None = None,
+          error_code: int | None = None) -> None:
     """Log what the robot has reported.
 
     Args:
         robot: State of the robot, e.g. "paused".
         station: State of the mop station.
+        error: Name of the error that the robot reports, None = no error.
+        error_code: Its number.
     """
     if _handler is not None:
-        _log.info("state     %s, station %s", robot, station)
+        problem = f", error {error_code} {error}" if error else ""
+        _log.info("state     %s, station %s%s", robot, station, problem)
 
 
 def clear() -> None:

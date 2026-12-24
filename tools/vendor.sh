@@ -6,8 +6,6 @@
 # Not handled here:
 # - dreame_client: git submodule third_party/python-dreame-client, installed by
 #   cleanfish.pro without changes
-# - pycryptodome (C extension): stored as sdist in third_party/ and compiled
-#   inside the Sailfish build target by the RPM spec
 set -eu
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
@@ -24,13 +22,11 @@ anyio==4.16.0
 idna==3.20
 typing_extensions==4.16.0
 "
-PYCRYPTODOME="pycryptodome==3.24.1"
 
 # Download everything first, so that a failure leaves the old files alone
 # shellcheck disable=SC2086
 python3 -m pip download -q --no-deps --only-binary=:all: \
     --python-version 3.11 --implementation py -d "$DL" $PACKAGES
-python3 -m pip download -q --no-deps --no-binary=:all: -d "$DL" "$PYCRYPTODOME"
 
 rm -rf "${VENDOR:?}"
 mkdir -p "$VENDOR"
@@ -42,6 +38,4 @@ python3 "$ROOT/tools/collect_licenses.py" dist-info "$VENDOR"
 rm -rf "${VENDOR:?}"/*.dist-info "${VENDOR:?}"/bin
 find "${VENDOR:?}" -name '*.pyc' -delete
 
-mv "$DL"/pycryptodome-*.tar.gz "$ROOT/third_party/"
 echo "Vendored packages:"; ls "$VENDOR"
-echo "Remove the old pycryptodome archive from third_party/ if its version changed."

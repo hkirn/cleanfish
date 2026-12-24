@@ -1,11 +1,11 @@
 Name:       cleanfish
 
-# Bundled Python modules (incl. pycryptodome .so files) are private to the app
+# Bundled Python modules are private to the app
 %global __provides_exclude_from ^%{_datadir}/%{name}/.*$
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Status and control of Dreame robot vacuums
-Version:    0.3.3
+Version:    0.3.4
 Release:    1
 License:    MIT
 Source0:    %{name}-%{version}.tar.bz2
@@ -24,9 +24,7 @@ BuildRequires:  pkgconfig(Qt5Qml)
 BuildRequires:  pkgconfig(Qt5Quick)
 BuildRequires:  qt5-qttools-linguist
 BuildRequires:  desktop-file-utils
-BuildRequires:  python3-devel
-BuildRequires:  python3-setuptools
-BuildRequires:  gcc
+BuildRequires:  python3-base
 BuildRequires:  make
 
 %description
@@ -48,30 +46,15 @@ fi
 %qmake5
 %make_build
 
-# pycryptodome (C extension) is compiled for the target from the vendored sdist
-rm -rf pycryptodome-build && mkdir pycryptodome-build
-tar -xzf "$SRC"/third_party/pycryptodome-*.tar.gz -C pycryptodome-build --strip-components=1
-cd pycryptodome-build
-python3 setup.py build --build-lib "$PWD/lib"
-cd ..
-
 %install
 SRC=%{_sourcedir}/..
 [ -d "$SRC/tools" ] || SRC=$PWD
 %qmake5_install
 
 VENDOR=%{buildroot}%{_datadir}/%{name}/python/vendor
-cp -a pycryptodome-build/lib/Crypto "$VENDOR"/
 install -Dm644 "$SRC"/LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
 
-# license texts of the code that does not come as wheel
-CRYPTO_VERSION=$(sed -n 's/^Version: *//p' pycryptodome-build/PKG-INFO | head -n 1)
-python3 "$SRC"/tools/collect_licenses.py add "$VENDOR"/LICENSES \
-    pycryptodome "$CRYPTO_VERSION" "BSD-2-Clause AND Unlicense" https://www.pycryptodome.org \
-    pycryptodome-build/LICENSE.rst pycryptodome-build/AUTHORS.rst \
-    pycryptodome-build/Doc/LEGAL/copy/LICENSE.libtom \
-    pycryptodome-build/Doc/LEGAL/copy/LICENSE.orig \
-    pycryptodome-build/Doc/LEGAL/copy/LICENSE.python-2.2
+# license texts of the library, which does not come as wheel
 CLIENT="$SRC"/third_party/python-dreame-client
 CLIENT_VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$CLIENT"/src/dreame_client/__init__.py)
 python3 "$SRC"/tools/collect_licenses.py add "$VENDOR"/LICENSES \

@@ -1,6 +1,12 @@
 # Changelog
 
-## 0.3.3 – not released
+## 0.3.4 – not released
+
+- pycryptodome is not needed any more: smaller package without compiled code
+- The request log also shows number and name of an error of the robot
+- Library python-dreame-client 0.6.1
+
+## 0.3.3 – 2026-12-24
 
 - If a command got no answer, the status read afterwards decides: either the message
   disappears or the app says that the command did not reach the robot

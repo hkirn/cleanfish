@@ -4,7 +4,7 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Version 0.3.3**, siehe [Changelog](CHANGELOG.md) (englisch).
+**Version 0.3.4**, siehe [Changelog](CHANGELOG.md) (englisch).
 
 ## Funktionen
 - Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Mopp-Station und Fehlern
@@ -81,14 +81,14 @@ Entwicklermodus.
 | `python/cleanfish/providers/` | Dreame-Cloud und simulierte Demo-Roboter |
 | `third_party/python-dreame-client` | Bibliothek als Git-Submodul, unverändert benutzt |
 | `python/vendor/` | Python-Pakete, geholt mit `tools/vendor.sh` |
-| `rpm/cleanfish.spec` | Paket; übersetzt pycryptodome für das Telefon |
+| `rpm/cleanfish.spec` | Paket |
 
 ## Entwicklung
 Das Submodul ohne `--recursive` holen, sein eigenes Submodul wird nicht gebraucht:
 
     git submodule update --init
 
-Tests mit simulierter Cloud (braucht pycryptodome auf dem Rechner):
+Tests mit simulierter Cloud:
 
     python3 -m unittest discover -s python/tests
 

@@ -513,6 +513,8 @@ class RequestLogTest(Base):
         self.assertEqual(requestlog.content()["size"], 0)
         requestlog.configure(True)
         requestlog.request("get_properties", 2.64, "ReadTimeout", 2)
+        requestlog.state("paused", "idle")
+        requestlog.state("error", "idle", "mop_removed", 69)
         provider = self.login()
         provider.error = errors.LoginError("secret")
         with self.assertLogs("cleanfish.backend", "WARNING"):
@@ -522,6 +524,8 @@ class RequestLogTest(Base):
         log = requestlog.content()
         lines = [line[21:] for line in log["text"].splitlines()]
         self.assertEqual(lines, ["log switched on", "  2.6 s  get_properties: ReadTimeout  (attempt 2)",
+                                 "state     paused, station idle",
+                                 "state     error, station idle, error 69 mop_removed",
                                  "error     refresh: auth", "log switched off"])
         self.assertEqual(pathlib.Path(log["path"]).parent.stat().st_mode & 0o777, 0o700)
         requestlog.clear()

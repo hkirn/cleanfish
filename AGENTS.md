@@ -94,7 +94,7 @@ python3 tools/translations_de.py   # reports missing and unused texts
 
 git submodule update --init        # not --recursive: saves 140 MB nobody needs here
 
-# host tests, need pycryptodome; the library's environment has it
+# host tests
 ~/Softwareprojekte/DreameBib/.venv/bin/python -m unittest discover -s python/tests
 
 # RPM, only when the user asked for it (sfdk is in ~/SailfishOS/bin)
@@ -194,7 +194,15 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
 10. Version 0.3.3: three commands were answered with 80001 up to now, none was carried out.
    After `not_confirmed` the next status decides (`Backend._resolve_unclear`): `commandDone`
    or the error `not_arrived`. Still never repeated automatically. 43 host tests.
-   **Open:** test on the phone.
+   Installed on the phone (2026-12-24): commands and states work, the error `not_arrived` has
+   not occurred there yet. A real error of the robot (69, a mop has come off) was shown
+   correctly, the Dreamehome app reported the same. After it was fixed at the robot the state
+   changed from `error` to `returning` without a command of the app; the button "Station"
+   after an error is not tested.
+11. Version 0.3.4, library 0.6.1: no pycryptodome any more (archive in git, compiled by the
+   spec). The library encrypts its one AES header in plain Python. The app now only contains
+   Python and QML. The request log names errors of the robot.
+   RPM built and checked. **Open:** test on the phone.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
@@ -207,6 +215,7 @@ RPM of 0.3.3 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in g
 ## 7. Decisions
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-24 | AES in plain Python in the library, no `python3-cryptography` | The package 3.3.2 of Sailfish OS 5.1 cannot be loaded: `undefined symbol: FIPS_mode` with OpenSSL 3 (tested in the emulator). The key of the header is public, so nothing has to be protected |
 | 2026-12-24 | Request log can be switched on, off by default | User's wish, like Wattfish |
 | 2026-12-23 | Name Cleanfish | User's choice; no valid mark found in the EU or Germany (TMview), US marks cover other goods |
 | 2026-12-23 | Copy parts of Wattfish instead of sharing a library | Not worth it for two apps |

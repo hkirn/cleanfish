@@ -4,7 +4,7 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**Version 0.3.3**, see the [changelog](CHANGELOG.md).
+**Version 0.3.4**, see the [changelog](CHANGELOG.md).
 
 ## Features
 - Status with battery, area, duration, mode, suction, mop station and errors
@@ -77,14 +77,14 @@ It asks for the IP address and twice for the password of the developer mode.
 | `python/cleanfish/providers/` | Dreame cloud and simulated demo robots |
 | `third_party/python-dreame-client` | Library as git submodule, used unchanged |
 | `python/vendor/` | Python packages, fetched by `tools/vendor.sh` |
-| `rpm/cleanfish.spec` | Package; compiles pycryptodome for the phone |
+| `rpm/cleanfish.spec` | Package |
 
 ## Development
 Fetch the submodule without `--recursive`, its own submodule is not needed:
 
     git submodule update --init
 
-Tests with a simulated cloud (needs pycryptodome on the host):
+Tests with a simulated cloud:
 
     python3 -m unittest discover -s python/tests
 

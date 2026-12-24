@@ -16,7 +16,7 @@ DISTFILES += \
     rpm/cleanfish.spec \
     cleanfish.desktop
 
-# Python backend + vendored libraries (pycryptodome is added by the spec)
+# Python backend + vendored libraries
 python.files = python/cleanfish python/vendor
 python.path = /usr/share/$${TARGET}/python
 INSTALLS += python

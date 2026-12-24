@@ -360,7 +360,8 @@ class Backend:
         self._status = replace(await self._provider.status(self._robot),
                                consumables=self._consumables)
         self._status_time = time.monotonic()
-        requestlog.state(self._status.state, self._status.station)
+        requestlog.state(self._status.state, self._status.station,
+                         self._status.error, self._status.error_code)
         self._send("status", self._status.to_dict())
 
     async def _refresh(self) -> None:

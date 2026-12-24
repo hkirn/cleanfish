@@ -65,6 +65,12 @@ class NotAllowedError(RobotError):
     code = "not_allowed"
 
 
+class WashIntervalError(RobotError):
+    """The mops are washed too seldom for the humidity "wet"; nothing was sent."""
+
+    code = "wash_interval"
+
+
 class RefusedError(RobotError):
     """The robot refused the command."""
 

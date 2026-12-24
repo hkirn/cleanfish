@@ -17,7 +17,7 @@ event            payload
 ``savedLogin``   (bool exists) whether a login is stored for the next start
 ``error``        (str code, str operation), codes see core.errors, or "internal";
                  operation: "login", "restore", "select", "refresh", "logout",
-                 "save", a command or a setting ("mode", "suction")
+                 "save", a command or a setting ("mode", "suction", "humidity")
 ===============  ===========================================================
 
 The password only exists in memory. If the user wants to stay logged in, the
@@ -476,16 +476,15 @@ class Backend:
         """
         await self._send_once(setting, lambda status: value in status.choices.get(setting, ()),
                               lambda: self._provider.change(self._robot, setting, value),
-                              {"mode": "cleaning_mode", "suction": "suction"}.get(setting),
-                              value)
+                              {"mode": {"cleaning_mode": value}, "suction": {"suction": value},
+                               "humidity": {"humidity": value, "wetness": None}}.get(setting))
 
     async def _send_once(
         self,
         name: str,
         allowed: Callable[[RobotStatus], bool],
         send: Callable[[], Coroutine[Any, Any, None]],
-        field: str | None = None,
-        value: str | None = None,
+        after: dict[str, str | None] | None = None,
     ) -> None:
         """Send something to the robot if the status allows it, then read the status.
 
@@ -493,9 +492,8 @@ class Backend:
             name: Payload of ``commandDone``.
             allowed: Tells whether it fits a status.
             send: Sends it.
-            field: Field of RobotStatus that is ``value`` afterwards; the rest of the
-                status stays valid. None = the whole status is outdated.
-            value: See ``field``.
+            after: Fields of RobotStatus that change and their new values; the rest of
+                the status stays valid. None = the whole status is outdated.
 
         Raises:
             NotAllowedError: It does not fit the current state; nothing was sent.
@@ -512,16 +510,19 @@ class Backend:
         self._unclear = None
         try:
             await send()
-            if field:
-                self._status = replace(self._status, **{field: value})
+            if after:
+                self._status = replace(self._status, **after)
                 self._status_time = read_at
                 self._send("status", self._status.to_dict())
             self._send("commandDone", name)
         except NotConfirmedError:
-            if name != Command.LOCATE.value:    # it changes nothing in the status
+            # these change nothing in the status or only after a while
+            if name not in (Command.LOCATE.value, Command.CLEAN_STATION.value):
                 self._unclear = (
                     name,
-                    (lambda new: getattr(new, field) == value) if field
+                    (lambda new: all(getattr(new, k) == v for k, v in after.items())) if after
+                    else (lambda new: new.error_code != before.error_code)
+                    if name == Command.CLEAR_WARNING.value
                     else (lambda new: new.state != before.state),
                     time.monotonic() + self.follow_up_delays[0])
             raise

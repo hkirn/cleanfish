@@ -1,3 +1,3 @@
 """Cleanfish: Sailfish OS app for robot vacuums."""
 
-__version__ = "0.3.4"
+__version__ = "0.4.0"

@@ -125,7 +125,7 @@ ApplicationWindow {
 
     /**
      * List the values that can be chosen for a setting of the robot now.
-     * @param {string} setting  "mode" or "suction"
+     * @param {string} setting  "mode", "suction" or "humidity"
      * @returns {Array} names of the library, empty if it cannot be changed
      */
     function choices(setting) {
@@ -134,7 +134,7 @@ ApplicationWindow {
 
     /**
      * Change a setting of the robot. The backend checks it again and never repeats it.
-     * @param {string} setting  "mode" or "suction"
+     * @param {string} setting  "mode", "suction" or "humidity"
      * @param {string} value  one of choices(setting)
      */
     function change(setting, value) {
@@ -210,6 +210,8 @@ ApplicationWindow {
         case "rate_limited":  return qsTr("Too many requests. Please wait a while.")
         case "unavailable":   return qsTr("The robot does not answer. Is it switched on and online?")
         case "not_allowed":   return qsTr("This is not possible in the current state of the robot.")
+        case "wash_interval": return qsTr("For wet mops the robot has to wash them more often. " +
+                                          "Set the interval to 20 or less in the Dreamehome app.")
         case "refused":       return qsTr("The robot refused the command.")
         case "not_confirmed": return qsTr("It is unclear whether the robot received the command. " +
                                           "Please check the robot before you try again.")
@@ -274,7 +276,7 @@ ApplicationWindow {
                 // its answer was missing, but the status shows that it was carried out
                 if (app.errorOperation === command) app.errorMessage = ""
                 // locate changes no status; the one with a new setting has already arrived
-                if (["locate", "mode", "suction"].indexOf(command) >= 0) app.pendingCommand = ""
+                if (["locate", "mode", "suction", "humidity"].indexOf(command) >= 0) app.pendingCommand = ""
                 app.commandDone(command)
             })
             setHandler("loggedOut", function() {

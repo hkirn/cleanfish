@@ -68,7 +68,7 @@ Related projects of the user on this computer:
    setting is put into the status at once (`Backend._send_once`, `field`).
    Which commands are possible is decided by the provider (`allowed_actions()` in
    `providers/dreame.py`, sent to QML as `status.actions`) and checked again by the
-   backend. Settings (mode, suction) work the same way: `possible_choices()` →
+   backend. Settings (mode, suction, humidity) work the same way: `possible_choices()` →
    `status.choices`, sent with `Backend.change_setting`; blocked during a cleaning or pause
    and while CleanGenius or room settings replace them (`status.overridden`).
    States without a rule only allow locate: washing, emptying, draining and
@@ -206,14 +206,25 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    and mode work. A suction level answered with 80001 after 8.9 s was carried out according to
    the next status (no `not_arrived` in the log). So 80001 does not tell whether a command
    arrived; never repeat it automatically.
+   Lifting the robot during a cleaning: it announces an error, but clears it itself when it is
+   put down and then reports `paused` without an error. The button "Station" worked from there.
+12. Version 0.4.0, library 0.7.0: mop humidity (tile, hidden in the mode "sweeping"), warnings
+   shown as notes with "Done" (`clear_warning`), `CleanStationPage.qml` (`clean_station`).
+   Tried with the real robot through `dreame-control`: humidity 5 set and read back (the answer
+   was 80001 although it arrived), station cleaning, also while drying. It reports
+   `station_cleaning` within seconds, later `idle`; the button on the robot and "To station" of
+   version 0.3.4 (free as soon as it reports `idle`) both send it back. Afterwards
+   warning 114 was gone without a command of ours, reason unknown.
+   Checked in the emulator with the demo robot. **Open:** test on the
+   phone; `clear_warning` was never tried.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
 
-Later: rooms, mop humidity, map, live updates (MQTT); they need work in the library first.
+Later: rooms, map, live updates (MQTT); they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.3.3 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.4.0 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

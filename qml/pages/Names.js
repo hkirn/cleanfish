@@ -87,6 +87,10 @@ function translated(name) {
     case "strong": return qsTr("Strong")
     case "turbo": return qsTr("Turbo")
     case "maximum": return qsTr("Maximum")
+    // mop humidity
+    case "slightly_dry": return qsTr("Slightly damp")
+    case "moist": return qsTr("Damp")
+    case "wet": return qsTr("Wet")
     // consumables
     case "main_brush": return qsTr("Main brush")
     case "side_brush": return qsTr("Side brush")

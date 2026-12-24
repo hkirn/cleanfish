@@ -15,6 +15,8 @@ class Command(str, Enum):
     STOP = "stop"           # end the cleaning, the robot stays where it is
     DOCK = "dock"           # end the cleaning and return to the station
     LOCATE = "locate"       # make a sound
+    CLEAN_STATION = "clean_station"     # leave the station, so that it can be cleaned by hand
+    CLEAR_WARNING = "clear_warning"     # confirm the current warning
 
 
 @dataclass(frozen=True)
@@ -51,11 +53,14 @@ class RobotStatus:
         charging: E.g. "charging" or "not_charging".
         error: Name of the current error, None = no error.
         error_code: Its number.
+        warning: Whether it is only a warning, e.g. a reminder to clean something.
         cleaning_mode: E.g. "sweeping_and_mopping".
         suction: E.g. "standard" or "maximum".
-        choices: Setting ("mode" or "suction") -> values that can be chosen now, see
+        humidity: How wet the mops are, e.g. "moist"; None = unknown for this model.
+        wetness: Exact value behind it if it is none of those the app sets.
+        choices: Setting ("mode", "suction" or "humidity") -> values that can be chosen now, see
             RobotProvider.change. A setting that cannot be changed now is missing.
-        overridden: What makes the robot ignore cleaning_mode and suction: "cleangenius",
+        overridden: What makes the robot ignore these settings: "cleangenius",
             "rooms" (settings per room) or None.
         cleaned_area: Area of the current cleaning in m².
         cleaning_time: Duration of the current cleaning in min.
@@ -69,8 +74,11 @@ class RobotStatus:
     charging: str | None = None
     error: str | None = None
     error_code: int | None = None
+    warning: bool = False
     cleaning_mode: str | None = None
     suction: str | None = None
+    humidity: str | None = None
+    wetness: int | None = None
     choices: dict[str, tuple[str, ...]] = field(default_factory=dict)
     overridden: str | None = None
     cleaned_area: int | None = None

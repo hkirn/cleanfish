@@ -3,6 +3,7 @@
 import asyncio
 import time
 import unittest
+from dataclasses import replace
 
 import common  # noqa: F401 - sets the import paths
 import dreame_client
@@ -75,10 +76,46 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
 
     async def test_commands(self):
         """Every command calls the right function of the library."""
+        with self.assertRaises(errors.NotAllowedError):     # no warning
+            await self.provider.run(self.robot, Command.CLEAR_WARNING)
+        self.cloud.values = {(2, 2): 114}
+        await self.provider.status(self.robot)
         for command in Command:
             await self.provider.run(self.robot, command)
+        self.assertEqual(self.cloud.calls[-1], ("clear_warning", "7", 114))
         self.assertEqual([c[0] for c in self.cloud.calls],
-                         ["start", "pause", "stop", "return_to_dock", "locate"])
+                         ["start", "pause", "stop", "return_to_dock", "locate",
+                          "start_station_cleaning", "clear_warning"])
+
+    async def test_warnings_and_station(self):
+        """A reminder is no error; the robot only leaves if it is docked and free."""
+        self.provider._devices["7"] = replace(self.provider._devices["7"], firmware="4.3.9_1642")
+        for values, warning, extra in (
+            ({}, False, {"clean_station"}),
+            ({(2, 1): 8, (4, 25): 2, (2, 2): 114}, True, {"clean_station", "clear_warning"}),
+            ({(2, 1): 2, (3, 2): 2, (2, 2): 114}, True, {"clear_warning"}),
+            ({(2, 1): 4, (3, 2): 2, (2, 2): 69}, False, set()),
+            ({(2, 1): 9, (4, 25): 1}, False, set()),
+        ):
+            self.cloud.values = values
+            status = await self.provider.status(self.robot)
+            self.assertEqual(status.warning, warning)
+            self.assertEqual({c.value for c in status.actions}
+                             & {"clean_station", "clear_warning"}, extra)
+
+    async def test_humidity(self):
+        """Only unusual values are shown exactly; the washing interval has its own error."""
+        for value, shown in ((16, ("moist", None)), (20, ("moist", 20)), (27, ("wet", None))):
+            self.cloud.values = {(28, 1): value}
+            status = await self.provider.status(self.robot)
+            self.assertEqual((status.humidity, status.wetness), shown)
+            self.assertEqual(status.choices["humidity"], dreame_client.MOP_HUMIDITY_LEVELS)
+        await self.provider.change(self.robot, "humidity", "wet")
+        self.assertEqual(self.cloud.calls, [("set_mop_humidity", "7", "wet")])
+        self.cloud.error = dreame_client.NotSupportedError("x")
+        for value, error in (("wet", errors.WashIntervalError), ("moist", errors.NotAllowedError)):
+            with self.assertRaises(error):
+                await self.provider.change(self.robot, "humidity", value)
 
     async def test_errors(self):
         """Every library error has its counterpart and loses the server text."""
@@ -237,6 +274,13 @@ class DemoTest(unittest.TestCase):
         self.assertEqual(after(1).state, "returning")
         self.assertEqual((after(2).state, after(0).actions), ("washing", LOCATE))
         self.assertEqual(after(3).state, "drying")
+        self.assertEqual((after(0).error, after(0).warning), ("clean_mop_pad", True))
+        run("clean_station")
+        self.assertEqual((after(0).state, after(2).state), ("station_cleaning", "idle"))
+        run("clear_warning")
+        self.assertIsNone(after(0).error)
+        run("dock")
+        self.assertEqual((after(3).state, after(3).state), ("washing", "drying"))
         self.assertEqual((after(120).state, after(0).battery), ("charging_completed", 100))
         run("start")
         self.assertEqual(after(1).cleaning_time, 1)

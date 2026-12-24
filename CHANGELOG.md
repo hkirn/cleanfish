@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 – 2026-12-24
+
+- Mop humidity can be chosen
+- Reminders of the robot are shown as notes instead of errors and can be confirmed
+- "Clean the washboard" lets the robot leave its station
+- Library python-dreame-client 0.7.0
+
 ## 0.3.4 – 2026-12-24
 
 - pycryptodome is not needed any more: smaller package without compiled code

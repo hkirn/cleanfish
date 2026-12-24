@@ -35,6 +35,8 @@ _CLEANING = {"sweeping", "mopping", "sweeping_and_mopping", "second_cleaning", "
 _READY = {"idle", "charging", "charging_completed", "smart_charging", "drying", "error"}
 #: The station is busy with the mops, also if the state says something else
 _STATION_BUSY = {"washing", "paused", "clean_add_water", "returning_to_drain"}
+#: Mop humidities that the app sets; other values are shown exactly
+_WETNESS_SET = {5, 16, 27}
 
 
 def allowed_actions(
@@ -67,8 +69,23 @@ def allowed_actions(
     return frozenset(actions)
 
 
+def can_leave_for_cleaning(state: str | None, station: str | None, charging: str | None) -> bool:
+    """Tell whether the robot can leave its station, so that the user can clean it.
+
+    Drying the mops is no obstacle: tried with a real robot, which went on afterwards.
+
+    Args:
+        state: State of the robot.
+        station: State of the mop station; None = there is none.
+        charging: Charging state or None.
+    """
+    return (state in _READY - {"error"} and station in ("idle", "drying")
+            and charging in ("charging", "charging_completed"))
+
+
 def possible_choices(
-    state: str | None, station: str | None, modes: tuple[str, ...], suction: str | None
+    state: str | None, station: str | None, modes: tuple[str, ...], suction: str | None,
+    humidities: tuple[str, ...] = (),
 ) -> dict[str, tuple[str, ...]]:
     """Decide which settings can be changed: none during a cleaning or a pause.
 
@@ -77,6 +94,7 @@ def possible_choices(
         station: State of the mop station or None.
         modes: Cleaning modes of the model, empty = they cannot be changed.
         suction: Current suction level or None.
+        humidities: Mop humidities of the model, empty = they cannot be changed.
 
     Returns:
         See RobotStatus.choices.
@@ -88,6 +106,8 @@ def possible_choices(
         choices["mode"] = modes
     if suction is not None:
         choices["suction"] = dreame_client.SUCTION_LEVELS
+    if humidities:
+        choices["humidity"] = humidities
     return choices
 
 
@@ -130,6 +150,7 @@ class DreameProvider(RobotProvider):
             on_request=lambda r: requestlog.request(r.name, r.seconds, r.result, r.attempt),
         )
         self._devices: dict[str, dreame_client.Device] = {}
+        self._warnings: dict[str, int] = {}     # robot id -> warning that can be confirmed
 
     async def robots(self) -> list[Robot]:
         """See the base class."""
@@ -146,20 +167,32 @@ class DreameProvider(RobotProvider):
         """
         with _translated_errors():
             s = await self._cloud.get_status(self._devices[robot.id], consumables=False)
+        actions = set(allowed_actions(s.state, s.station, s.charging))
+        if (dreame_client.can_clean_station(self._devices[robot.id])
+                and can_leave_for_cleaning(s.state, s.station, s.charging)):
+            actions.add(Command.CLEAN_STATION)
+        self._warnings.pop(robot.id, None)
+        if s.clearable:
+            self._warnings[robot.id] = s.error_code
+            actions.add(Command.CLEAR_WARNING)
         # without a value the library could not change the mode either
         modes = dreame_client.cleaning_modes(robot.model) if s.cleaning_mode else ()
+        humidities = dreame_client.mop_humidity_levels(robot.model) if s.mop_humidity else ()
         overridden = "cleangenius" if s.cleangenius else "rooms" if s.room_settings else None
         return RobotStatus(
             state=s.state,
-            actions=allowed_actions(s.state, s.station, s.charging),
+            actions=frozenset(actions),
             battery=s.battery,
             charging=s.charging,
             error=s.error,
             error_code=s.error_code,
+            warning=s.warning,
             cleaning_mode=s.cleaning_mode,
             suction="maximum" if s.max_suction else s.suction,
+            humidity=s.mop_humidity,
+            wetness=None if s.wetness in _WETNESS_SET else s.wetness,
             choices={} if overridden else possible_choices(
-                s.state, s.station, modes, s.suction),
+                s.state, s.station, modes, s.suction, humidities),
             overridden=overridden,
             cleaned_area=s.cleaned_area,
             cleaning_time=s.cleaning_time,
@@ -183,12 +216,19 @@ class DreameProvider(RobotProvider):
             robot: Robot from :meth:`robots`.
             command: What to do.
         """
+        if command is Command.CLEAR_WARNING:
+            if robot.id not in self._warnings:
+                raise errors.NotAllowedError
+            with _translated_errors():
+                await self._cloud.clear_warning(self._devices[robot.id], self._warnings[robot.id])
+            return
         send = {
             Command.START: self._cloud.start,
             Command.PAUSE: self._cloud.pause,
             Command.STOP: self._cloud.stop,
             Command.DOCK: self._cloud.return_to_dock,
             Command.LOCATE: self._cloud.locate,
+            Command.CLEAN_STATION: self._cloud.start_station_cleaning,
         }[command]
         with _translated_errors():
             await send(self._devices[robot.id])
@@ -198,12 +238,17 @@ class DreameProvider(RobotProvider):
 
         Args:
             robot: Robot from :meth:`robots`.
-            setting: "mode" or "suction".
+            setting: "mode", "suction" or "humidity".
             value: Name used by the library.
         """
-        send = {"mode": self._cloud.set_cleaning_mode, "suction": self._cloud.set_suction}[setting]
-        with _translated_errors():
-            await send(self._devices[robot.id], value)
+        send = {"mode": self._cloud.set_cleaning_mode, "suction": self._cloud.set_suction,
+                "humidity": self._cloud.set_mop_humidity}[setting]
+        try:
+            with _translated_errors():
+                await send(self._devices[robot.id], value)
+        except errors.NotAllowedError:
+            # the model has this setting, so only the interval can be the reason
+            raise errors.WashIntervalError if value == "wet" else errors.NotAllowedError from None
 
     async def close(self) -> None:
         """See the base class."""

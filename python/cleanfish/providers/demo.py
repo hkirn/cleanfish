@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 from cleanfish.core.models import Command, Robot, RobotStatus
 from cleanfish.core.provider import RobotProvider
 
-from .dreame import allowed_actions, possible_choices
+from .dreame import allowed_actions, can_leave_for_cleaning, possible_choices
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,7 +21,7 @@ _CLEANING = {"sweeping": "sweeping", "mopping": "mopping",
              "mopping_after_sweeping": "sweeping"}
 #: State -> (duration in simulated s, next state)
 _NEXT = {"returning": (120, "washing"), "washing": (180, "drying"),
-         "drying": (3600, "charging_completed")}
+         "drying": (3600, "charging_completed"), "station_cleaning": (60, "idle")}
 
 
 class _DemoRobot:
@@ -36,7 +36,8 @@ class _DemoRobot:
         """
         self.state = "charging_completed" if battery >= 100 else "charging"
         self.battery = battery
-        self.settings = {"mode": "sweeping_and_mopping", "suction": "standard"}
+        self.settings = {"mode": "sweeping_and_mopping", "suction": "standard", "humidity": "moist"}
+        self.reminder = False   # to clean the washboard, after a cleaning with mops
         self.cleaned = 0.0      # duration of the cleaning in s
         self.since = now        # start of the current state
         self.last = now
@@ -72,6 +73,7 @@ class _DemoRobot:
                 self.battery = min(100.0, self.battery + passed / 60)
             self.last = max(self.last, end)
             if duration is not None and self.last >= self.since + duration:
+                self.reminder = self.reminder or self.state == "washing"
                 self.enter(following, self.last)
         if self.state in ("charging", "charging_completed"):
             self.state = "charging_completed" if self.battery >= 100 else "charging"
@@ -91,6 +93,10 @@ class _DemoRobot:
             self.enter("paused", now)
         elif command is Command.STOP:
             self.enter("idle", now)
+        elif command is Command.CLEAN_STATION:
+            self.enter("station_cleaning", now)
+        elif command is Command.CLEAR_WARNING:
+            self.reminder = False
         elif command is Command.DOCK:
             self.enter("returning", now)
 
@@ -138,14 +144,24 @@ class DemoProvider(RobotProvider):
         charging = ("not_charging" if not r.docked
                     else "charging_completed" if r.battery >= 100 else "charging")
         station = r.state if r.state in ("washing", "drying") else "idle"
+        actions = set(allowed_actions(r.state, station, charging))
+        if can_leave_for_cleaning(r.state, station, charging):
+            actions.add(Command.CLEAN_STATION)
+        if r.reminder:
+            actions.add(Command.CLEAR_WARNING)
         return RobotStatus(
             state=r.state,
-            actions=allowed_actions(r.state, station, charging),
+            actions=frozenset(actions),
+            error="clean_mop_pad" if r.reminder else None,
+            error_code=114 if r.reminder else 0,
+            warning=r.reminder,
             battery=round(r.battery),
             charging=charging,
             cleaning_mode=r.settings["mode"],
             suction=r.settings["suction"],
-            choices=possible_choices(r.state, station, tuple(_CLEANING), r.settings["suction"]),
+            humidity=r.settings["humidity"],
+            choices=possible_choices(r.state, station, tuple(_CLEANING), r.settings["suction"],
+                                     ("slightly_dry", "moist", "wet")),
             cleaned_area=int(r.cleaned / 60 * 0.9),
             cleaning_time=int(r.cleaned / 60),
             station=station,
@@ -180,7 +196,7 @@ class DemoProvider(RobotProvider):
 
         Args:
             robot: Robot from :meth:`robots`.
-            setting: "mode" or "suction".
+            setting: "mode", "suction" or "humidity".
             value: New value.
         """
         self._robots[robot.id].settings[setting] = value

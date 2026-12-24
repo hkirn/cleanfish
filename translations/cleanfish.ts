@@ -33,6 +33,25 @@
     </message>
 </context>
 <context>
+    <name>CleanStationPage</name>
+    <message>
+        <source>Clean the washboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The robot leaves its station, so that you can reach the washboard. Keep the space in front of the station free.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When you have finished, send it back with &apos;To station&apos; or with the button on the robot.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>ConsumablesPage</name>
     <message>
         <source>%1 of operation left</source>
@@ -917,6 +936,18 @@
         <source>Maximum</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Slightly damp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Damp</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wet</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RobotsPage</name>
@@ -1059,15 +1090,35 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>CleanGenius is on in the Dreamehome app. The robot then chooses mode and suction itself.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode and suction.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Maintenance: %1 %2 %</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean the washboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean now</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mop humidity</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CleanGenius is on in the Dreamehome app. The robot then chooses mode, suction and mop humidity itself.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode, suction and mop humidity.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1139,6 +1190,10 @@
     </message>
     <message>
         <source>The command did not reach the robot. Please try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

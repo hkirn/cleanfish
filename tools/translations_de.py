@@ -103,10 +103,10 @@ DE = {
         "Turbo",
     "Maximum":
         "Maximum",
-    "CleanGenius is on in the Dreamehome app. The robot then chooses mode and suction itself.":
-        "In der Dreamehome-App ist CleanGenius aktiv. Der Roboter wählt Modus und Saugstufe dann selbst.",
-    "Settings per room are on in the Dreamehome app. The robot uses them instead of mode and suction.":
-        "In der Dreamehome-App sind Einstellungen pro Raum aktiv. Der Roboter verwendet sie statt Modus und Saugstufe.",
+    "CleanGenius is on in the Dreamehome app. The robot then chooses mode, suction and mop humidity itself.":
+        "In der Dreamehome-App ist CleanGenius aktiv. Der Roboter wählt Modus, Saugstufe und Wischfeuchte dann selbst.",
+    "Settings per room are on in the Dreamehome app. The robot uses them instead of mode, suction and mop humidity.":
+        "In der Dreamehome-App sind Einstellungen pro Raum aktiv. Der Roboter verwendet sie statt Modus, Saugstufe und Wischfeuchte.",
     "Main brush":
         "Hauptbürste",
     "Side brush":
@@ -553,6 +553,26 @@ DE = {
         "Aktualisieren",
     "Copy":
         "Kopieren",
+    "Mop humidity":
+        "Wischfeuchte",
+    "Slightly damp":
+        "Leicht feucht",
+    "Damp":
+        "Feucht",
+    "Wet":
+        "Nass",
+    "Note: %1":
+        "Hinweis: %1",
+    "Clean now":
+        "Jetzt reinigen",
+    "Done":
+        "Erledigt",
+    "The robot leaves its station, so that you can reach the washboard. Keep the space in front of the station free.":
+        "Der Roboter fährt aus der Station, damit du an die Waschplatte kommst. Halte den Platz vor der Station frei.",
+    "When you have finished, send it back with 'To station' or with the button on the robot.":
+        "Schick ihn danach mit „Station“ oder mit der Taste am Roboter zurück.",
+    "For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.":
+        "Für nasse Mopps muss der Roboter sie öfter waschen. Stelle den Abstand in der Dreamehome-App auf höchstens 20.",
 }
 
 path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "cleanfish-de.ts"

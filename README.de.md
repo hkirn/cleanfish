@@ -4,12 +4,13 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Version 0.3.4**, siehe [Changelog](CHANGELOG.md) (englisch).
+**Version 0.4.0**, siehe [Changelog](CHANGELOG.md) (englisch).
 
 ## Funktionen
-- Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Mopp-Station und Fehlern
+- Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Wischfeuchte, Mopp-Station, Fehlern und Hinweisen
 - Starten, pausieren, fortsetzen, stoppen, zur Station schicken und orten
-- Modus und Saugstufe wählen
+- Modus, Saugstufe und Wischfeuchte wählen
+- Den Roboter zum Reinigen der Waschplatte aus der Station schicken, die Erinnerung bestätigen
 - Restlaufzeit von Bürsten, Filter und Sensoren
 - Mehrere Roboter in einem Konto
 - Cover mit Akku, Zustand und Pause oder Fortsetzen
@@ -40,10 +41,13 @@ Entwicklermodus.
 - **Tasten:** Aktiv sind nur Befehle, die zum aktuellen Zustand passen. *Start* reinigt die
   ganze Wohnung mit den aktuellen Einstellungen des Roboters. Während die Station die Mopps
   wäscht, geht nur *Orten*.
-- **Modus und Saugstufe:** Tippe auf die Kachel, um für die nächste Reinigung einen anderen
+- **Modus, Saugstufe und Wischfeuchte:** Tippe auf die Kachel, um für die nächste Reinigung einen anderen
   Wert zu wählen. Das geht nur, solange der Roboter weder reinigt noch pausiert. Sind in der
-  Dreamehome-App CleanGenius oder Einstellungen pro Raum aktiv, übergeht der Roboter beides;
+  Dreamehome-App CleanGenius oder Einstellungen pro Raum aktiv, übergeht der Roboter sie;
   die App weist dann darauf hin. Eine gewählte Saugstufe schaltet die maximale Saugkraft aus.
+- **Hinweise:** Erinnerungen des Roboters sind keine Fehler. *Erledigt* bestätigt sie.
+  *Waschplatte reinigen* (auch im Menü oben) lässt den Roboter aus der Station fahren; schick
+  ihn danach mit *Station* oder mit der Taste am Roboter zurück.
 - **Aktualisieren:** Solange die App sichtbar ist, aktualisiert sie alle 15, 30 oder 60
   Sekunden. Schlägt das fehl, macht sie erst weiter, wenn du selbst aktualisierst oder die
   Meldung schließt.

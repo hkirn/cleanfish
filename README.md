@@ -4,12 +4,13 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**Version 0.3.4**, see the [changelog](CHANGELOG.md).
+**Version 0.4.0**, see the [changelog](CHANGELOG.md).
 
 ## Features
-- Status with battery, area, duration, mode, suction, mop station and errors
+- Status with battery, area, duration, mode, suction, mop humidity, mop station, errors and notes
 - Start, pause, continue, stop, send to the station and locate
-- Choose cleaning mode and suction
+- Choose cleaning mode, suction and mop humidity
+- Send the robot out of its station to clean the washboard, confirm the reminder for it
 - Remaining life of brushes, filter and sensors
 - Several robots in one account
 - Cover with battery, state and pause or continue
@@ -39,10 +40,13 @@ It asks for the IP address and twice for the password of the developer mode.
 - **Buttons:** Only commands that fit the current state are active. *Start* cleans the whole
   home with the current settings of the robot. While the station washes the mops, only
   *Locate* is possible.
-- **Mode and suction:** Tap the tile to choose another value for the next cleaning. This is
+- **Mode, suction and mop humidity:** Tap the tile to choose another value for the next cleaning. This is
   only possible while the robot is neither cleaning nor paused. While CleanGenius or settings
-  per room are on in the Dreamehome app, the robot ignores both; the app then tells you so.
+  per room are on in the Dreamehome app, the robot ignores them; the app then tells you so.
   Choosing a suction level switches off the maximum suction.
+- **Notes:** Reminders of the robot are no errors. *Done* confirms them. *Clean the washboard*
+  (also in the pulley menu) lets the robot leave its station; send it back with *To station* or
+  with the button on the robot.
 - **Refresh:** The app refreshes while it is visible, every 15, 30 or 60 seconds. After a
   failed refresh it stops until you refresh or close the message.
 - **Settings:** There you can also switch on a few seconds to cancel before a new cleaning.

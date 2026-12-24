@@ -33,6 +33,25 @@
     </message>
 </context>
 <context>
+    <name>CleanStationPage</name>
+    <message>
+        <source>Clean the washboard</source>
+        <translation>Waschplatte reinigen</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Start</translation>
+    </message>
+    <message>
+        <source>The robot leaves its station, so that you can reach the washboard. Keep the space in front of the station free.</source>
+        <translation>Der Roboter fährt aus der Station, damit du an die Waschplatte kommst. Halte den Platz vor der Station frei.</translation>
+    </message>
+    <message>
+        <source>When you have finished, send it back with &apos;To station&apos; or with the button on the robot.</source>
+        <translation>Schick ihn danach mit „Station“ oder mit der Taste am Roboter zurück.</translation>
+    </message>
+</context>
+<context>
     <name>ConsumablesPage</name>
     <message>
         <source>%1 of operation left</source>
@@ -917,6 +936,18 @@
         <source>Maximum</source>
         <translation>Maximum</translation>
     </message>
+    <message>
+        <source>Slightly damp</source>
+        <translation>Leicht feucht</translation>
+    </message>
+    <message>
+        <source>Damp</source>
+        <translation>Feucht</translation>
+    </message>
+    <message>
+        <source>Wet</source>
+        <translation>Nass</translation>
+    </message>
 </context>
 <context>
     <name>RobotsPage</name>
@@ -1059,16 +1090,36 @@
         <translation>Mopp-Station</translation>
     </message>
     <message>
-        <source>CleanGenius is on in the Dreamehome app. The robot then chooses mode and suction itself.</source>
-        <translation>In der Dreamehome-App ist CleanGenius aktiv. Der Roboter wählt Modus und Saugstufe dann selbst.</translation>
-    </message>
-    <message>
-        <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode and suction.</source>
-        <translation>In der Dreamehome-App sind Einstellungen pro Raum aktiv. Der Roboter verwendet sie statt Modus und Saugstufe.</translation>
-    </message>
-    <message>
         <source>Maintenance: %1 %2 %</source>
         <translation>Wartung: %1 %2 %</translation>
+    </message>
+    <message>
+        <source>Clean the washboard</source>
+        <translation>Waschplatte reinigen</translation>
+    </message>
+    <message>
+        <source>Note: %1</source>
+        <translation>Hinweis: %1</translation>
+    </message>
+    <message>
+        <source>Clean now</source>
+        <translation>Jetzt reinigen</translation>
+    </message>
+    <message>
+        <source>Done</source>
+        <translation>Erledigt</translation>
+    </message>
+    <message>
+        <source>Mop humidity</source>
+        <translation>Wischfeuchte</translation>
+    </message>
+    <message>
+        <source>CleanGenius is on in the Dreamehome app. The robot then chooses mode, suction and mop humidity itself.</source>
+        <translation>In der Dreamehome-App ist CleanGenius aktiv. Der Roboter wählt Modus, Saugstufe und Wischfeuchte dann selbst.</translation>
+    </message>
+    <message>
+        <source>Settings per room are on in the Dreamehome app. The robot uses them instead of mode, suction and mop humidity.</source>
+        <translation>In der Dreamehome-App sind Einstellungen pro Raum aktiv. Der Roboter verwendet sie statt Modus, Saugstufe und Wischfeuchte.</translation>
     </message>
 </context>
 <context>
@@ -1140,6 +1191,10 @@
     <message>
         <source>The command did not reach the robot. Please try again.</source>
         <translation>Der Befehl ist nicht angekommen. Bitte versuche es noch einmal.</translation>
+    </message>
+    <message>
+        <source>For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.</source>
+        <translation>Für nasse Mopps muss der Roboter sie öfter waschen. Stelle den Abstand in der Dreamehome-App auf höchstens 20.</translation>
     </message>
 </context>
 </TS>

@@ -23,7 +23,7 @@ Page {
 
     /**
      * Open the choice for a setting of the robot.
-     * @param {string} setting  "mode" or "suction"
+     * @param {string} setting  "mode", "suction" or "humidity"
      * @param {string} title  title of the page
      * @param {string} current  value the robot has now
      * @param {function} label  value -> translated text
@@ -34,6 +34,9 @@ Page {
             values: app.choices(setting), label: label
         })
     }
+
+    /** Explain the cleaning of the washboard and start it if the user agrees. */
+    function cleanStation() { pageStack.push(Qt.resolvedUrl("CleanStationPage.qml")) }
 
     SilicaFlickable {
         anchors.fill: parent
@@ -47,6 +50,11 @@ Page {
             MenuItem {
                 text: qsTr("Settings")
                 onClicked: pageStack.push(Qt.resolvedUrl("SettingsPage.qml"))
+            }
+            MenuItem {
+                visible: app.can("clean_station")
+                text: qsTr("Clean the washboard")
+                onClicked: page.cleanStation()
             }
             MenuItem {
                 text: qsTr("Log out")
@@ -90,8 +98,23 @@ Page {
                     visible: !!s.error
                     width: parent.width
                     wrapMode: Text.Wrap
-                    color: Theme.errorColor
-                    text: qsTr("Error %1: %2").arg(s.error_code).arg(app.readable(s.error))
+                    color: s.warning ? Theme.primaryColor : Theme.errorColor
+                    text: s.warning ? qsTr("Note: %1").arg(app.readable(s.error))
+                          : qsTr("Error %1: %2").arg(s.error_code).arg(app.readable(s.error))
+                }
+                ButtonLayout {
+                    visible: (s.actions || []).indexOf("clear_warning") >= 0
+                    Button {
+                        visible: s.error === "clean_mop_pad"
+                        enabled: app.can("clean_station")
+                        text: qsTr("Clean now")
+                        onClicked: page.cleanStation()
+                    }
+                    Button {
+                        enabled: app.can("clear_warning")
+                        text: qsTr("Done")
+                        onClicked: app.run("clear_warning")
+                    }
                 }
                 BatteryBar {
                     width: parent.width
@@ -188,6 +211,17 @@ Page {
                     pending: app.pendingCommand === "suction"
                     onClicked: page.choose("suction", label, s.suction, app.readable)
                 }
+                ValueTile {
+                    // without meaning if the robot does not mop
+                    visible: !!s.humidity && s.cleaning_mode !== "sweeping"
+                    width: tiles.cell
+                    label: qsTr("Mop humidity")
+                    // the exact value if it was set in the Dreamehome app
+                    value: app.readable(s.humidity) + (s.wetness ? " (" + s.wetness + ")" : "")
+                    changeable: app.choices("humidity").length > 0
+                    pending: app.pendingCommand === "humidity"
+                    onClicked: page.choose("humidity", label, s.humidity, app.readable)
+                }
             }
 
             Label {
@@ -198,10 +232,10 @@ Page {
                 font.pixelSize: Theme.fontSizeExtraSmall
                 color: Theme.secondaryHighlightColor
                 text: s.overridden === "cleangenius"
-                      ? qsTr("CleanGenius is on in the Dreamehome app. The robot then chooses mode " +
-                             "and suction itself.")
+                      ? qsTr("CleanGenius is on in the Dreamehome app. The robot then chooses mode, " +
+                             "suction and mop humidity itself.")
                       : qsTr("Settings per room are on in the Dreamehome app. The robot uses them " +
-                             "instead of mode and suction.")
+                             "instead of mode, suction and mop humidity.")
             }
 
             Column {

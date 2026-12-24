@@ -114,7 +114,8 @@ class RobotMap:
             (distinguishes rooms of a kind), "x" and "y" for the label.
         robot: (x, y) or None.
         station: (x, y) or None.
-        tracks: Lines the robot has driven, each as x, y, x, y, ...
+        way: Lines the robot has driven as PNG for the same area as ``image``, but with finer
+            pixels and a transparent background; empty without lines.
     """
 
     width: int
@@ -123,10 +124,10 @@ class RobotMap:
     rooms: tuple[dict[str, Any], ...] = ()
     robot: tuple[float, float] | None = None
     station: tuple[float, float] | None = None
-    tracks: tuple[tuple[float, ...], ...] = field(default=(), repr=False)
+    way: bytes = field(default=b"", repr=False)
 
     def to_dict(self) -> dict[str, Any]:
-        """Return all fields for QML; the image becomes a data URL."""
+        """Return all fields for QML; the pictures become data URLs."""
 
         def place(point: tuple[float, float] | None) -> dict[str, float] | None:
             """Name the coordinates.
@@ -136,10 +137,17 @@ class RobotMap:
             """
             return {"x": point[0], "y": point[1]} if point else None
 
+        def url(png: bytes) -> str:
+            """Pack a picture for the source of an Image.
+
+            Args:
+                png: Content, may be empty.
+            """
+            return "data:image/png;base64," + base64.b64encode(png).decode() if png else ""
+
         return {
             "width": self.width, "height": self.height,
-            "image": "data:image/png;base64," + base64.b64encode(self.image).decode(),
+            "image": url(self.image), "way": url(self.way),
             "rooms": [dict(room) for room in self.rooms],
             "robot": place(self.robot), "station": place(self.station),
-            "tracks": [list(track) for track in self.tracks],
         }

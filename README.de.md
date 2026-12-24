@@ -51,7 +51,10 @@ Entwicklermodus.
   der Station und wieder zurück schickt.
 - **Karte:** Tippe auf der Hauptseite auf die kleine Karte, um sie groß zu sehen. Zwei Finger
   oder doppeltes Tippen vergrößern. Während einer Reinigung aktualisiert sich die Karte etwa
-  einmal pro Minute, sonst bei einem neuen Zustand oder mit *Karte neu laden*. Namen und Typen der Räume kommen aus der
+  einmal pro Minute, sonst bei einem neuen Zustand oder mit *Karte neu laden*. Der Roboter auf
+  der Karte hinkt dem echten also etwas hinterher. Das ist Absicht, um die Cloud wenig zu
+  belasten: Für jede Karte lädt der Roboter eine Datei hoch, und die App stellt drei Anfragen,
+  zusätzlich zu denen für den Status. Namen und Typen der Räume kommen aus der
   Dreamehome-App. Teppiche, Sperrzonen und Möbel werden nicht gezeigt.
 - **Aktualisieren:** Solange die App sichtbar ist, aktualisiert sie alle 15, 30 oder 60
   Sekunden. Schlägt das fehl, macht sie erst weiter, wenn du selbst aktualisierst oder die

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.3 – 2026-12-24
+
+- Fix: the way of the robot was missing for a moment after the map had been refreshed. Map and way
+  now appear together
+
 ## 0.5.2 – 2026-12-24
 
 - The way of the robot stays visible if the robot sends a map without it during a cleaning

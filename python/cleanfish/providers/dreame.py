@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import contextmanager
-from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
 import dreame_client
@@ -51,13 +51,16 @@ _STATION_PAUSED = "paused"
 #: Mop humidities that the app sets; other values are shown exactly
 _WETNESS_SET = {5, 16, 27}
 
+#: Longer side of the picture with the way in pixels
+_MAX_WAY_SIZE = 2048
+
 
 def convert_map(data: dreame_client.VacuumMap, wall: tuple[int, int, int]) -> RobotMap:
     """Prepare a map for the app.
 
     Args:
         data: Map of the library.
-        wall: Color of the walls.
+        wall: Color of the walls and of the way.
     """
 
     def place(x: float, y: float) -> tuple[float, float]:
@@ -83,8 +86,38 @@ def convert_map(data: dreame_client.VacuumMap, wall: tuple[int, int, int]) -> Ro
         width, height, data.png(palette), tuple(rooms),
         robot=place(data.robot.x, data.robot.y) if data.robot else None,
         station=place(data.station.x, data.station.y) if data.station else None,
-        tracks=tuple(tuple(v for point in track.points for v in place(*point))
-                     for track in data.tracks))
+        way=_draw_way(data, wall) if data.tracks else b"")
+
+
+def _draw_way(data: dreame_client.VacuumMap, color: tuple[int, int, int]) -> bytes:
+    """Draw the way of the robot as PNG with a transparent background.
+
+    Args:
+        data: Map of the library.
+        color: Color of the lines.
+
+    Returns:
+        Picture that covers the same area as the map, but with finer pixels.
+    """
+    detail = max(1, min(8, _MAX_WAY_SIZE // max(data.size)))
+    width, height = (side * detail for side in data.size)
+    brush = max(1, detail // 2)
+    line = b"\1" * brush
+    pixels = bytearray(width * height)
+    for track in data.tracks:
+        points = [data.place(*point) for point in track.points]
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            steps = max(1, round(max(abs(x1 - x0), abs(y1 - y0)) * detail))
+            for i in range(steps + 1):
+                left = round((x0 + (x1 - x0) * i / steps) * detail) - brush // 2
+                top = round((y0 + (y1 - y0) * i / steps) * detail) - brush // 2
+                if 0 <= left <= width - brush and 0 <= top <= height - brush:
+                    for row in range(top, top + brush):
+                        # the library expects the lowest row first
+                        start = (height - 1 - row) * width + left
+                        pixels[start:start + brush] = line
+    return dreame_client.VacuumMap(width, height, 1, 0, 0, pixels=bytes(pixels)).png(
+        {1: (*color, 180)})
 
 
 def allowed_actions(
@@ -201,9 +234,6 @@ class DreameProvider(RobotProvider):
             on_request=lambda r: requestlog.request(r.name, r.seconds, r.result, r.attempt),
         )
         self._devices: dict[str, dreame_client.Device] = {}
-        self._times: dict[str, int | None] = {}     # robot id -> duration of the cleaning (min)
-        #: Robot id -> duration at that time and last way of the robot, see _complete()
-        self._ways: dict[str, tuple[int, tuple[dreame_client.Track, ...]]] = {}
         self._washing_paused: set[str] = set()      # ids of robots, see run()
         self._warnings: dict[str, int] = {}     # robot id -> warning that can be confirmed
 
@@ -222,7 +252,6 @@ class DreameProvider(RobotProvider):
         """
         with _translated_errors():
             s = await self._cloud.get_status(self._devices[robot.id], consumables=False)
-        self._times[robot.id] = s.cleaning_time
         actions = set(allowed_actions(s.state, s.station, s.charging))
         can_clean_station = dreame_client.can_clean_station(self._devices[robot.id])
         if (can_clean_station
@@ -285,27 +314,9 @@ class DreameProvider(RobotProvider):
             if type(error) is errors.RobotError:    # without a more exact reason
                 raise errors.NoMapError from None
             raise
-        return convert_map(self._complete(robot.id, data), wall)
-
-    def _complete(self, robot_id: str, data: dreame_client.VacuumMap) -> dreame_client.VacuumMap:
-        """Add the last known way if the robot sent none during the same cleaning.
-
-        Args:
-            robot_id: Id of the robot.
-            data: New map.
-        """
-        time = self._times.get(robot_id)
-        before, tracks = self._ways.get(robot_id, (0, ()))
-        # the duration starts again with a new cleaning
-        kept = not data.tracks and bool(tracks) and time is not None and time >= before
-        requestlog.map_loaded(len(data.tracks), kept)
-        if kept:
-            return replace(data, tracks=tracks)
-        if data.tracks and time is not None:
-            self._ways[robot_id] = time, data.tracks
-        else:
-            self._ways.pop(robot_id, None)
-        return data
+        requestlog.map_loaded(len(data.tracks))
+        # takes a moment, other operations have to go on
+        return await asyncio.to_thread(convert_map, data, wall)
 
     async def run(self, robot: Robot, command: Command) -> None:
         """See the base class.

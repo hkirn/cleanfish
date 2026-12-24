@@ -1,8 +1,10 @@
 """Tests of the Dreame and the demo provider; no network, no account."""
 
 import asyncio
+import struct
 import time
 import unittest
+import zlib
 from dataclasses import replace
 
 import common  # noqa: F401 - sets the import paths
@@ -206,6 +208,20 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
 class MapTest(unittest.IsolatedAsyncioTestCase):
     """Map for the app."""
 
+    def lines(self, png):
+        """Return the middle of the line in each row of a picture that has one.
+
+        Args:
+            png: Picture with one byte per pixel.
+        """
+        width, height = struct.unpack(">II", png[16:24])
+        start = png.index(b"IDAT")
+        size = struct.unpack(">I", png[start - 4:start])[0]
+        data = zlib.decompress(png[start + 4:start + 4 + size])
+        rows = [data[i * (width + 1) + 1:(i + 1) * (width + 1)] for i in range(height)]
+        return [(round((row.index(1) + row.rindex(1)) / 2), y)
+                for y, row in enumerate(rows) if 1 in row]
+
     async def test_dreame(self):
         """Positions are pixels of the picture, errors have a code of their own."""
         provider = DreameProvider({"username": "me", "password": "pw", "region": "eu"},
@@ -227,7 +243,13 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
         result = await provider.map(robot, (1, 2, 3))
         self.assertEqual((result.width, result.height, result.station, result.robot),
                          (4, 2, (2.0, 2.0), None))
-        self.assertEqual(result.tracks, ((0.0, 2.0, 2.0, 0.0),))
+        self.assertTrue(result.way.startswith(b"\x89PNG"))
+        # 8 times as fine; from the lower left corner to the middle of the upper edge
+        self.assertEqual(struct.unpack(">II", result.way[16:24]), (32, 16))
+        middle = self.lines(result.way)
+        self.assertGreater(len(middle), 12)
+        for x, y in middle:
+            self.assertAlmostEqual(x, 16 - y, delta=2.5)
         self.assertEqual([(r["kind"], r["x"], r["y"]) for r in result.rooms], [("kitchen", 1, 1)])
         self.assertIn(bytes((1, 2, 3)), result.image)
         for error, expected in ((dreame_client.ServerError("x"), errors.NoMapError),
@@ -236,47 +258,17 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(expected):
                 await provider.map(robot, (1, 2, 3))
 
-    async def test_missing_way(self):
-        """The last way stays visible until a new cleaning begins."""
-        provider = DreameProvider({"username": "me", "password": "pw", "region": "eu"},
-                                  client=FakeCloud)
-        [robot] = await provider.robots()
-        track = dreame_client.Track("sweeping", ((0, 0), (100, 0)))
-
-        async def lines(left, minutes, *tracks):
-            """Load a map and return its lines.
-
-            Args:
-                left: Position of its first column; may change during a cleaning.
-                minutes: Duration of the cleaning according to the status.
-                tracks: What the robot sends.
-            """
-            async def load(_device):
-                """Return the map."""
-                return dreame_client.VacuumMap(4, 2, 50, left, 0, 0, bytes(8), tracks=tracks)
-
-            provider._cloud.get_map = load
-            provider._cloud.values = {(4, 2): minutes}
-            await provider.status(robot)
-            return (await provider.map(robot, (0, 0, 0))).tracks
-
-        self.assertEqual(await lines(0, 5), ())
-        self.assertEqual(await lines(0, 6, track), ((0.0, 2.0, 2.0, 2.0),))
-        self.assertEqual(await lines(-50, 7), ((1.0, 2.0, 3.0, 2.0),))
-        self.assertEqual(await lines(0, 0), ())
-        self.assertEqual(await lines(0, 8), ())
-
     async def test_demo(self):
         """The demo robot stands in its station, later at the end of its way."""
         clock = [0.0]
         provider = DemoProvider({}, clock=lambda: clock[0])
         robot = (await provider.robots())[0]
         result = await provider.map(robot, (0, 0, 0))
-        self.assertEqual((result.robot, result.tracks, len(result.rooms)), (result.station, (), 4))
+        self.assertEqual((result.robot, result.way, len(result.rooms)), (result.station, b"", 4))
         await provider.run(robot, Command.START)
         clock[0] += 600 / SPEED
         result = await provider.map(robot, (0, 0, 0))
-        self.assertEqual(result.robot, result.tracks[0][-2:])
+        self.assertTrue(result.way)
         self.assertNotEqual(result.robot, result.station)
 
 

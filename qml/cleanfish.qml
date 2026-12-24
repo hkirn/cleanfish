@@ -176,6 +176,8 @@ ApplicationWindow {
     /**
      * Load the map if the one on the main page may be outdated: at first, during a cleaning
      * once a minute and after the state has changed. After a failure not for ten minutes.
+     * Not more often, to keep the load on the cloud low: each map needs an upload by the robot
+     * and three requests.
      */
     function updateMap() {
         if (pendingCommand !== "" || !applicationActive) return

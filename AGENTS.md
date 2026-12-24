@@ -233,7 +233,8 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    `dreame-control continue-washing`: accepted, 3 s later `sweeping_and_mopping`. "Stop" in this
    state was never tried.
    `washboardReady` in `cleanfish.qml` blocks the guide while the robot works (user's wish), but
-   not while it stands outside for the cleaning.
+   not while it stands outside for the cleaning. The user confirmed on the phone that it is
+   blocked during a cleaning (2026-12-24).
    Similar and still blocked: `paused` while the station reports `returning_to_drain`.
 
 16. Version 0.5.0, library 0.8.0: `MapPage.qml`. `Backend._read_map` runs outside the operation
@@ -255,8 +256,16 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    reason (emulator: growing map, map arriving while the page is covered). The way is optional in
    the map, so presumably the robot omits it. `DreameProvider._complete` then keeps the last one as
    long as the duration of the cleaning does not decrease; the log shows "map  0 lines, …".
-   On the phone (2026-12-24) the way was always visible for 6 minutes of a cleaning, 7 maps had 30
-   to 35 lines, none had 0. So the fix had nothing to do and the reason is **still open**.
+   Refuted: later the way was missing again for a moment, but all 16 maps in the log of the phone
+   contained it (30 to 40 lines). `_complete` was removed again.
+19. Version 0.5.3: the reason is in the drawing on the phone. The old `Canvas` drew the way on its
+   own, apart from the map; the gap never occurred in the emulator, so the exact cause is unknown.
+   Now `providers/dreame.py` draws the way as a second PNG (`_draw_way`), and `MapDrawing.qml`
+   loads a new map into a hidden `MapLayer.qml` and shows it when both pictures are complete.
+   Do not use a `Canvas` or a single `Image` here: an `Image` is empty while it loads. Checked in
+   the emulator frame by frame. On the phone the way of the last cleaning disappears 20 to 30 s
+   after a new one has started (user, 2026-12-24), which fits `updateMap()`.
+   First impression on the phone: no gap. **Open:** the user keeps watching it.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
@@ -266,11 +275,12 @@ during a cleaning the complete map contained the current way). Later: live updat
 they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.5.2 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.5.3 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |
 |---|---|---|
+| 2026-12-24 | The map is loaded only once a minute during a cleaning | Keeps the load on the cloud service low (user agrees). Each map makes the robot upload a file and needs three requests (request, address, file), besides the status every 15 to 60 s. The API is unofficial, its limits are unknown, and requests sometimes run into timeouts or code 80001. Being a bit behind the robot is accepted |
 | 2026-12-24 | AES in plain Python in the library, no `python3-cryptography` | The package 3.3.2 of Sailfish OS 5.1 cannot be loaded: `undefined symbol: FIPS_mode` with OpenSSL 3 (tested in the emulator). The key of the header is public, so nothing has to be protected |
 | 2026-12-24 | Request log can be switched on, off by default | User's wish, like Wattfish |
 | 2026-12-23 | Name Cleanfish | User's choice; no valid mark found in the EU or Germany (TMview), US marks cover other goods |

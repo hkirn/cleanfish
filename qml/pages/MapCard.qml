@@ -5,11 +5,11 @@ import Sailfish.Silica 1.0
 BackgroundItem {
     id: card
 
-    readonly property bool known: app.map.width !== undefined
+    readonly property bool known: drawing.known
     readonly property real space: width - 2 * Theme.paddingLarge
     // wide homes fill the width, high ones are limited so that the buttons stay visible
     readonly property real factor: known
-        ? Math.min(space / app.map.width, 0.65 * space / app.map.height) : 1
+        ? Math.min(space / drawing.shown.width, 0.65 * space / drawing.shown.height) : 1
 
     height: known ? drawing.height + 2 * Theme.paddingLarge : Theme.itemSizeLarge
     _backgroundColor: "transparent"
@@ -26,7 +26,6 @@ BackgroundItem {
         map: app.map
         factor: card.factor
         labels: false
-        resolution: 1024
     }
     Label {
         visible: !card.known

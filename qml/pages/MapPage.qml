@@ -8,8 +8,8 @@ Page {
     // two fingers must not leave the page
     backNavigation: !pinchArea.pinch.active
 
-    readonly property var map: app.map
-    readonly property bool known: map.width !== undefined
+    readonly property var map: drawing.shown
+    readonly property bool known: drawing.known
 
     Component.onCompleted: app.loadMap()
 
@@ -76,7 +76,7 @@ Page {
 
             MapDrawing {
                 id: drawing
-                map: page.map
+                map: app.map
                 factor: view.factor
                 x: Math.max(0, (view.contentWidth - width) / 2)
                 y: Math.max(0, (view.contentHeight - height) / 2)

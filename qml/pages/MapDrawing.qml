@@ -9,49 +9,30 @@ Item {
     property var map: ({})              // see core.models.RobotMap
     property real factor: 1             // screen pixels per map pixel
     property bool labels: true          // show the names of the rooms
-    property int resolution: 2048       // of the way, in pixels of the longer side
-    readonly property bool known: map.width !== undefined
+    readonly property bool known: shown.width !== undefined
 
     visible: known
-    width: known ? map.width * factor : 0
-    height: known ? map.height * factor : 0
+    width: known ? shown.width * factor : 0
+    height: known ? shown.height * factor : 0
 
-    Image {
-        anchors.fill: parent
-        smooth: false
-        source: drawing.map.image || ""
+    // Pictures load in the background and an Image is empty meanwhile. So a new map is loaded
+    // into the hidden layer and shown when both of its pictures are complete.
+    onMapChanged: {
+        if (!map.image) { shown = ({}); front = null; return }
+        var layer = front === first ? second : first
+        layer.content = map
+        layer.showIfReady()
     }
+    Component.onCompleted: if (map.image) mapChanged()
 
-    Canvas {
-        id: way
-        // drawn once with a fixed size, then scaled with the map
-        readonly property real detail: drawing.known
-            ? Math.min(12, drawing.resolution / Math.max(drawing.map.width, drawing.map.height)) : 1
-        readonly property var tracks: drawing.map.tracks || []
-        width: drawing.known ? drawing.map.width * detail : 0
-        height: drawing.known ? drawing.map.height * detail : 0
-        transformOrigin: Item.TopLeft
-        scale: drawing.factor / detail
-        onTracksChanged: requestPaint()
-        onPaint: {
-            var ctx = getContext("2d")
-            ctx.reset()
-            ctx.strokeStyle = Theme.rgba(Theme.primaryColor, 0.7)
-            ctx.lineWidth = 0.5 * detail
-            ctx.lineJoin = "round"
-            ctx.beginPath()
-            for (var i = 0; i < tracks.length; i++) {
-                var points = tracks[i]
-                ctx.moveTo(points[0] * detail, points[1] * detail)
-                for (var j = 2; j < points.length; j += 2)
-                    ctx.lineTo(points[j] * detail, points[j + 1] * detail)
-            }
-            ctx.stroke()
-        }
-    }
+    property var shown: ({})            // the visible map, perhaps still the one before
+    property Item front: null           // its layer
+
+    MapLayer { id: first; drawing: drawing }
+    MapLayer { id: second; drawing: drawing }
 
     Repeater {
-        model: drawing.labels && drawing.map.rooms || []
+        model: drawing.labels && drawing.shown.rooms || []
         Label {
             x: modelData.x * drawing.factor - width / 2
             y: modelData.y * drawing.factor - height / 2
@@ -63,9 +44,9 @@ Item {
     }
 
     Rectangle {
-        visible: !!drawing.map.station
-        x: visible ? drawing.map.station.x * drawing.factor - width / 2 : 0
-        y: visible ? drawing.map.station.y * drawing.factor - height / 2 : 0
+        visible: !!drawing.shown.station
+        x: visible ? drawing.shown.station.x * drawing.factor - width / 2 : 0
+        y: visible ? drawing.shown.station.y * drawing.factor - height / 2 : 0
         width: Theme.iconSizeSmall * 1.3
         height: width
         radius: width / 4
@@ -80,9 +61,9 @@ Item {
         }
     }
     Rectangle {
-        visible: !!drawing.map.robot
-        x: visible ? drawing.map.robot.x * drawing.factor - width / 2 : 0
-        y: visible ? drawing.map.robot.y * drawing.factor - height / 2 : 0
+        visible: !!drawing.shown.robot
+        x: visible ? drawing.shown.robot.x * drawing.factor - width / 2 : 0
+        y: visible ? drawing.shown.robot.y * drawing.factor - height / 2 : 0
         width: Theme.iconSizeSmall * 0.6
         height: width
         radius: width / 2

@@ -265,7 +265,15 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    Do not use a `Canvas` or a single `Image` here: an `Image` is empty while it loads. Checked in
    the emulator frame by frame. On the phone the way of the last cleaning disappears 20 to 30 s
    after a new one has started (user, 2026-12-24), which fits `updateMap()`.
-   First impression on the phone: no gap. **Open:** the user keeps watching it.
+   After the return the map shows the robot in its station, the way stays visible until then
+   (user). First impression on the phone: no gap. **Open:** the user keeps watching it.
+20. Version 0.5.4 (user's wish, 2026-12-25): the map refreshes every 30 s during a cleaning, with
+   its own timer because the status may be read only every 60 s, and at once when the app becomes
+   visible again. `mapRequested = 0` means "with the next status": without a connection only the
+   status fails then, and the map does not run into its pause of ten minutes. Checked in the
+   emulator with the demo robot and a simulated change to the background. **Confirmed on the
+   phone** (2026-12-25): the log shows a map every 30 s and right after returning to the app, no
+   errors; pause, continue and locate worked. At the start of a cleaning maps have 0 lines.
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
@@ -275,12 +283,12 @@ during a cleaning the complete map contained the current way). Later: live updat
 they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.5.3 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.5.4 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |
 |---|---|---|
-| 2026-12-24 | The map is loaded only once a minute during a cleaning | Keeps the load on the cloud service low (user agrees). Each map makes the robot upload a file and needs three requests (request, address, file), besides the status every 15 to 60 s. The API is unofficial, its limits are unknown, and requests sometimes run into timeouts or code 80001. Being a bit behind the robot is accepted |
+| 2026-12-24 | The map is loaded only every 30 s during a cleaning (until 0.5.3 once a minute; changed by the user on 2026-12-25) | Limits the load on the cloud service. Each map makes the robot upload a file and needs three requests (request, address, file), besides the status every 15 to 60 s. The API is unofficial, its limits are unknown, and requests sometimes run into timeouts or code 80001. Being a bit behind the robot is accepted |
 | 2026-12-24 | AES in plain Python in the library, no `python3-cryptography` | The package 3.3.2 of Sailfish OS 5.1 cannot be loaded: `undefined symbol: FIPS_mode` with OpenSSL 3 (tested in the emulator). The key of the header is public, so nothing has to be protected |
 | 2026-12-24 | Request log can be switched on, off by default | User's wish, like Wattfish |
 | 2026-12-23 | Name Cleanfish | User's choice; no valid mark found in the EU or Germany (TMview), US marks cover other goods |

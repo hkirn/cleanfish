@@ -27,7 +27,7 @@ ApplicationWindow {
     property string mapTime: ""         // local time of the map
     property string mapError: ""
     property bool mapLoading: false
-    property double mapRequested: 0     // time in ms of the last request, 0 = never
+    property double mapRequested: 0     // time in ms of the last request, 0 = load it with the next status
     property string mapState: ""        // state of the robot at that time
     readonly property bool loggedIn: robot.id !== undefined
 
@@ -174,17 +174,17 @@ ApplicationWindow {
     }
 
     /**
-     * Load the map if the one on the main page may be outdated: at first, during a cleaning
-     * once a minute and after the state has changed. After a failure not for ten minutes.
-     * Not more often, to keep the load on the cloud low: each map needs an upload by the robot
-     * and three requests.
+     * Load the map if the one on the main page may be outdated: at first, when the app becomes
+     * visible again, during a cleaning every 30 seconds and after the state has changed. After a
+     * failure not for ten minutes. Not more often, to limit the load on the cloud: each map
+     * needs an upload by the robot and three requests.
      */
     function updateMap() {
         if (pendingCommand !== "" || !applicationActive) return
         var age = (Date.now() - mapRequested) / 1000
         var cleaning = (status.actions || []).indexOf("pause") >= 0
         if (mapRequested === 0 || (mapError !== "" ? age >= 600
-                : age >= 55 && (cleaning || status.state !== mapState))) loadMap()
+                : age >= 29 && (cleaning || status.state !== mapState))) loadMap()
     }
 
     /** Forget the map, it belongs to another robot. */
@@ -290,7 +290,21 @@ ApplicationWindow {
         onTriggered: app.refresh()
     }
 
-    onApplicationActiveChanged: if (applicationActive) refresh()
+    // The status can be read less often than the map
+    Timer {
+        interval: 5000
+        repeat: true
+        running: app.loggedIn && app.applicationActive && app.mapRequested > 0
+        onTriggered: app.updateMap()
+    }
+
+    onApplicationActiveChanged: {
+        if (!applicationActive) return
+        // The map follows the status: if there is no connection yet, only the status fails and
+        // is tried again soon
+        mapRequested = 0
+        refresh()
+    }
 
     Python {
         id: py
@@ -326,6 +340,8 @@ ApplicationWindow {
                 app.map = map
                 app.mapTime = Qt.formatTime(new Date(), "hh:mm:ss")
                 app.mapLoading = false
+                // requested before the app was in the background
+                if (app.mapRequested === 0) app.updateMap()
             })
             setHandler("commandDone", function(command) {
                 app.pendingSent = true

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.4 – 2026-12-25
+
+- The map refreshes every 30 seconds during a cleaning, before it was once a minute
+- The map refreshes at once when the app becomes visible again
+
 ## 0.5.3 – 2026-12-24
 
 - Fix: the way of the robot was missing for a moment after the map had been refreshed. Map and way

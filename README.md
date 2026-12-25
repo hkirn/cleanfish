@@ -49,11 +49,12 @@ It asks for the IP address and twice for the password of the developer mode.
 - **Clean the washboard:** The page *Maintenance* leads to a guide that sends the robot out of
   its station and back again.
 - **Map:** Tap the small map on the main page to enlarge it. Two fingers or a double tap zoom.
-  During a cleaning the map refreshes about once a minute, otherwise when the state changes or
-  with *Reload the map*. So the robot on the map is a bit behind the real one. This is on
-  purpose, to keep the load on the cloud low: for every map the robot uploads a file and the
-  app sends three requests, in addition to those for the status. Names and types of the rooms come from the Dreamehome app. Carpets, no-go zones
-  and furniture are not shown.
+  During a cleaning the map refreshes about every 30 seconds, otherwise when the state changes,
+  when you return to the app or with *Reload the map*. So the robot on the map is a bit behind
+  the real one. This is on purpose, to limit the load on the cloud: for every map the robot
+  uploads a file and the app sends three requests, in addition to those for the status. Names
+  and types of the rooms come from the Dreamehome app. Carpets, no-go zones and furniture are
+  not shown.
 - **Refresh:** The app refreshes while it is visible, every 15, 30 or 60 seconds. After a
   failed refresh it stops until you refresh or close the message.
 - **Settings:** There you can also switch on a few seconds to cancel before a new cleaning.

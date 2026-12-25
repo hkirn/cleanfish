@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.5 – 2026-12-25
+
+- The page *About* names the licenses directly, before they were only in its pulley menu
+- The original project dreame-vacuum by Tasshack has its own entry in the list of licenses
+
 ## 0.5.4 – 2026-12-25
 
 - The map refreshes every 30 seconds during a cleaning, before it was once a minute

@@ -5,7 +5,7 @@ Name:       cleanfish
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Status and control of Dreame robot vacuums
-Version:    0.5.4
+Version:    0.5.5
 Release:    1
 License:    MIT
 Source0:    %{name}-%{version}.tar.bz2
@@ -59,7 +59,13 @@ CLIENT="$SRC"/third_party/python-dreame-client
 CLIENT_VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' "$CLIENT"/src/dreame_client/__init__.py)
 python3 "$SRC"/tools/collect_licenses.py add "$VENDOR"/LICENSES \
     python-dreame-client "$CLIENT_VERSION" MIT https://github.com/hkirn/python-dreame-client \
-    "$CLIENT"/LICENSE "$CLIENT"/licenses/dreame-vacuum.LICENSE
+    "$CLIENT"/LICENSE
+# the original project, parts of it are in the library; own entry in the app
+ORIGINAL_VERSION=$(sed -n '1s/.* dreame-vacuum v\([0-9.]*[0-9]\)\.*$/\1/p' "$CLIENT"/src/dreame_client/codes.py)
+[ -n "$ORIGINAL_VERSION" ] || { echo "Version of dreame-vacuum not found" >&2; exit 1; }
+python3 "$SRC"/tools/collect_licenses.py add "$VENDOR"/LICENSES \
+    "dreame-vacuum (Tasshack)" "$ORIGINAL_VERSION" MIT https://github.com/Tasshack/dreame-vacuum \
+    "$CLIENT"/licenses/dreame-vacuum.LICENSE
 find %{buildroot}%{_datadir}/%{name}/python -type d \( -name SelfTest -o -name __pycache__ \) \
     -prune -exec rm -rf {} +
 

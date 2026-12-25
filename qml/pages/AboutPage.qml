@@ -1,20 +1,13 @@
 import QtQuick 2.6
 import Sailfish.Silica 1.0
 
-/* Versions and details of the robot. */
+/* Versions, details of the robot and licenses. */
 Page {
     allowedOrientations: Orientation.All
 
     SilicaFlickable {
         anchors.fill: parent
         contentHeight: column.height + Theme.paddingLarge
-
-        PullDownMenu {
-            MenuItem {
-                text: qsTr("Licenses")
-                onClicked: pageStack.push(Qt.resolvedUrl("LicensesPage.qml"))
-            }
-        }
 
         Column {
             id: column
@@ -40,6 +33,22 @@ Page {
             DetailItem { label: "Cleanfish"; value: app.versions.app || "–" }
             DetailItem { label: "python-dreame-client"; value: app.versions.library || "–" }
             DetailItem { label: "Python"; value: app.versions.python || "–" }
+
+            SectionHeader { text: qsTr("Licenses") }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
+                text: qsTr("Cleanfish is free software under the MIT license. The access to the " +
+                           "cloud is based on the project dreame-vacuum by Tasshack, also under " +
+                           "the MIT license.")
+            }
+            LinkItem {
+                text: qsTr("All licenses")
+                onClicked: pageStack.push(Qt.resolvedUrl("LicensesPage.qml"))
+            }
         }
         VerticalScrollDecorator { }
     }

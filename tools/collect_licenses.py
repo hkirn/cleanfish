@@ -88,7 +88,8 @@ def add(args: list[str]) -> int:
     if not paths or missing:
         print(f"ERROR: license files missing: {missing}", file=sys.stderr)
         return 1
-    write(pathlib.Path(out) / name.lower(),
+    # the folder without an addition like " (author)"
+    write(pathlib.Path(out) / name.lower().split(" ")[0],
           {"name": name, "version": version, "license": license_id, "url": url}, paths)
     return 0
 

@@ -274,6 +274,9 @@ GitHub: `hkirn/cleanfish`, private, created 2026-12-24.
    emulator with the demo robot and a simulated change to the background. **Confirmed on the
    phone** (2026-12-25): the log shows a map every 30 s and right after returning to the app, no
    errors; pause, continue and locate worked. At the start of a cleaning maps have 0 lines.
+21. Version 0.5.5 (user's wish, 2026-12-25): `AboutPage.qml` names the licenses directly and links
+   to the list; dreame-vacuum by Tasshack has its own entry, made by the spec from the library's
+   `licenses/`. **Confirmed by the user on the phone.**
 
 Known gap: continuing after pausing a *return* needs a different command than start,
 therefore pause is not offered while returning.
@@ -283,7 +286,7 @@ during a cleaning the complete map contained the current way). Later: live updat
 they need work in the library first.
 SailfishOS:Chum would need a public library repository.
 
-RPM of 0.5.4 for aarch64 was built on 2026-12-24 (`build-aarch64/RPMS`, not in git).
+RPM of 0.5.5 for aarch64 was built on 2026-12-25 (`build-aarch64/RPMS`, not in git).
 
 ## 7. Decisions
 | Date | Decision | Reason |

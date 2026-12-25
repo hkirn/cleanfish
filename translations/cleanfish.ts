@@ -31,6 +31,14 @@
         <source>Software</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Cleanfish is free software under the MIT license. The access to the cloud is based on the project dreame-vacuum by Tasshack, also under the MIT license.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All licenses</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CleanStationPage</name>

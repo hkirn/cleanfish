@@ -465,6 +465,12 @@ DE = {
         "Info",
     "Settings":
         "Einstellungen",
+    "Cleanfish is free software under the MIT license. The access to the cloud is based on the "
+    "project dreame-vacuum by Tasshack, also under the MIT license.":
+        "Cleanfish ist freie Software unter der MIT-Lizenz. Der Zugriff auf die Cloud beruht auf "
+        "dem Projekt dreame-vacuum von Tasshack, ebenfalls unter der MIT-Lizenz.",
+    "All licenses":
+        "Alle Lizenzen",
     "Licenses":
         "Lizenzen",
     "Refresh":

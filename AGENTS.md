@@ -148,6 +148,8 @@ error is still reported, other models and regions.
   its result if another robot was selected meanwhile.
 - After an interrupted washing of the mops, e.g. by an empty water tank, "Start" has to send
   `continue_washing` (`RobotStatus.continues`).
+- Sailjail hides `/usr/share/licenses` and everything else outside `/usr/share/cleanfish`. Files
+  the app reads have to be in its own folder; neither host tests nor the emulator test show this.
 - For new buttons use `ActionTile` or `CommandButton`, not Silica's `Button`.
 
 **Next:** history of the cleanings, more functions of the station, resetting the

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.7 – 2026-12-26
+
+- Fix: the list of licenses showed no text for Cleanfish itself
+
 ## 0.5.6 – 2026-12-26
 
 - The login page and the page *About* say that the app is used at your own risk

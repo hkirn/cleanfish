@@ -5,7 +5,7 @@ Name:       cleanfish
 %global __requires_exclude_from ^%{_datadir}/%{name}/.*$
 
 Summary:    Status and control of Dreame robot vacuums
-Version:    0.5.6
+Version:    0.5.7
 Release:    1
 License:    MIT
 Source0:    %{name}-%{version}.tar.bz2
@@ -53,6 +53,8 @@ SRC=%{_sourcedir}/..
 
 VENDOR=%{buildroot}%{_datadir}/%{name}/python/vendor
 install -Dm644 "$SRC"/LICENSE %{buildroot}%{_datadir}/licenses/%{name}/LICENSE
+# again for the page in the app, Sailjail hides the other one
+install -Dm644 "$SRC"/LICENSE %{buildroot}%{_datadir}/%{name}/LICENSE
 
 # license texts of the library, which does not come as wheel
 CLIENT="$SRC"/third_party/python-dreame-client

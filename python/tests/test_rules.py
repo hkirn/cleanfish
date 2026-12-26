@@ -65,6 +65,15 @@ class RulesTest(unittest.TestCase):
         spec = (ROOT / "rpm/cleanfish.spec").read_text()
         self.assertIn(f"Version:    {cleanfish.__version__}\n", spec)
 
+    def test_own_license_in_app_folder(self):
+        """The license of the app is packaged where Sailjail lets the app read it."""
+        from cleanfish import licenses
+
+        self.assertEqual(licenses._OWN, ROOT / "LICENSE")
+        self.assertTrue(licenses.all_licenses()[0]["text"])
+        spec = (ROOT / "rpm/cleanfish.spec").read_text()
+        self.assertIn("%{buildroot}%{_datadir}/%{name}/LICENSE\n", spec)
+
 
 if __name__ == "__main__":
     unittest.main()

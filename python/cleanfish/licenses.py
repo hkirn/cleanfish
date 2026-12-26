@@ -11,7 +11,8 @@ from pathlib import Path
 from cleanfish import __version__
 
 _ROOT = Path(__file__).resolve().parents[2]
-_OWN = (Path("/usr/share/licenses/cleanfish/LICENSE"), _ROOT / "LICENSE")
+# not /usr/share/licenses: Sailjail hides everything but the folder of the app
+_OWN = _ROOT / "LICENSE"
 _VENDOR = _ROOT / "python" / "vendor" / "LICENSES"
 
 
@@ -33,7 +34,7 @@ def all_licenses(folder: Path = _VENDOR) -> list[dict[str, str]]:
         folder: Folder with one subfolder per library.
     """
     own = {"name": "Cleanfish", "version": __version__, "license": "MIT", "url": "",
-           "text": _text([f for f in _OWN if f.is_file()][:1])}
+           "text": _text([_OWN] if _OWN.is_file() else [])}
     result = []
     for file in folder.glob("*/info.json"):
         info = json.loads(file.read_text(encoding="utf-8"))

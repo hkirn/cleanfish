@@ -39,6 +39,14 @@
         <source>All licenses</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Use at your own risk</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The app controls a real device. Make sure that nobody and nothing can be harmed before you start it from afar. Dreame can change or block the interface at any time. There is no warranty.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>CleanStationPage</name>
@@ -174,10 +182,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Use the account of the Dreamehome app.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>E-mail address or phone number</source>
         <translation type="unfinished"></translation>
     </message>
@@ -215,6 +219,14 @@
     </message>
     <message>
         <source>Logging in…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use the account of the Dreamehome app. The robot has to be set up there first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unofficial app, not affiliated with Dreame. Use at your own risk.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1299,10 +1311,6 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>There is no robot vacuum in this account.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>No connection to the server.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1344,6 +1352,10 @@
     </message>
     <message>
         <source>The robot sent no map. Please try again in a moment.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>There is no robot vacuum in this account. Set it up in the Dreamehome app first and check the region.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

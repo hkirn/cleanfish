@@ -252,7 +252,8 @@ ApplicationWindow {
                                             "after closing the app.")
                                      : qsTr("The saved login could not be deleted. The app does not " +
                                             "use it any more.")
-        case "no_robot":      return qsTr("There is no robot vacuum in this account.")
+        case "no_robot":      return qsTr("There is no robot vacuum in this account. Set it up in " +
+                                            "the Dreamehome app first and check the region.")
         case "no_map":        return qsTr("The robot sent no map. Please try again in a moment.")
         case "no_connection": return qsTr("No connection to the server.")
         case "rate_limited":  return qsTr("Too many requests. Please wait a while.")

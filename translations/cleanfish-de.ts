@@ -39,6 +39,14 @@
         <source>All licenses</source>
         <translation>Alle Lizenzen</translation>
     </message>
+    <message>
+        <source>Use at your own risk</source>
+        <translation>Nutzung auf eigene Gefahr</translation>
+    </message>
+    <message>
+        <source>The app controls a real device. Make sure that nobody and nothing can be harmed before you start it from afar. Dreame can change or block the interface at any time. There is no warranty.</source>
+        <translation>Die App steuert ein echtes Gerät. Achte darauf, dass niemand und nichts zu Schaden kommen kann, bevor du es aus der Ferne startest. Dreame kann die Schnittstelle jederzeit ändern oder sperren. Es gibt keine Gewährleistung.</translation>
+    </message>
 </context>
 <context>
     <name>CleanStationPage</name>
@@ -174,10 +182,6 @@
         <translation>Gespeicherte Anmeldung verwenden</translation>
     </message>
     <message>
-        <source>Use the account of the Dreamehome app.</source>
-        <translation>Verwende das Konto der Dreamehome-App.</translation>
-    </message>
-    <message>
         <source>E-mail address or phone number</source>
         <translation>E-Mail-Adresse oder Telefonnummer</translation>
     </message>
@@ -216,6 +220,14 @@
     <message>
         <source>Logging in…</source>
         <translation>Anmelden …</translation>
+    </message>
+    <message>
+        <source>Use the account of the Dreamehome app. The robot has to be set up there first.</source>
+        <translation>Verwende das Konto der Dreamehome-App. Der Roboter muss dort zuerst eingerichtet sein.</translation>
+    </message>
+    <message>
+        <source>Unofficial app, not affiliated with Dreame. Use at your own risk.</source>
+        <translation>Inoffizielle App, nicht mit Dreame verbunden. Nutzung auf eigene Gefahr.</translation>
     </message>
 </context>
 <context>
@@ -1299,10 +1311,6 @@
         <translation>Die gespeicherte Anmeldung konnte nicht gelöscht werden. Die App verwendet sie nicht mehr.</translation>
     </message>
     <message>
-        <source>There is no robot vacuum in this account.</source>
-        <translation>In diesem Konto gibt es keinen Saugroboter.</translation>
-    </message>
-    <message>
         <source>No connection to the server.</source>
         <translation>Keine Verbindung zum Server.</translation>
     </message>
@@ -1345,6 +1353,10 @@
     <message>
         <source>The robot sent no map. Please try again in a moment.</source>
         <translation>Der Roboter hat keine Karte geschickt. Bitte versuche es gleich noch einmal.</translation>
+    </message>
+    <message>
+        <source>There is no robot vacuum in this account. Set it up in the Dreamehome app first and check the region.</source>
+        <translation>In diesem Konto gibt es keinen Saugroboter. Richte ihn zuerst in der Dreamehome-App ein und prüfe die Region.</translation>
     </message>
 </context>
 </TS>

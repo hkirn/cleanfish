@@ -4,7 +4,12 @@
 
 Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden.
 
-**Version 0.4.3**, siehe [Changelog](CHANGELOG.md) (englisch).
+> **Nutzung auf eigene Gefahr.** Cleanfish verwendet eine inoffizielle Schnittstelle, die Dreame
+> jederzeit ändern oder sperren kann. Die App steuert ein echtes Gerät: Achte darauf, dass
+> niemand und nichts zu Schaden kommen kann, bevor du es aus der Ferne startest. Es gibt keine
+> Gewährleistung, siehe [Lizenz](LICENSE).
+
+Was ist neu: [Changelog](CHANGELOG.md) (englisch).
 
 ## Funktionen
 - Status mit Akku, Fläche, Dauer, Modus, Saugstufe, Wischfeuchte, Mopp-Station, Fehlern und Hinweisen
@@ -26,7 +31,14 @@ Noch nicht möglich: einzelne Räume reinigen, Zeitpläne.
 - Ein Roboter in der **Dreamehome**-App und die E-Mail-Adresse oder Telefonnummer samt
   Passwort dieses Kontos. Getestet mit einem Dreame L10s Ultra Gen 2 in der Region Europa;
   andere Modelle sind nicht getestet. Sie zeigen womöglich falsche Werte oder lehnen Befehle
-  ab, und bei manchen lässt sich der Modus nicht wählen.
+  ab, und bei manchen lässt sich der Modus nicht wählen. [Rückmeldungen](#probleme-melden) zu
+  anderen Modellen sind willkommen.
+- Ein über Google oder Apple angelegtes Konto braucht eventuell erst ein Passwort. Lege es in
+  der Dreamehome-App fest.
+- **Richte den Roboter zuerst mit der originalen Dreamehome-App ein:** Verbinde ihn dort mit dem
+  WLAN und füge ihn deinem Konto hinzu. Cleanfish kann das nicht, es zeigt nur Roboter, die
+  schon im Konto sind. Die Dreamehome-App brauchst du auch für ein neues WLAN,
+  Firmware-Updates und die Namen der Räume.
 - Eine Internetverbindung. Die App spricht mit der Cloud, nicht direkt mit dem Roboter.
 
 ## Installation
@@ -42,10 +54,10 @@ Entwicklermodus.
 - **Tasten:** Aktiv sind nur Befehle, die zum aktuellen Zustand passen. *Start* reinigt die
   ganze Wohnung mit den aktuellen Einstellungen des Roboters. Während die Station die Mopps
   wäscht, geht nur *Orten*.
-- **Modus, Saugstufe und Wischfeuchte:** Tippe auf die Kachel, um für die nächste Reinigung einen anderen
-  Wert zu wählen. Das geht nur, solange der Roboter weder reinigt noch pausiert. Sind in der
-  Dreamehome-App CleanGenius oder Einstellungen pro Raum aktiv, übergeht der Roboter sie;
-  die App weist dann darauf hin. Eine gewählte Saugstufe schaltet die maximale Saugkraft aus.
+- **Modus, Saugstufe und Wischfeuchte:** Tippe auf die Kachel, um für die nächste Reinigung
+  einen anderen Wert zu wählen. Das geht nur, solange der Roboter weder reinigt noch pausiert.
+  Sind in der Dreamehome-App CleanGenius oder Einstellungen pro Raum aktiv, übergeht der
+  Roboter sie; die App weist dann darauf hin. Eine gewählte Saugstufe schaltet die maximale Saugkraft aus.
 - **Hinweise:** Erinnerungen des Roboters sind keine Fehler. *Erledigt* bestätigt sie.
 - **Waschplatte reinigen:** Die Seite *Wartung* führt zu einer Anleitung, die den Roboter aus
   der Station und wieder zurück schickt.
@@ -53,12 +65,11 @@ Entwicklermodus.
   oder doppeltes Tippen vergrößern. Während einer Reinigung aktualisiert sich die Karte etwa
   alle 30 Sekunden, sonst bei einem neuen Zustand, bei der Rückkehr in die App oder mit
   *Karte neu laden*. Der Roboter auf der Karte hinkt dem echten also etwas hinterher. Das ist
-  Absicht, um die Cloud nicht zu sehr zu belasten: Für jede Karte lädt der Roboter eine Datei hoch, und die App stellt drei Anfragen,
-  zusätzlich zu denen für den Status. Namen und Typen der Räume kommen aus der
-  Dreamehome-App. Teppiche, Sperrzonen und Möbel werden nicht gezeigt.
+  Absicht, um die Cloud nicht zu sehr zu belasten: Für jede Karte lädt der Roboter eine Datei
+  hoch, und die App stellt drei Anfragen, zusätzlich zu denen für den Status. Namen und Typen
+  der Räume kommen aus der Dreamehome-App. Teppiche, Sperrzonen und Möbel werden nicht gezeigt.
 - **Aktualisieren:** Solange die App sichtbar ist, aktualisiert sie alle 15, 30 oder 60
-  Sekunden. Schlägt das fehl, macht sie erst weiter, wenn du selbst aktualisierst oder die
-  Meldung schließt.
+  Sekunden. Schlägt das fehl, versucht sie es einmal pro Minute wieder, bis es klappt.
 - **Einstellungen:** Dort kannst du auch einige Sekunden Bedenkzeit vor einer neuen Reinigung
   einschalten.
 - **Cover:** Es kann pausieren und fortsetzen, aber nie eine neue Reinigung starten.
@@ -75,16 +86,31 @@ Entwicklermodus.
 - Die App verbindet sich nur mit den Servern der Dreamehome-Cloud.
 - Sind Anfragen langsam oder schlagen fehl, schreibt *Einstellungen → Anfragen
   protokollieren* ein Protokoll. Es enthält Zeit, Name, Dauer und Ergebniscodes jeder
-  Anfrage und den Zustand des Roboters, aber keine Anmeldedaten, keine Namen und keine Antworten des Servers. Es bleibt
-  auf dem Telefon, bis du es kopierst oder löschst.
+  Anfrage und den Zustand des Roboters, aber keine Anmeldedaten, keine Namen und keine
+  Antworten des Servers. Es bleibt auf dem Telefon, bis du es kopierst oder löschst.
 
 ## Probleme
 - **„Die Anmeldung ist abgelaufen“:** Melde dich mit deinem Passwort neu an.
+- **„In diesem Konto gibt es keinen Saugroboter“:** Richte den Roboter zuerst in der
+  Dreamehome-App ein und melde dich mit demselben Konto und derselben Region an.
 - **„Es ist unklar, ob der Befehl beim Roboter angekommen ist“:** Die App wiederholt einen
   Befehl nie von selbst. Sieh nach dem Roboter, bevor du es noch einmal versuchst.
 - **Leere Seite oder graues *Anmelden*:** Starte die App über SSH auf dem Telefon mit
   `sailfish-qml cleanfish`, dann siehst du die Fehlermeldungen.
 - Auf dem Rückweg zur Station bietet die App keine Pause an, nur *Stopp*.
+
+## Probleme melden
+Bitte lege ein [Issue](https://github.com/hkirn/cleanfish/issues) an. Hilfreich sind:
+- Modell und Firmware des Roboters und die Version von Cleanfish, alles auf der Seite *Info*
+- die Version von Sailfish OS und die Region des Kontos
+- was du getan hast, was du erwartet hast und was die Dreamehome-App anzeigt
+- das Protokoll der Anfragen, falls du es eingeschaltet hattest
+
+**Veröffentliche keine** Passwörter, Tokens und auch nicht deine Karte, sie ist der Grundriss
+deiner Wohnung. Mache Bildschirmfotos mit einem Demo-Roboter oder verdecke die Karte und den
+Namen des Roboters.
+
+Auch Rückmeldungen zu Robotern, die funktionieren, helfen. Bisher ist nur ein Modell getestet.
 
 ## Aufbau
 | Pfad | Inhalt |
@@ -112,6 +138,17 @@ Bauen und installieren mit dem Sailfish-SDK:
     sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
     ../deploy.sh
 
-## Lizenz
+## Entstehung
+Den Code hat überwiegend Claude geschrieben, ein KI-Modell von Anthropic. Der Entwickler hat
+ihn auf einem Telefon mit einem echten Roboter getestet.
+
+## Lizenz und Dank
 MIT, siehe [LICENSE](LICENSE). Die Lizenzen der mitgelieferten Pakete liegen in
 `python/vendor/LICENSES` und in der Bibliothek.
+
+Der Zugriff auf die Cloud beruht auf
+[dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) von Tasshack (MIT). Danke für die
+Arbeit, die darin steckt!
+
+„Dreame“ und „Dreamehome“ sind Namen ihrer jeweiligen Inhaber und werden nur verwendet, um zu
+beschreiben, womit diese App arbeitet.

@@ -401,8 +401,8 @@ DE = {
         "Anmeldung fehlgeschlagen. Bitte prüfe Zugangsdaten und Region. Versuche es nicht zu oft, sonst sperrt der Server womöglich das Konto.",
     "The login has expired. Please log in again.":
         "Die Anmeldung ist abgelaufen. Bitte melde dich neu an.",
-    "There is no robot vacuum in this account.":
-        "In diesem Konto gibt es keinen Saugroboter.",
+    "There is no robot vacuum in this account. Set it up in the Dreamehome app first and check the region.":
+        "In diesem Konto gibt es keinen Saugroboter. Richte ihn zuerst in der Dreamehome-App ein und prüfe die Region.",
     "No connection to the server.":
         "Keine Verbindung zum Server.",
     "Too many requests. Please wait a while.":
@@ -441,8 +441,14 @@ DE = {
         "Anmelden",
     "Log out":
         "Abmelden",
-    "Use the account of the Dreamehome app.":
-        "Verwende das Konto der Dreamehome-App.",
+    "Use the account of the Dreamehome app. The robot has to be set up there first.":
+        "Verwende das Konto der Dreamehome-App. Der Roboter muss dort zuerst eingerichtet sein.",
+    "Unofficial app, not affiliated with Dreame. Use at your own risk.":
+        "Inoffizielle App, nicht mit Dreame verbunden. Nutzung auf eigene Gefahr.",
+    "Use at your own risk":
+        "Nutzung auf eigene Gefahr",
+    "The app controls a real device. Make sure that nobody and nothing can be harmed before you start it from afar. Dreame can change or block the interface at any time. There is no warranty.":
+        "Die App steuert ein echtes Gerät. Achte darauf, dass niemand und nichts zu Schaden kommen kann, bevor du es aus der Ferne startest. Dreame kann die Schnittstelle jederzeit ändern oder sperren. Es gibt keine Gewährleistung.",
     "E-mail address or phone number":
         "E-Mail-Adresse oder Telefonnummer",
     "Region":

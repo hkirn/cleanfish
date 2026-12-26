@@ -24,6 +24,17 @@ Page {
                 text: qsTr("Unofficial app for robot vacuums of the Dreamehome cloud, not " +
                            "affiliated with Dreame.")
             }
+            SectionHeader { text: qsTr("Use at your own risk") }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
+                text: qsTr("The app controls a real device. Make sure that nobody and nothing can " +
+                           "be harmed before you start it from afar. Dreame can change or block " +
+                           "the interface at any time. There is no warranty.")
+            }
 
             SectionHeader { text: qsTr("Robot") }
             DetailItem { label: qsTr("Model"); value: app.robot.model || "–" }

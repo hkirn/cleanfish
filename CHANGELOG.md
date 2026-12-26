@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.6 – 2026-12-26
+
+- The login page and the page *About* say that the app is used at your own risk
+- The app says that the robot has to be set up in the Dreamehome app first, on the login page and
+  if the account contains no robot
+
 ## 0.5.5 – 2026-12-25
 
 - The page *About* names the licenses directly, before they were only in its pulley menu

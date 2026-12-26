@@ -61,7 +61,16 @@ Page {
                 wrapMode: Text.Wrap
                 font.pixelSize: Theme.fontSizeSmall
                 color: Theme.highlightColor
-                text: qsTr("Use the account of the Dreamehome app.")
+                text: qsTr("Use the account of the Dreamehome app. The robot has to be set up " +
+                           "there first.")
+            }
+            Label {
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * x
+                wrapMode: Text.Wrap
+                font.pixelSize: Theme.fontSizeSmall
+                color: Theme.highlightColor
+                text: qsTr("Unofficial app, not affiliated with Dreame. Use at your own risk.")
             }
 
             TextField {

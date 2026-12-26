@@ -4,7 +4,11 @@
 
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 
-**Version 0.4.3**, see the [changelog](CHANGELOG.md).
+> **Use at your own risk.** Cleanfish uses an unofficial interface that Dreame can change or
+> block at any time. The app controls a real device: make sure that nobody and nothing can be
+> harmed before you start it from afar. There is no warranty, see the [license](LICENSE).
+
+What is new: [changelog](CHANGELOG.md).
 
 ## Features
 - Status with battery, area, duration, mode, suction, mop humidity, mop station, errors and notes
@@ -26,7 +30,13 @@ Not possible yet: cleaning single rooms, schedules.
 - A robot in the **Dreamehome** app and the e-mail address or phone number and password
   of that account. Tested with a Dreame L10s Ultra Gen 2 in the region Europe; other
   models are not tested. They may show wrong values or refuse commands; on some, the mode
-  cannot be chosen.
+  cannot be chosen. [Reports](#reporting-problems) about other models are welcome.
+- An account that was created with Google or Apple may need a password first. Set it in the
+  Dreamehome app.
+- **Set up the robot with the original Dreamehome app first:** connect it to the Wi-Fi and add
+  it to your account there. Cleanfish cannot do this, it only shows robots that are already in
+  the account. The Dreamehome app is also needed for a new Wi-Fi, firmware updates and the names
+  of the rooms.
 - An internet connection. The app talks to the cloud, not directly to the robot.
 
 ## Installation
@@ -41,9 +51,10 @@ It asks for the IP address and twice for the password of the developer mode.
 - **Buttons:** Only commands that fit the current state are active. *Start* cleans the whole
   home with the current settings of the robot. While the station washes the mops, only
   *Locate* is possible.
-- **Mode, suction and mop humidity:** Tap the tile to choose another value for the next cleaning. This is
-  only possible while the robot is neither cleaning nor paused. While CleanGenius or settings
-  per room are on in the Dreamehome app, the robot ignores them; the app then tells you so.
+- **Mode, suction and mop humidity:** Tap the tile to choose another value for the next
+  cleaning. This is only possible while the robot is neither cleaning nor paused. While
+  CleanGenius or settings per room are on in the Dreamehome app, the robot ignores them; the
+  app then tells you so.
   Choosing a suction level switches off the maximum suction.
 - **Notes:** Reminders of the robot are no errors. *Done* confirms them.
 - **Clean the washboard:** The page *Maintenance* leads to a guide that sends the robot out of
@@ -56,7 +67,7 @@ It asks for the IP address and twice for the password of the developer mode.
   and types of the rooms come from the Dreamehome app. Carpets, no-go zones and furniture are
   not shown.
 - **Refresh:** The app refreshes while it is visible, every 15, 30 or 60 seconds. After a
-  failed refresh it stops until you refresh or close the message.
+  failed refresh it tries again once a minute until it works.
 - **Settings:** There you can also switch on a few seconds to cancel before a new cleaning.
 - **Cover:** It can pause and continue, but never start a new cleaning.
 
@@ -71,16 +82,31 @@ It asks for the IP address and twice for the password of the developer mode.
   of the robot chosen last, but no login data.
 - The app only connects to the servers of the Dreamehome cloud.
 - If requests are slow or fail, *Settings → Record requests* writes a log. It contains the
-  time, name, duration and result codes of every request and the state of the robot, but no login data, no names and
-  no answers of the server. It stays on the phone until you copy or delete it.
+  time, name, duration and result codes of every request and the state of the robot, but no
+  login data, no names and no answers of the server. It stays on the phone until you copy or
+  delete it.
 
 ## Problems
 - **"The login has expired":** Log in again with your password.
+- **"There is no robot vacuum in this account":** Set up the robot in the Dreamehome app first
+  and log in with the same account and region.
 - **"It is unclear whether the robot received the command":** The app never repeats a
   command by itself. Look at the robot before you try again.
 - **Empty page or grey *Log in*:** Start the app over SSH on the phone with
   `sailfish-qml cleanfish` to see the error messages.
 - While the robot returns to the station the app offers no pause, only *Stop*.
+
+## Reporting problems
+Please open an [issue](https://github.com/hkirn/cleanfish/issues). Helpful are:
+- model and firmware of the robot and the version of Cleanfish, all on the page *About*
+- the version of Sailfish OS and the region of the account
+- what you did, what you expected and what the Dreamehome app shows
+- the log of the requests, if you had switched it on
+
+**Do not publish** passwords, tokens or your map, it is the floor plan of your home. Take
+screenshots with a demo robot, or hide the map and the name of the robot.
+
+Reports about robots that work are useful too, so far only one model is tested.
 
 ## Structure
 | Path | Content |
@@ -108,6 +134,17 @@ Build and install with the Sailfish SDK:
     sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
     ../deploy.sh
 
-## License
+## How it was made
+The code was mostly written by Claude, an AI model by Anthropic. The developer tested it on a
+phone with a real robot.
+
+## License and credits
 MIT, see [LICENSE](LICENSE). The licenses of the bundled packages are in
 `python/vendor/LICENSES` and in the library.
+
+The access to the cloud is based on
+[dreame-vacuum](https://github.com/Tasshack/dreame-vacuum) by Tasshack (MIT). Thanks for the
+work behind it!
+
+"Dreame" and "Dreamehome" are names of their respective owners and are only used to describe
+what this app works with.

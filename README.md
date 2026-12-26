@@ -46,9 +46,17 @@ Not possible yet: cleaning single rooms, schedules.
 - An internet connection. The app talks to the cloud, not directly to the robot.
 
 ## Installation
-There is no ready-made package yet, [build](#development) it with the Sailfish SDK. Then
-switch on the developer mode and the remote connection on the phone and run `./deploy.sh`.
-It asks for the IP address and twice for the password of the developer mode.
+1. On the phone, allow *Settings → Untrusted software*.
+2. Download the file `cleanfish-….aarch64.rpm` from the
+   [releases](https://github.com/hkirn/cleanfish/releases) in the browser of the phone.
+3. Tap the file in *Settings → Transfers* or in a file manager and confirm the installation.
+
+Or with the developer mode in the terminal of the phone, in the folder of the file:
+
+    devel-su pkcon install-local cleanfish-*.aarch64.rpm
+
+Install a newer version the same way, the login and the settings are kept. The app does not look
+for updates itself. You can also [build](#development) the package yourself.
 
 ## Usage
 - **Log in:** Enter the account of the Dreamehome app and choose its region. Do not try a
@@ -139,6 +147,9 @@ Build and install with the Sailfish SDK:
     mkdir -p build-aarch64 && cd build-aarch64
     sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
     ../deploy.sh
+
+`deploy.sh` needs the developer mode and the remote connection of the phone. It asks for the IP
+address and twice for the password of the developer mode.
 
 ## How it was made
 The code was mostly written by Claude, an AI model by Anthropic. The developer tested it on a

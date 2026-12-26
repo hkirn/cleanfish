@@ -123,6 +123,14 @@ tools/vendor.sh                    # downloads the pinned Python packages again
   a copy with a fake cloud. Screenshots: `grabToImage()` in the copy; the display must be on
   (D-Bus call `com.nokia.mce.request.req_display_state_on`). This does not test Sailjail.
 
+**Publishing**
+- First as RPM in the GitHub releases, tag `vX.Y.Z` on the commit with that version.
+- SailfishOS:Chum is prepared, not submitted. Its data is the last paragraph of `%description`,
+  only with `%_chum`: valid YAML without empty lines. `AIRating: V` = mostly written by AI.
+- Chum's service `tar_git` packs the tag with all submodules, also the nested dreame-vacuum
+  (archive of about 22 MB), but without `rpm/`. So the spec uses `$SRC`. The version comes from
+  the tag. Both repositories have to be public first.
+
 ## 6. State and next steps
 Tested on a Jolla Phone (Sailfish OS 5.2, aarch64) with a Dreame L10s Ultra Gen 2
 (`dreame.vacuum.r2469x`, region `eu`): login and its renewal, Sailfish Secrets, status, all

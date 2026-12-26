@@ -8,6 +8,7 @@ Summary:    Status and control of Dreame robot vacuums
 Version:    0.5.7
 Release:    1
 License:    MIT
+URL:        https://github.com/hkirn/cleanfish
 Source0:    %{name}-%{version}.tar.bz2
 Requires:   sailfishsilica-qt5 >= 0.10.9
 Requires:   libsailfishapp-launcher
@@ -27,10 +28,35 @@ BuildRequires:  desktop-file-utils
 BuildRequires:  python3-base
 BuildRequires:  make
 
+# The last paragraph of the description is metadata for the SailfishOS:Chum store:
+# https://github.com/sailfishos-chum/main/blob/main/Metadata.md (no empty lines)
 %description
 Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
-Shows status and consumables, sets cleaning mode and suction, starts, pauses and stops the cleaning, sends the robot to
-its station and locates it. Demo robots allow a try without an account.
+Use at your own risk. Shows the status, a map and the remaining life of the parts,
+starts, pauses and stops the cleaning, sets mode, suction and mop humidity. Set up
+the robot in the Dreamehome app first. Tested with a Dreame L10s Ultra Gen 2, other
+models may not work. Demo robots allow a try without an account.
+
+%if 0%{?_chum}
+Title: Cleanfish
+Type: desktop-application
+DeveloperName: Holger Kirn
+Categories:
+ - Utility
+AIRating: V
+AINote: Code written by Claude, tested by the developer on a phone and a real robot
+Custom:
+  Repo: https://github.com/hkirn/cleanfish
+PackageIcon: https://github.com/hkirn/cleanfish/raw/master/icons/172x172/cleanfish.png
+Screenshots:
+ - https://github.com/hkirn/cleanfish/raw/master/screenshots/main.jpg
+ - https://github.com/hkirn/cleanfish/raw/master/screenshots/map.jpg
+ - https://github.com/hkirn/cleanfish/raw/master/screenshots/maintenance.jpg
+Links:
+  Homepage: https://github.com/hkirn/cleanfish
+  Help: https://github.com/hkirn/cleanfish#readme
+  Bugtracker: https://github.com/hkirn/cleanfish/issues
+%endif
 
 %prep
 %setup -q -n %{name}-%{version}

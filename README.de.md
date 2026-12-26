@@ -48,10 +48,18 @@ Noch nicht möglich: einzelne Räume reinigen, Zeitpläne.
 - Eine Internetverbindung. Die App spricht mit der Cloud, nicht direkt mit dem Roboter.
 
 ## Installation
-Ein fertiges Paket gibt es noch nicht, du [baust](#entwicklung) es mit dem Sailfish-SDK.
-Schalte danach am Telefon den Entwicklermodus und die Fernverbindung ein und starte
-`./deploy.sh`. Das Skript fragt nach der IP-Adresse und zweimal nach dem Passwort des
-Entwicklermodus.
+1. Erlaube am Telefon *Einstellungen → Nicht vertrauenswürdige Software*.
+2. Lade die Datei `cleanfish-….aarch64.rpm` von den
+   [Releases](https://github.com/hkirn/cleanfish/releases) im Browser des Telefons herunter.
+3. Tippe die Datei unter *Einstellungen → Übertragungen* oder in einem Dateimanager an und
+   bestätige die Installation.
+
+Oder mit dem Entwicklermodus im Terminal des Telefons, im Ordner der Datei:
+
+    devel-su pkcon install-local cleanfish-*.aarch64.rpm
+
+Eine neuere Version installierst du genauso, Anmeldung und Einstellungen bleiben erhalten. Die App
+sucht nicht selbst nach Updates. Du kannst das Paket auch selbst [bauen](#entwicklung).
 
 ## Bedienung
 - **Anmelden:** Gib das Konto der Dreamehome-App ein und wähle dessen Region. Versuche ein
@@ -143,6 +151,9 @@ Bauen und installieren mit dem Sailfish-SDK:
     mkdir -p build-aarch64 && cd build-aarch64
     sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
     ../deploy.sh
+
+`deploy.sh` braucht den Entwicklermodus und die Fernverbindung des Telefons. Es fragt nach der
+IP-Adresse und zweimal nach dem Passwort des Entwicklermodus.
 
 ## Entstehung
 Den Code hat überwiegend Claude geschrieben, ein KI-Modell von Anthropic. Der Entwickler hat

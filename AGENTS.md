@@ -15,7 +15,8 @@ update [State](#6-state-and-next-steps) and [Decisions](#7-decisions) with your 
   real robot.
 - Never ask for passwords, print or log them or tokens.
 - Never put personal data (e-mail, robot name, device id, MAC, maps) into files, logs or
-  screenshots of the repository.
+  screenshots of the repository. Exception: the pictures in `screenshots/`, chosen and approved
+  by the maintainer.
 - Document every function including its parameters: Python docstrings with `Args:`,
   `Returns:`, `Raises:`; QML/JS with `/** @param … @returns … */`.
 

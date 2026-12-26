@@ -9,6 +9,12 @@ Inoffizielle Sailfish-OS-App für Dreame-Saugroboter, nicht mit Dreame verbunden
 > niemand und nichts zu Schaden kommen kann, bevor du es aus der Ferne startest. Es gibt keine
 > Gewährleistung, siehe [Lizenz](LICENSE).
 
+<p>
+  <img src="screenshots/main.jpg" width="30%" alt="Hauptseite während einer Reinigung">
+  <img src="screenshots/map.jpg" width="30%" alt="Karte mit den Namen der Räume">
+  <img src="screenshots/maintenance.jpg" width="30%" alt="Wartung">
+</p>
+
 Was ist neu: [Changelog](CHANGELOG.md) (englisch).
 
 ## Funktionen

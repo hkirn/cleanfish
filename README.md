@@ -8,6 +8,12 @@ Unofficial Sailfish OS app for Dreame robot vacuums, not affiliated with Dreame.
 > block at any time. The app controls a real device: make sure that nobody and nothing can be
 > harmed before you start it from afar. There is no warranty, see the [license](LICENSE).
 
+<p>
+  <img src="screenshots/main.jpg" width="30%" alt="Main page during a cleaning">
+  <img src="screenshots/map.jpg" width="30%" alt="Map with the names of the rooms">
+  <img src="screenshots/maintenance.jpg" width="30%" alt="Maintenance">
+</p>
+
 What is new: [changelog](CHANGELOG.md).
 
 ## Features

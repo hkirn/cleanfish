@@ -21,7 +21,9 @@ What is new: [changelog](CHANGELOG.md).
 - Start, pause, continue, stop, send to the station and locate
 - Choose cleaning mode, suction and mop humidity
 - Send the robot out of its station to clean the washboard, confirm the reminder for it
-- Remaining life of brushes, filter and sensors
+- Remaining life of brushes, filter and sensors, reset their counters
+- Let the station empty the dust box and wash or dry the mops
+- Choose how often the mops are washed during a cleaning
 - Map with rooms, station, robot and the way of the last cleaning
 - Several robots in one account
 - Cover with battery, state and pause or continue
@@ -73,6 +75,15 @@ for updates itself. You can also [build](#development) the package yourself.
 - **Notes:** Reminders of the robot are no errors. *Done* confirms them.
 - **Clean the washboard:** The page *Maintenance* leads to a guide that sends the robot out of
   its station and back again.
+- **Parts:** *Reset* on the page *Maintenance* sets a counter back to 100 %. Do this only after you
+  have replaced or cleaned the part, it cannot be undone. Not possible
+  during a cleaning.
+- **Station:** *Empty dust box*, *Wash mops* and *Dry mops* on the page *Maintenance* are possible
+  while the robot is in its station and has nothing to do. Emptying is loud. The app waits up to
+  20 seconds until the robot confirms that it has begun.
+- **Washing the mops:** On the page *Maintenance* you choose whether the robot washes them after an
+  area, a time or every room. This is not possible during a cleaning or with CleanGenius. For the
+  mop humidity *Wet* at most 20 m² or 20 minutes are allowed.
 - **Map:** Tap the small map on the main page to enlarge it. Two fingers or a double tap zoom.
   During a cleaning the map refreshes about every 30 seconds, otherwise when the state changes,
   when you return to the app or with *Reload the map*. So the robot on the map is a bit behind

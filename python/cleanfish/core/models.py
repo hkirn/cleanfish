@@ -20,6 +20,10 @@ class Command(str, Enum):
     CLEAR_WARNING = "clear_warning"     # confirm the current warning
 
 
+#: What the station can be told to do, see RobotProvider.station_tasks
+STATION_TASKS = ("empty", "wash", "dry", "stop_drying")
+
+
 @dataclass(frozen=True)
 class Robot:
     """A robot of the account.
@@ -60,7 +64,9 @@ class RobotStatus:
         suction: E.g. "standard" or "maximum".
         humidity: How wet the mops are, e.g. "moist"; None = unknown for this model.
         wetness: Exact value behind it if it is none of those the app sets.
-        choices: Setting ("mode", "suction" or "humidity") -> values that can be chosen now, see
+        washing: How often the mops are washed during a cleaning: "area:15" (every 15 m²),
+            "time:20" (every 20 min), "room" (after every room) or another name; None = unknown.
+        choices: Setting ("mode", "suction", "humidity" or "washing") -> values that can be chosen now, see
             RobotProvider.change. A setting that cannot be changed now is missing.
         overridden: What makes the robot ignore these settings: "cleangenius",
             "rooms" (settings per room) or None.
@@ -69,6 +75,8 @@ class RobotStatus:
         station: What the station does with the mops, e.g. "drying".
         can_clean_station: Whether the robot knows Command.CLEAN_STATION at all; actions
             tells whether it is possible now.
+        can_reset: Whether the counters of the parts can be set back now; not while the robot
+            works or is paused.
         consumables: Wearing part -> {"percent": rest in %, "hours": rest in h}.
     """
 
@@ -84,12 +92,14 @@ class RobotStatus:
     suction: str | None = None
     humidity: str | None = None
     wetness: int | None = None
+    washing: str | None = None
     choices: dict[str, tuple[str, ...]] = field(default_factory=dict)
     overridden: str | None = None
     cleaned_area: int | None = None
     cleaning_time: int | None = None
     station: str | None = None
     can_clean_station: bool = False
+    can_reset: bool = False
     consumables: dict[str, dict[str, int | None]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:

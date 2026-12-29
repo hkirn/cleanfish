@@ -89,6 +89,12 @@ class NotConfirmedError(RobotError):
     code = "not_confirmed"
 
 
+class NotStartedError(RobotError):
+    """A task of the station was sent, but the robot does not report that it has begun."""
+
+    code = "not_started"
+
+
 class NotArrivedError(RobotError):
     """Like NotConfirmedError, but the status read afterwards shows no effect."""
 

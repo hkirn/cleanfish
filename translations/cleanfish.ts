@@ -104,25 +104,6 @@
     </message>
 </context>
 <context>
-    <name>ConsumablesPage</name>
-    <message>
-        <source>%1 of operation left</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Maintenance</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Clean the washboard</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Possible while the robot is in its station and has nothing to do.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
     <name>LicenseTextPage</name>
     <message>
         <source>Open project website</source>
@@ -227,6 +208,81 @@
     </message>
     <message>
         <source>Unofficial app, not affiliated with Dreame. Use at your own risk.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>MaintenancePage</name>
+    <message>
+        <source>Maintenance</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 of operation left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Station</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mop station: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Empty dust box</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wash mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Dry mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop drying</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do. Emptying the dust box is loud.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean the washboard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wash the mops during a cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Wash the mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>CleanGenius is on in the Dreamehome app. The robot then decides itself when it washes the mops.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cannot be changed during a cleaning. Wet mops have to be washed more often.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1106,6 +1162,41 @@
         <source>Second bedroom</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Every %1 m²</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every %1 minutes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>After every room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatically</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ResetDialog</name>
+    <message>
+        <source>Reset</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Have you cleaned the sensors? Then the counter can start again at 100 %.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Have you replaced this part? Then the counter can start again at 100 %.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This cannot be undone.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>RobotsPage</name>
@@ -1347,15 +1438,19 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>The robot sent no map. Please try again in a moment.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <source>There is no robot vacuum in this account. Set it up in the Dreamehome app first and check the region.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For wet mops the robot has to wash them more often. Choose 20 or less on the page Maintenance.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The station does not report that it has begun. Please look at it before you try again.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

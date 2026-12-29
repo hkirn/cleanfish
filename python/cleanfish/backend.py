@@ -11,14 +11,15 @@ event            payload
 ``robot``        (dict of the selected robot)
 ``status``       (dict, see core.models.RobotStatus)
 ``map``          (dict, see core.models.RobotMap)
-``commandDone``  (str command or setting) the robot has confirmed it, or the status
+``station``      (list of what the station can do now, see core.models.STATION_TASKS)
+``commandDone``  (str command, setting, "station_" + task or "reset_" + part) the robot has confirmed it, or the status
                  shows that it was carried out although the answer was missing
 ``loggedOut``    ()
 ``account``      (dict username, region) of a saved login that has expired
 ``savedLogin``   (bool exists) whether a login is stored for the next start
 ``error``        (str code, str operation), codes see core.errors, or "internal";
                  operation: "login", "restore", "select", "refresh", "logout",
-                 "save", "map", a command or a setting ("mode", "suction", "humidity")
+                 "save", "map", "station" or like ``commandDone``
 ===============  ===========================================================
 
 The password only exists in memory. If the user wants to stay logged in, the
@@ -48,6 +49,7 @@ from cleanfish.core.errors import (
     NotConfirmedError,
     NotReleasedError,
     NotSavedError,
+    NotStartedError,
     RobotError,
 )
 from cleanfish.core.models import Command
@@ -400,6 +402,19 @@ class Backend:
             self._status = replace(self._status, consumables=parts)
             self._send("status", self._status.to_dict())
 
+    async def _read_station(self) -> None:
+        """Read and send what the station can do; failures are only logged."""
+        if self._provider is None:
+            return
+        try:
+            tasks = await self._provider.station_tasks(self._robot)
+        except LoginError:
+            raise
+        except RobotError as error:
+            requestlog.failure("station", f"{error.code}, not shown")
+            return
+        self._send("station", list(tasks))
+
     async def _read_map(self, wall: tuple[int, int, int]) -> None:
         """Read and send the map without blocking the other operations.
 
@@ -454,6 +469,8 @@ class Backend:
             delays: Remaining delays, see :meth:`_follow`; empty = the last try.
         """
         try:
+            if self._consumables_due == 0 and self._status:     # a counter was reset
+                await self._read_consumables()
             await self._read_status()
         except LoginError:
             raise
@@ -506,7 +523,76 @@ class Backend:
         await self._send_once(setting, lambda status: value in status.choices.get(setting, ()),
                               lambda: self._provider.change(self._robot, setting, value),
                               {"mode": {"cleaning_mode": value}, "suction": {"suction": value},
-                               "humidity": {"humidity": value, "wetness": None}}.get(setting))
+                               "humidity": {"humidity": value, "wetness": None},
+                               "washing": {"washing": value}}.get(setting))
+
+    async def _run_task(self, task: str) -> None:
+        """Let the station do something: check it, send it once and wait for its beginning.
+
+        Args:
+            task: Name from core.models.STATION_TASKS.
+
+        Raises:
+            NotAllowedError: It is not possible now; nothing was sent.
+            NotStartedError: The robot does not report that it has begun.
+        """
+        if self._provider is None:
+            return
+        tasks = await self._provider.station_tasks(self._robot)
+        if task not in tasks:
+            self._send("station", list(tasks))
+            raise NotAllowedError
+        self._status_time = float("-inf")
+        self._unclear = None
+        try:
+            try:
+                await self._provider.start_station_task(self._robot, task)
+            except NotConfirmedError:
+                pass        # what the robot reports now tells whether it got it
+            try:
+                started = await self._provider.wait_for_station_task(self._robot, task)
+            except LoginError:
+                raise
+            except RobotError:
+                started = False
+            if not started:
+                raise NotStartedError
+            self._send("commandDone", f"station_{task}")
+        finally:
+            self._follow(self.follow_up_delays)
+
+    async def _reset(self, part: str) -> None:
+        """Set the counter of a part back to 100 %, sent once.
+
+        Args:
+            part: Key of RobotStatus.consumables.
+
+        Raises:
+            NotAllowedError: The robot works or has no such counter; nothing was sent.
+        """
+        if self._provider is None:
+            return
+        if part not in self._consumables:
+            raise NotAllowedError
+        if (self._status is None or not self._status.can_reset
+                or time.monotonic() - self._status_time > self.status_max_age):
+            await self._read_status()
+        if not self._status.can_reset:
+            raise NotAllowedError
+        old = self._consumables[part]["percent"] or 0
+        self._unclear = None
+        try:
+            await self._provider.reset_consumable(self._robot, part)
+            self._send("commandDone", f"reset_{part}")
+        except NotConfirmedError:
+            self._unclear = (
+                f"reset_{part}",
+                lambda new: (new.consumables.get(part, {}).get("percent") or 0) > old,
+                time.monotonic() + self.follow_up_delays[0])
+            raise
+        finally:
+            self._consumables_due = 0.0     # read the counters with the next status
+            self._follow(self.follow_up_delays)
 
     async def _send_once(
         self,
@@ -629,6 +715,27 @@ class Backend:
             value: One of its values.
         """
         return self._submit(setting, self._change(setting, value))
+
+    def read_station(self) -> Future[None]:
+        """Read what the station can do; answers with ``station``, after a failure not at all."""
+        return self._submit("station", self._read_station())
+
+    def run_station_task(self, task: str) -> Future[None]:
+        """Let the station do something; answers with ``commandDone`` or ``error``, later
+        ``status``. This may take more than 20 s.
+
+        Args:
+            task: Name from core.models.STATION_TASKS.
+        """
+        return self._submit(f"station_{task}", self._run_task(task))
+
+    def reset_part(self, part: str) -> Future[None]:
+        """Set the counter of a part back; answers like :meth:`run_command`.
+
+        Args:
+            part: Key of RobotStatus.consumables.
+        """
+        return self._submit(f"reset_{part}", self._reset(part))
 
     def logout(self) -> Future[None]:
         """Forget the login; answers with ``loggedOut``."""
@@ -766,6 +873,29 @@ def change_setting(setting: str, value: str) -> None:
         value: One of its values.
     """
     _backend.change_setting(setting, value)
+
+
+def read_station() -> None:
+    """Call :meth:`Backend.read_station`."""
+    _backend.read_station()
+
+
+def run_station_task(task: str) -> None:
+    """Call :meth:`Backend.run_station_task`.
+
+    Args:
+        task: Name from core.models.STATION_TASKS.
+    """
+    _backend.run_station_task(task)
+
+
+def reset_part(part: str) -> None:
+    """Call :meth:`Backend.reset_part`.
+
+    Args:
+        part: Key of core.models.RobotStatus.consumables.
+    """
+    _backend.reset_part(part)
 
 
 def logout() -> None:

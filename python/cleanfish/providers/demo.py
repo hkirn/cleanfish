@@ -18,7 +18,9 @@ from .dreame import (
     allowed_actions,
     can_leave_for_cleaning,
     convert_map,
+    is_free,
     possible_choices,
+    washing_choices,
 )
 
 if TYPE_CHECKING:
@@ -30,6 +32,10 @@ SPEED = 20
 _CLEANING = {"sweeping": "sweeping", "mopping": "mopping",
              "sweeping_and_mopping": "sweeping_and_mopping",
              "mopping_after_sweeping": "sweeping"}
+#: Model whose choices for the washing of the mops the demo robots have
+_WASHING_MODEL = "dreame.vacuum.r2469x"
+#: Duration of emptying the dust box in simulated s
+_EMPTYING = 200
 #: State -> (duration in simulated s, next state)
 _NEXT = {"returning": (120, "washing"), "washing": (180, "drying"),
          "drying": (3600, "charging_completed"), "station_cleaning": (60, "idle")}
@@ -79,7 +85,12 @@ class _DemoRobot:
         """
         self.state = "charging_completed" if battery >= 100 else "charging"
         self.battery = battery
-        self.settings = {"mode": "sweeping_and_mopping", "suction": "standard", "humidity": "moist"}
+        self.settings = {"mode": "sweeping_and_mopping", "suction": "standard", "humidity": "moist",
+                         "washing": "area:15"}
+        self.parts = {name: {"percent": percent, "hours": hours} for name, percent, hours in (
+            ("main_brush", 83, 250), ("side_brush", 75, 150), ("filter", 66, 100),
+            ("sensors", 5, 1))}
+        self.emptied = now      # end of the last emptying of the dust box
         self.reminder = False   # to clean the washboard, after a cleaning with mops
         self.cleaned = 0.0      # duration of the cleaning in s
         self.since = now        # start of the current state
@@ -89,6 +100,13 @@ class _DemoRobot:
     def docked(self) -> bool:
         """Whether the robot is in its station."""
         return self.state in ("charging", "charging_completed", "washing", "drying")
+
+    def station_tasks(self) -> tuple[str, ...]:
+        """Return what the station can do now, after :meth:`advance`."""
+        if (self.state not in ("charging", "charging_completed", "drying")
+                or self.last < self.emptied):
+            return ()
+        return ("empty", "wash", "stop_drying" if self.state == "drying" else "dry")
 
     def enter(self, state: str, now: float) -> None:
         """Change the state.
@@ -205,11 +223,15 @@ class DemoProvider(RobotProvider):
             suction=r.settings["suction"],
             humidity=r.settings["humidity"],
             choices=possible_choices(r.state, station, tuple(_CLEANING), r.settings["suction"],
-                                     ("slightly_dry", "moist", "wet")),
+                                     ("slightly_dry", "moist", "wet"),
+                                     washing_choices(_WASHING_MODEL,
+                                                     27 if r.settings["humidity"] == "wet" else 16)),
+            washing=r.settings["washing"],
             cleaned_area=int(r.cleaned / 60 * 0.9),
             cleaning_time=int(r.cleaned / 60),
             station=station,
             can_clean_station=True,
+            can_reset=is_free(r.state, station),
         )
 
     async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:
@@ -218,12 +240,50 @@ class DemoProvider(RobotProvider):
         Args:
             robot: Robot from :meth:`robots`.
         """
-        return {
-            "main_brush": {"percent": 83, "hours": 250},
-            "side_brush": {"percent": 75, "hours": 150},
-            "filter": {"percent": 66, "hours": 100},
-            "sensors": {"percent": 5, "hours": 1},
-        }
+        return dict(self._robots[robot.id].parts)
+
+    async def station_tasks(self, robot: Robot) -> tuple[str, ...]:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+        """
+        r = self._robots[robot.id]
+        r.advance(self._now())
+        return r.station_tasks()
+
+    async def start_station_task(self, robot: Robot, task: str) -> None:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            task: Name from models.STATION_TASKS.
+        """
+        now, r = self._now(), self._robots[robot.id]
+        r.advance(now)
+        if task == "empty":
+            r.emptied = now + _EMPTYING
+        else:
+            r.enter({"wash": "washing", "dry": "drying", "stop_drying": "charging"}[task], now)
+
+    async def wait_for_station_task(self, robot: Robot, task: str) -> bool:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            task: The task that was sent.
+        """
+        return True
+
+    async def reset_consumable(self, robot: Robot, name: str) -> None:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            name: Key of RobotStatus.consumables.
+        """
+        self._robots[robot.id].parts[name] = {
+            "percent": 100, "hours": {"main_brush": 300, "side_brush": 200, "filter": 150}.get(name, 30)}
 
     async def map(self, robot: Robot, wall: tuple[int, int, int]) -> RobotMap:
         """See the base class.
@@ -252,7 +312,7 @@ class DemoProvider(RobotProvider):
 
         Args:
             robot: Robot from :meth:`robots`.
-            setting: "mode", "suction" or "humidity".
+            setting: "mode", "suction", "humidity" or "washing".
             value: New value.
         """
         self._robots[robot.id].settings[setting] = value

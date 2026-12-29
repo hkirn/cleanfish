@@ -61,11 +61,17 @@ The library has its own repository, `hkirn/python-dreame-client` (package `dream
    setting is put into the status at once (`Backend._send_once`, `field`).
    Which commands are possible is decided by the provider (`allowed_actions()` in
    `providers/dreame.py`, sent to QML as `status.actions`) and checked again by the
-   backend. Settings (mode, suction, humidity) work the same way: `possible_choices()` →
+   backend. Settings (mode, suction, humidity, washing) work the same way: `possible_choices()` →
    `status.choices`, sent with `Backend.change_setting`; blocked during a cleaning or pause
    and while CleanGenius or room settings replace them (`status.overridden`).
    States without a rule only allow locate: washing, emptying, draining and
    mapping need special commands that the library does not have.
+   *Tasks of the station* (`STATION_TASKS`) need a request of their own to know what is possible.
+   Only the maintenance page asks for it (`readStation()`), and `Backend._run_task` asks again
+   right before it sends one. It then waits until the robot reports the beginning; without that
+   the error is `not_started`, also if the answer to the command was missing.
+   *Resetting a counter* cannot be undone: always ask before (`ResetDialog.qml`);
+   blocked while the robot works or is paused (`status.can_reset`).
 5. A refused password must not be sent again automatically (account lock).
 6. Every token renewal returns new tokens. They are saved at once (`on_session` of
    `DreameCloud` → `on_login` of the provider → `Backend._save`), in Sailfish Secrets
@@ -92,7 +98,8 @@ python3 -m unittest discover -s python/tests
 
 # RPM (sfdk is in the bin folder of the Sailfish SDK)
 mkdir -p build-aarch64 && cd build-aarch64
-sfdk -c target=SailfishOS-5.1.0.11-aarch64 build ..
+# without no-fix-version sfdk names the package after the last tag, e.g. 0.5.7+master…
+sfdk -c target=SailfishOS-5.1.0.11-aarch64 -c no-fix-version build ..
 
 ./deploy.sh                        # run by a human: asks for IP and passwords
 python3 tools/make_icons.py        # icon, needs Pillow
@@ -108,6 +115,8 @@ tools/vendor.sh                    # downloads the pinned Python packages again
 - Access tokens are valid for 120 minutes; renewal without password works. Unknown:
   how long an unused refresh token stays valid.
 - The official app stays logged in next to the library.
+- After a command the robot reports its old state for some seconds. The value of the station
+  changes earlier than the state; emptying the dust box changes neither, it has its own value.
 - The robot resets area and time to 0 a while after a cleaning.
 - This robot reports no value for the mop pads.
 - Confirmed on the real robot with the library: login, status, renewal, locate, start,
@@ -137,9 +146,11 @@ Tested on a Jolla Phone (Sailfish OS 5.2, aarch64) with a Dreame L10s Ultra Gen 
 buttons, mode, suction, humidity, the guide for the washboard, maintenance, map, cover, log.
 Everything else was only checked with a simulated cloud or the demo robots.
 
-**Never tried with a real robot:** confirming a note (`clear_warning`), the hint for CleanGenius,
+**Never tried with a real robot:** resetting a counter, confirming a note (`clear_warning`), the hint for CleanGenius,
 the error `not_arrived`, "Stop" while the washing of the mops is interrupted, "Station" while an
 error is still reported, other models and regions.
+
+The tasks of the station and the frequency of the mop washing (0.6.0) were confirmed on the phone too.
 
 **Known gaps**
 - Continuing after pausing a *return* needs a different command than start, therefore pause is
@@ -161,8 +172,8 @@ error is still reported, other models and regions.
   the app reads have to be in its own folder; neither host tests nor the emulator test show this.
 - For new buttons use `ActionTile` or `CommandButton`, not Silica's `Button`.
 
-**Next:** history of the cleanings, more functions of the station, resetting the
-counters of the parts, cleaning single rooms.
+**Next:** page with the history of the cleanings (second part of 0.6.0), then cleaning single
+rooms.
 
 ## 7. Decisions
 | Date | Decision | Reason |

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0 – not released yet
+
+- The page *Maintenance* is divided into parts, station and settings
+- Empty the dust box, wash the mops, start and stop drying them
+- Set the counter of a part back after it was replaced or cleaned
+- Choose how often the mops are washed during a cleaning: by area, by time or after every room
+
 ## 0.5.7 – 2026-12-26
 
 - Fix: the list of licenses showed no text for Cleanfish itself

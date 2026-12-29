@@ -601,8 +601,6 @@ DE = {
         "Erledigt",
     "The robot leaves its station, so that you can reach the washboard. Keep the space in front of the station free.":
         "Der Roboter fährt aus der Station, damit du an die Waschplatte kommst. Halte den Platz vor der Station frei.",
-    "For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.":
-        "Für nasse Mopps muss der Roboter sie öfter waschen. Stelle den Abstand in der Dreamehome-App auf höchstens 20.",
     "Map":
         "Karte",
     "Loading the map…":
@@ -643,6 +641,50 @@ DE = {
         "Freizeitraum",
     "Second bedroom":
         "Zweites Schlafzimmer",
+    "Every %1 m²":
+        "Alle %1 m²",
+    "Every %1 minutes":
+        "Alle %1 Minuten",
+    "After every room":
+        "Nach jedem Raum",
+    "Automatically":
+        "Automatisch",
+    "Parts":
+        "Teile",
+    "Reset":
+        "Zurücksetzen",
+    "Station":
+        "Station",
+    "Mop station: %1":
+        "Moppstation: %1",
+    "Empty dust box":
+        "Staub leeren",
+    "Wash mops":
+        "Mopps waschen",
+    "Dry mops":
+        "Mopps trocknen",
+    "Stop drying":
+        "Trocknen stoppen",
+    "Possible while the robot is in its station and has nothing to do. Emptying the dust box is loud.":
+        "Möglich, solange der Roboter in der Station steht und nichts zu tun hat. Das Leeren des Staubbehälters ist laut.",
+    "Wash the mops during a cleaning":
+        "Moppwäsche während der Reinigung",
+    "Wash the mops":
+        "Mopps waschen",
+    "CleanGenius is on in the Dreamehome app. The robot then decides itself when it washes the mops.":
+        "CleanGenius ist in der Dreamehome-App eingeschaltet. Der Roboter entscheidet dann selbst, wann er die Mopps wäscht.",
+    "Cannot be changed during a cleaning. Wet mops have to be washed more often.":
+        "Während einer Reinigung nicht änderbar. Nasse Mopps müssen öfter gewaschen werden.",
+    "Have you cleaned the sensors? Then the counter can start again at 100 %.":
+        "Hast du die Sensoren gereinigt? Dann kann der Zähler wieder bei 100 % beginnen.",
+    "Have you replaced this part? Then the counter can start again at 100 %.":
+        "Hast du dieses Teil ersetzt? Dann kann der Zähler wieder bei 100 % beginnen.",
+    "This cannot be undone.":
+        "Das lässt sich nicht rückgängig machen.",
+    "The station does not report that it has begun. Please look at it before you try again.":
+        "Die Station meldet nicht, dass sie begonnen hat. Bitte sieh nach, bevor du es noch einmal versuchst.",
+    "For wet mops the robot has to wash them more often. Choose 20 or less on the page Maintenance.":
+        "Für nasse Mopps muss der Roboter sie öfter waschen. Wähle auf der Seite Wartung 20 oder weniger.",
 }
 
 path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "cleanfish-de.ts"

@@ -5,6 +5,8 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any
 
+from .errors import NotAllowedError
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -60,6 +62,54 @@ class RobotProvider(ABC):
             Empty if the robot has none.
         """
         return {}
+
+    async def station_tasks(self, robot: Robot) -> tuple[str, ...]:
+        """Read what the station can do now.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+
+        Returns:
+            Names from models.STATION_TASKS; empty while the robot is not resting in its
+            station.
+        """
+        return ()
+
+    async def start_station_task(self, robot: Robot, task: str) -> None:
+        """Let the station do something, sent exactly once.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            task: Name that :meth:`station_tasks` has just returned.
+
+        Raises:
+            NotConfirmedError: It is unknown whether the robot got it.
+        """
+        raise NotAllowedError
+
+    async def wait_for_station_task(self, robot: Robot, task: str) -> bool:
+        """Wait some seconds until the robot reports that a task has begun; only reads.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            task: The task that was sent.
+
+        Returns:
+            False if it was not reported in time.
+        """
+        return False
+
+    async def reset_consumable(self, robot: Robot, name: str) -> None:
+        """Set the counter of a part back to 100 %, sent exactly once. Cannot be undone.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            name: Key of RobotStatus.consumables.
+
+        Raises:
+            NotConfirmedError: It is unknown whether the robot got it.
+        """
+        raise NotAllowedError
 
     @abstractmethod
     async def map(self, robot: Robot, wall: tuple[int, int, int]) -> RobotMap:

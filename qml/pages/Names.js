@@ -277,6 +277,20 @@ function mode(name) {
 }
 
 /**
+ * Describe how often the mops are washed during a cleaning.
+ * @param {string} value  see core.models.RobotStatus.washing, may be missing
+ * @returns {string} translated text, "–" without a value
+ */
+function washing(value) {
+    var parts = String(value || "").split(":")
+    if (parts[0] === "area" && parts[1]) return qsTr("Every %1 m²").arg(parts[1])
+    if (parts[0] === "time" && parts[1]) return qsTr("Every %1 minutes").arg(parts[1])
+    if (parts[0] === "room") return qsTr("After every room")
+    if (parts[0] === "intelligent") return qsTr("Automatically")
+    return text(parts[0])
+}
+
+/**
  * Make any name readable. Names that are new in the library stay English.
  * @param {string} name  e.g. "blocked_3", may be missing
  * @returns {string} text, "–" without a name

@@ -39,7 +39,9 @@ class FakeProvider(RobotProvider):
         self.choices = {"mode": ("mopping",)}
         self.sent = []
         self.reads = 0
-        self.changed = {}           # fields of the status
+        self.changed = {"can_reset": True}      # fields of the status
+        self.tasks, self.starts = ("empty", "dry"), True    # station; whether a task begins
+        self.wait_error = None
         self.parts, self.part_reads, self.part_error = {}, 0, None
         self.closed = False
         self.walls, self.map_waits, self.map_error = [], False, None
@@ -77,6 +79,26 @@ class FakeProvider(RobotProvider):
         if self.part_error:
             raise self.part_error
         return self.parts
+
+    async def station_tasks(self, robot):
+        """Return what the station can do or fail."""
+        if self.error:
+            raise self.error
+        return self.tasks
+
+    async def start_station_task(self, robot, task):
+        """Remember the task, then fail if wanted."""
+        await self.run(robot, task)
+
+    async def wait_for_station_task(self, robot, task):
+        """Tell whether it has begun or fail."""
+        if self.wait_error:
+            raise self.wait_error
+        return self.starts
+
+    async def reset_consumable(self, robot, name):
+        """Remember the part, then fail if wanted."""
+        await self.run(robot, name)
 
     async def map(self, robot, wall):
         """Return a tiny map, as soon as the test allows it, or fail."""
@@ -388,6 +410,83 @@ class BackendTest(Base):
         self.assertEqual(provider.part_reads, 2)    # not at once again
         self.assertEqual([e[0] for e in self.do("select_robot", "b")], ["robot", "status"])
         self.assertEqual((provider.part_reads, self.events[2][1]["consumables"]), (3, {}))
+
+    def test_station(self):
+        """A task is checked with a fresh list, sent once and has to begin."""
+        provider = self.login()
+        self.assertEqual(self.do("read_station"), [("station", ["empty", "dry"])])
+        self.assertEqual(self.do("run_station_task", "empty"), [("commandDone", "station_empty")])
+        self.assertTrue(self.backend._following)
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("run_station_task", "wash"),
+                             [("station", ["empty", "dry"]), ("error", "not_allowed", "station_wash")])
+        self.assertEqual(provider.sent, [("a", "empty")])
+        # without an answer the robot tells whether it has begun
+        provider.run_error = errors.NotConfirmedError()
+        self.assertEqual(self.do("run_station_task", "dry"), [("commandDone", "station_dry")])
+        for provider.starts, provider.wait_error in ((False, None),
+                                                     (True, errors.RateLimitedError())):
+            with self.assertLogs("cleanfish.backend", "WARNING"):
+                self.assertEqual(self.do("run_station_task", "dry"),
+                                 [("error", "not_started", "station_dry")])
+        self.assertEqual(len(provider.sent), 4)
+        provider.wait_error, provider.run_error = None, errors.RefusedError()
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("run_station_task", "dry"),
+                             [("error", "refused", "station_dry")])
+        provider.error = errors.UnavailableError()      # reading fails: not shown
+        self.assertEqual(self.do("read_station"), [])
+
+    def test_station_expired(self):
+        """A session that is refused while waiting ends the login, nothing goes on."""
+        provider = self.login()
+        provider.wait_error = errors.LoginError()
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            events = self.do("run_station_task", "dry")
+        self.assertEqual(events[-1], ("error", "auth", "station_dry"))
+        self.assertFalse(self.backend._following)
+        self.assertEqual(self.do("run_station_task", "dry"), [])
+
+    def test_reset(self):
+        """A counter is reset once; the new values arrive with the next status."""
+        provider = self.login()
+        provider.parts = {"filter": {"percent": 5, "hours": 1}}
+        self.do("refresh")
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("reset_part", "wheel"), [("error", "not_allowed", "reset_wheel")])
+        provider.changed = {"can_reset": False}     # a cleaning has begun meanwhile
+        self.backend._status_time -= 60
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("reset_part", "filter")[-1],
+                             ("error", "not_allowed", "reset_filter"))
+        self.assertEqual(provider.sent, [])
+        provider.changed = {"can_reset": True}
+        self.backend.follow_up_delays = (0.05,)
+        self.assertEqual([e for e in self.do("reset_part", "filter") if e[0] != "status"],
+                         [("commandDone", "reset_filter")])
+        self.events.clear()
+        provider.parts = {"filter": {"percent": 100, "hours": 150}}
+        self.wait_for(lambda: not self.backend._following)
+        self.assertEqual([e[1]["consumables"] for e in self.events if e[0] == "status"],
+                         [provider.parts] * 2)
+        self.assertEqual(provider.sent, [("a", "filter")])
+
+    def test_unclear_reset(self):
+        """The counter shows whether an unclear reset was carried out."""
+        provider = self.login()
+        provider.parts = {"filter": {"percent": 5, "hours": 1}}
+        self.do("refresh")
+        self.backend.follow_up_delays = (0.05,)
+        provider.run_error = errors.NotConfirmedError()
+        for parts, expected in (
+            (provider.parts, ("error", "not_arrived", "reset_filter")),
+            ({"filter": {"percent": 100, "hours": 150}}, ("commandDone", "reset_filter")),
+        ):
+            with self.assertLogs("cleanfish.backend", "WARNING"):
+                self.do("reset_part", "filter")
+            provider.parts = parts
+            self.wait_for(lambda: expected in self.events)
+        self.assertEqual(len(provider.sent), 2)
 
     def test_status_after_command(self):
         """The status after a command is tried several times before an error is shown."""

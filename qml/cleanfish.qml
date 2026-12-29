@@ -23,6 +23,7 @@ ApplicationWindow {
     property string errorOperation: ""  // operation errorMessage belongs to
     property string pendingCommand: ""  // command or setting: sent, but its effect is not in the status yet
     property bool pendingSent: false        // pendingCommand only waits for the next status
+    property var stationTasks: []       // what the station can do now, see readStation()
     property var map: ({})              // see core.models.RobotMap, only in memory
     property string mapTime: ""         // local time of the map
     property string mapError: ""
@@ -139,7 +140,7 @@ ApplicationWindow {
 
     /**
      * List the values that can be chosen for a setting of the robot now.
-     * @param {string} setting  "mode", "suction" or "humidity"
+     * @param {string} setting  "mode", "suction", "humidity" or "washing"
      * @returns {Array} names of the library, empty if it cannot be changed
      */
     function choices(setting) {
@@ -148,7 +149,7 @@ ApplicationWindow {
 
     /**
      * Change a setting of the robot. The backend checks it again and never repeats it.
-     * @param {string} setting  "mode", "suction" or "humidity"
+     * @param {string} setting  "mode", "suction", "humidity" or "washing"
      * @param {string} value  one of choices(setting)
      */
     function change(setting, value) {
@@ -156,6 +157,35 @@ ApplicationWindow {
         pendingSent = false
         pendingCommand = setting
         py.call("cleanfish.backend.change_setting", [setting, value])
+    }
+
+    /**
+     * Read what the station can do now into stationTasks. It needs a request of its own,
+     * therefore only the page that shows it calls this.
+     */
+    function readStation() { if (loggedIn) py.call("cleanfish.backend.read_station", []) }
+
+    /**
+     * Let the station do something. The backend checks it again and never repeats it.
+     * @param {string} task  one of stationTasks
+     */
+    function runStationTask(task) {
+        errorMessage = ""
+        pendingSent = false
+        pendingCommand = "station_" + task
+        stationTasks = []       // outdated from now on
+        py.call("cleanfish.backend.run_station_task", [task])
+    }
+
+    /**
+     * Set the counter of a part back to 100 %. This cannot be undone, so ask before.
+     * @param {string} part  name from status.consumables
+     */
+    function resetPart(part) {
+        errorMessage = ""
+        pendingSent = false
+        pendingCommand = "reset_" + part
+        py.call("cleanfish.backend.reset_part", [part])
     }
 
     /** Read the status unless something is running. */
@@ -260,11 +290,13 @@ ApplicationWindow {
         case "unavailable":   return qsTr("The robot does not answer. Is it switched on and online?")
         case "not_allowed":   return qsTr("This is not possible in the current state of the robot.")
         case "wash_interval": return qsTr("For wet mops the robot has to wash them more often. " +
-                                          "Set the interval to 20 or less in the Dreamehome app.")
+                                          "Choose 20 or less on the page Maintenance.")
         case "refused":       return qsTr("The robot refused the command.")
         case "not_confirmed": return qsTr("It is unclear whether the robot received the command. " +
                                           "Please check the robot before you try again.")
         case "not_arrived":   return qsTr("The command did not reach the robot. Please try again.")
+        case "not_started":   return qsTr("The station does not report that it has begun. Please " +
+                                          "look at it before you try again.")
         case "server":        return qsTr("The server reported an error.")
         default:              return qsTr("Internal error. See the system log for details.")
         }
@@ -278,6 +310,7 @@ ApplicationWindow {
         status = ({})
         statusTime = ""
         pendingCommand = ""
+        stationTasks = []
         clearMap()
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/LoginPage.qml"))
     }
@@ -324,6 +357,7 @@ ApplicationWindow {
             setHandler("robot", function(robot) {
                 app.status = ({})       // never show the values of another robot
                 app.pendingCommand = ""
+                app.stationTasks = []
                 app.statusTime = ""
                 app.clearMap()
                 app.robot = robot
@@ -337,6 +371,7 @@ ApplicationWindow {
                     app.errorMessage = ""
                 app.updateMap()
             })
+            setHandler("station", function(tasks) { app.stationTasks = tasks })
             setHandler("map", function(map) {
                 app.map = map
                 app.mapTime = Qt.formatTime(new Date(), "hh:mm:ss")
@@ -349,7 +384,8 @@ ApplicationWindow {
                 // its answer was missing, but the status shows that it was carried out
                 if (app.errorOperation === command) app.errorMessage = ""
                 // locate changes no status; the one with a new setting has already arrived
-                if (["locate", "mode", "suction", "humidity"].indexOf(command) >= 0) app.pendingCommand = ""
+                if (["locate", "mode", "suction", "humidity", "washing"].indexOf(command) >= 0)
+                    app.pendingCommand = ""
                 app.commandDone(command)
             })
             setHandler("loggedOut", function() {

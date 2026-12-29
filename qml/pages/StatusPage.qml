@@ -252,7 +252,7 @@ Page {
                     warning: page.wornPercent <= 10
                     text: page.worn === "" ? qsTr("Maintenance")
                           : qsTr("Maintenance: %1 %2 %").arg(app.readable(page.worn)).arg(page.wornPercent)
-                    onClicked: pageStack.push(Qt.resolvedUrl("ConsumablesPage.qml"))
+                    onClicked: pageStack.push(Qt.resolvedUrl("MaintenancePage.qml"))
                 }
             }
         }

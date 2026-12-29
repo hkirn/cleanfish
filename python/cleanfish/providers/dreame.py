@@ -51,6 +51,9 @@ _STATION_PAUSED = "paused"
 #: Mop humidities that the app sets; other values are shown exactly
 _WETNESS_SET = {5, 16, 27}
 
+#: Distance between the intervals for the washing of the mops that can be chosen
+_WASH_STEP = 5
+
 #: Longer side of the picture with the way in pixels
 _MAX_WAY_SIZE = 2048
 
@@ -167,9 +170,19 @@ def can_leave_for_cleaning(state: str | None, station: str | None, charging: str
             and charging in ("charging", "charging_completed"))
 
 
+def is_free(state: str | None, station: str | None) -> bool:
+    """Tell whether the robot neither works nor is paused, so that settings can be changed.
+
+    Args:
+        state: State of the robot.
+        station: State of the mop station or None.
+    """
+    return state in _READY and station not in _STATION_BUSY | {_STATION_PAUSED}
+
+
 def possible_choices(
     state: str | None, station: str | None, modes: tuple[str, ...], suction: str | None,
-    humidities: tuple[str, ...] = (),
+    humidities: tuple[str, ...] = (), washings: tuple[str, ...] = (),
 ) -> dict[str, tuple[str, ...]]:
     """Decide which settings can be changed: none during a cleaning or a pause.
 
@@ -179,11 +192,12 @@ def possible_choices(
         modes: Cleaning modes of the model, empty = they cannot be changed.
         suction: Current suction level or None.
         humidities: Mop humidities of the model, empty = they cannot be changed.
+        washings: Values for RobotStatus.washing, empty = it cannot be changed.
 
     Returns:
         See RobotStatus.choices.
     """
-    if state not in _READY or station in _STATION_BUSY | {_STATION_PAUSED}:
+    if not is_free(state, station):
         return {}
     choices = {}
     if modes:
@@ -192,7 +206,28 @@ def possible_choices(
         choices["suction"] = dreame_client.SUCTION_LEVELS
     if humidities:
         choices["humidity"] = humidities
+    if washings:
+        choices["washing"] = washings
     return choices
+
+
+def washing_choices(model: str, wetness: int | None) -> tuple[str, ...]:
+    """List how often the mops can be washed.
+
+    Args:
+        model: Model id of the robot.
+        wetness: Exact mop humidity; wet mops have to be washed more often.
+
+    Returns:
+        Values for RobotStatus.washing, empty if the model does not allow to choose.
+    """
+    if not dreame_client.can_set_mop_washing(model):
+        return ()
+    values = []
+    for kind in dreame_client.MOP_WASH_KINDS:
+        low, high = dreame_client.mop_wash_limits(model, kind, wetness)
+        values += ([f"{kind}:{n}" for n in range(low, high + 1, _WASH_STEP)] if high else [kind])
+    return tuple(values)
 
 
 @contextmanager
@@ -267,6 +302,11 @@ class DreameProvider(RobotProvider):
         # without a value the library could not change the mode either
         modes = dreame_client.cleaning_modes(robot.model) if s.cleaning_mode else ()
         humidities = dreame_client.mop_humidity_levels(robot.model) if s.mop_humidity else ()
+        washing = s.mop_wash_kind
+        if washing and s.mop_wash_interval is not None:
+            washing = f"{washing}:{s.mop_wash_interval}"
+        washings = washing_choices(robot.model, s.wetness) if washing else ()
+        choices = possible_choices(s.state, s.station, modes, s.suction, humidities, washings)
         overridden = "cleangenius" if s.cleangenius else "rooms" if s.room_settings else None
         return RobotStatus(
             state=s.state,
@@ -281,13 +321,16 @@ class DreameProvider(RobotProvider):
             suction="maximum" if s.max_suction else s.suction,
             humidity=s.mop_humidity,
             wetness=None if s.wetness in _WETNESS_SET else s.wetness,
-            choices={} if overridden else possible_choices(
-                s.state, s.station, modes, s.suction, humidities),
+            washing=washing,
+            # settings per room do not replace the washing of the mops, CleanGenius does
+            choices={name: values for name, values in choices.items()
+                     if not overridden or (overridden == "rooms" and name == "washing")},
             overridden=overridden,
             cleaned_area=s.cleaned_area,
             cleaning_time=s.cleaning_time,
             station=s.station,
             can_clean_station=can_clean_station,
+            can_reset=is_free(s.state, s.station),
         )
 
     async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:
@@ -299,6 +342,45 @@ class DreameProvider(RobotProvider):
         with _translated_errors():
             parts = await self._cloud.get_consumables(self._devices[robot.id])
         return {name: {"percent": c.percent, "hours": c.hours} for name, c in parts.items()}
+
+    async def station_tasks(self, robot: Robot) -> tuple[str, ...]:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+        """
+        with _translated_errors():
+            return await self._cloud.get_station_tasks(self._devices[robot.id])
+
+    async def start_station_task(self, robot: Robot, task: str) -> None:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            task: Name from models.STATION_TASKS, the same as in the library.
+        """
+        with _translated_errors():
+            await self._cloud.start_station_task(self._devices[robot.id], task)
+
+    async def wait_for_station_task(self, robot: Robot, task: str) -> bool:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            task: The task that was sent.
+        """
+        with _translated_errors():
+            return await self._cloud.wait_for_station_task(self._devices[robot.id], task)
+
+    async def reset_consumable(self, robot: Robot, name: str) -> None:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            name: Key of RobotStatus.consumables.
+        """
+        with _translated_errors():
+            await self._cloud.reset_consumable(self._devices[robot.id], name)
 
     async def map(self, robot: Robot, wall: tuple[int, int, int]) -> RobotMap:
         """See the base class.
@@ -348,9 +430,18 @@ class DreameProvider(RobotProvider):
 
         Args:
             robot: Robot from :meth:`robots`.
-            setting: "mode", "suction" or "humidity".
-            value: Name used by the library.
+            setting: "mode", "suction", "humidity" or "washing".
+            value: Name used by the library, for "washing" see RobotStatus.washing.
         """
+        if setting == "washing":
+            kind, _, interval = value.partition(":")
+            try:
+                with _translated_errors():
+                    await self._cloud.set_mop_washing(
+                        self._devices[robot.id], kind, int(interval) if interval else None)
+            except ValueError:      # the mop humidity was changed meanwhile
+                raise errors.NotAllowedError from None
+            return
         send = {"mode": self._cloud.set_cleaning_mode, "suction": self._cloud.set_suction,
                 "humidity": self._cloud.set_mop_humidity}[setting]
         try:

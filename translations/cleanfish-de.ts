@@ -104,25 +104,6 @@
     </message>
 </context>
 <context>
-    <name>ConsumablesPage</name>
-    <message>
-        <source>%1 of operation left</source>
-        <translation>noch %1 Betriebszeit</translation>
-    </message>
-    <message>
-        <source>Maintenance</source>
-        <translation>Wartung</translation>
-    </message>
-    <message>
-        <source>Clean the washboard</source>
-        <translation>Waschplatte reinigen</translation>
-    </message>
-    <message>
-        <source>Possible while the robot is in its station and has nothing to do.</source>
-        <translation>Möglich, wenn der Roboter in der Station steht und nichts zu tun hat.</translation>
-    </message>
-</context>
-<context>
     <name>LicenseTextPage</name>
     <message>
         <source>Open project website</source>
@@ -228,6 +209,81 @@
     <message>
         <source>Unofficial app, not affiliated with Dreame. Use at your own risk.</source>
         <translation>Inoffizielle App, nicht mit Dreame verbunden. Nutzung auf eigene Gefahr.</translation>
+    </message>
+</context>
+<context>
+    <name>MaintenancePage</name>
+    <message>
+        <source>Maintenance</source>
+        <translation>Wartung</translation>
+    </message>
+    <message>
+        <source>Parts</source>
+        <translation>Teile</translation>
+    </message>
+    <message>
+        <source>%1 of operation left</source>
+        <translation>noch %1 Betriebszeit</translation>
+    </message>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Station</source>
+        <translation>Station</translation>
+    </message>
+    <message>
+        <source>Mop station: %1</source>
+        <translation>Moppstation: %1</translation>
+    </message>
+    <message>
+        <source>Empty dust box</source>
+        <translation>Staub leeren</translation>
+    </message>
+    <message>
+        <source>Wash mops</source>
+        <translation>Mopps waschen</translation>
+    </message>
+    <message>
+        <source>Dry mops</source>
+        <translation>Mopps trocknen</translation>
+    </message>
+    <message>
+        <source>Stop drying</source>
+        <translation>Trocknen stoppen</translation>
+    </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do. Emptying the dust box is loud.</source>
+        <translation>Möglich, solange der Roboter in der Station steht und nichts zu tun hat. Das Leeren des Staubbehälters ist laut.</translation>
+    </message>
+    <message>
+        <source>Clean the washboard</source>
+        <translation>Waschplatte reinigen</translation>
+    </message>
+    <message>
+        <source>Possible while the robot is in its station and has nothing to do.</source>
+        <translation>Möglich, wenn der Roboter in der Station steht und nichts zu tun hat.</translation>
+    </message>
+    <message>
+        <source>Settings</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Wash the mops during a cleaning</source>
+        <translation>Moppwäsche während der Reinigung</translation>
+    </message>
+    <message>
+        <source>Wash the mops</source>
+        <translation>Mopps waschen</translation>
+    </message>
+    <message>
+        <source>CleanGenius is on in the Dreamehome app. The robot then decides itself when it washes the mops.</source>
+        <translation>CleanGenius ist in der Dreamehome-App eingeschaltet. Der Roboter entscheidet dann selbst, wann er die Mopps wäscht.</translation>
+    </message>
+    <message>
+        <source>Cannot be changed during a cleaning. Wet mops have to be washed more often.</source>
+        <translation>Während einer Reinigung nicht änderbar. Nasse Mopps müssen öfter gewaschen werden.</translation>
     </message>
 </context>
 <context>
@@ -1106,6 +1162,41 @@
         <source>Second bedroom</source>
         <translation>Zweites Schlafzimmer</translation>
     </message>
+    <message>
+        <source>Every %1 m²</source>
+        <translation>Alle %1 m²</translation>
+    </message>
+    <message>
+        <source>Every %1 minutes</source>
+        <translation>Alle %1 Minuten</translation>
+    </message>
+    <message>
+        <source>After every room</source>
+        <translation>Nach jedem Raum</translation>
+    </message>
+    <message>
+        <source>Automatically</source>
+        <translation>Automatisch</translation>
+    </message>
+</context>
+<context>
+    <name>ResetDialog</name>
+    <message>
+        <source>Reset</source>
+        <translation>Zurücksetzen</translation>
+    </message>
+    <message>
+        <source>Have you cleaned the sensors? Then the counter can start again at 100 %.</source>
+        <translation>Hast du die Sensoren gereinigt? Dann kann der Zähler wieder bei 100 % beginnen.</translation>
+    </message>
+    <message>
+        <source>Have you replaced this part? Then the counter can start again at 100 %.</source>
+        <translation>Hast du dieses Teil ersetzt? Dann kann der Zähler wieder bei 100 % beginnen.</translation>
+    </message>
+    <message>
+        <source>This cannot be undone.</source>
+        <translation>Das lässt sich nicht rückgängig machen.</translation>
+    </message>
 </context>
 <context>
     <name>RobotsPage</name>
@@ -1347,16 +1438,20 @@
         <translation>Der Befehl ist nicht angekommen. Bitte versuche es noch einmal.</translation>
     </message>
     <message>
-        <source>For wet mops the robot has to wash them more often. Set the interval to 20 or less in the Dreamehome app.</source>
-        <translation>Für nasse Mopps muss der Roboter sie öfter waschen. Stelle den Abstand in der Dreamehome-App auf höchstens 20.</translation>
-    </message>
-    <message>
         <source>The robot sent no map. Please try again in a moment.</source>
         <translation>Der Roboter hat keine Karte geschickt. Bitte versuche es gleich noch einmal.</translation>
     </message>
     <message>
         <source>There is no robot vacuum in this account. Set it up in the Dreamehome app first and check the region.</source>
         <translation>In diesem Konto gibt es keinen Saugroboter. Richte ihn zuerst in der Dreamehome-App ein und prüfe die Region.</translation>
+    </message>
+    <message>
+        <source>For wet mops the robot has to wash them more often. Choose 20 or less on the page Maintenance.</source>
+        <translation>Für nasse Mopps muss der Roboter sie öfter waschen. Wähle auf der Seite Wartung 20 oder weniger.</translation>
+    </message>
+    <message>
+        <source>The station does not report that it has begun. Please look at it before you try again.</source>
+        <translation>Die Station meldet nicht, dass sie begonnen hat. Bitte sieh nach, bevor du es noch einmal versuchst.</translation>
     </message>
 </context>
 </TS>

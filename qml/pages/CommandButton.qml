@@ -8,13 +8,14 @@ BackgroundItem {
     property string command         // see core.models.Command
     property alias text: label.text
     property alias iconSource: icon.source
+    property var action: function() { app.request(command) }    // what a tap does
     readonly property bool pending: app.pendingCommand === command
 
     height: Theme.itemSizeLarge
     enabled: app.can(command)
     opacity: enabled || pending ? 1.0 : Theme.opacityLow
     _backgroundColor: "transparent"
-    onClicked: app.request(command)
+    onClicked: action()
 
     Rectangle {
         anchors.fill: parent

@@ -22,7 +22,9 @@ Was ist neu: [Changelog](CHANGELOG.md) (englisch).
 - Starten, pausieren, fortsetzen, stoppen, zur Station schicken und orten
 - Modus, Saugstufe und Wischfeuchte wählen
 - Den Roboter zum Reinigen der Waschplatte aus der Station schicken, die Erinnerung bestätigen
-- Restlaufzeit von Bürsten, Filter und Sensoren
+- Restlaufzeit von Bürsten, Filter und Sensoren, Zähler zurücksetzen
+- Die Station den Staubbehälter leeren und die Mopps waschen oder trocknen lassen
+- Wählen, wie oft die Mopps während einer Reinigung gewaschen werden
 - Karte mit Räumen, Station, Roboter und dem Weg der letzten Reinigung
 - Mehrere Roboter in einem Konto
 - Cover mit Akku, Zustand und Pause oder Fortsetzen
@@ -75,6 +77,15 @@ sucht nicht selbst nach Updates. Du kannst das Paket auch selbst [bauen](#entwic
 - **Hinweise:** Erinnerungen des Roboters sind keine Fehler. *Erledigt* bestätigt sie.
 - **Waschplatte reinigen:** Die Seite *Wartung* führt zu einer Anleitung, die den Roboter aus
   der Station und wieder zurück schickt.
+- **Teile:** *Zurücksetzen* auf der Seite *Wartung* stellt einen Zähler wieder auf 100 %. Tu das
+  nur, nachdem du das Teil ersetzt oder gereinigt hast, es lässt sich nicht rückgängig machen.
+  Während einer Reinigung ist es gesperrt.
+- **Station:** *Staub leeren*, *Mopps waschen* und *Mopps trocknen* auf der Seite *Wartung* sind
+  möglich, solange der Roboter in der Station steht und nichts zu tun hat. Das Leeren ist laut. Die
+  App wartet bis zu 20 Sekunden, bis der Roboter den Beginn bestätigt.
+- **Moppwäsche:** Auf der Seite *Wartung* wählst du, ob der Roboter die Mopps nach einer Fläche,
+  einer Zeit oder jedem Raum wäscht. Während einer Reinigung und mit CleanGenius geht das nicht. Für
+  die Wischfeuchte *Nass* sind höchstens 20 m² oder 20 Minuten erlaubt.
 - **Karte:** Tippe auf der Hauptseite auf die kleine Karte, um sie groß zu sehen. Zwei Finger
   oder doppeltes Tippen vergrößern. Während einer Reinigung aktualisiert sich die Karte etwa
   alle 30 Sekunden, sonst bei einem neuen Zustand, bei der Rückkehr in die App oder mit

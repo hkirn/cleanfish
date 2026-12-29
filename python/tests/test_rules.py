@@ -48,6 +48,14 @@ class RulesTest(unittest.TestCase):
             for name in table.values():
                 self.assertTrue({name, re.sub(r"_[0-9]+$", "", name)} & known, name)
 
+    def test_qml_knows_all_tasks(self):
+        """Every task of the station has a button."""
+        from cleanfish.core.models import STATION_TASKS
+
+        qml = (ROOT / "qml/pages/MaintenancePage.qml").read_text()
+        for task in STATION_TASKS:
+            self.assertIn(f'"{task}"', qml)
+
     def test_german_is_complete(self):
         """Every text used in QML is translated, see tools/translations_de.py."""
         messages = list(ET.parse(ROOT / "translations/cleanfish-de.ts").iter("message"))

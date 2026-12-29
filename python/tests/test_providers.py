@@ -11,7 +11,7 @@ import common  # noqa: F401 - sets the import paths
 import dreame_client
 import httpx
 from cleanfish.core import errors
-from cleanfish.core.models import Command, Robot
+from cleanfish.core.models import STATION_TASKS, Command, Robot
 from cleanfish.providers.demo import SPEED, DemoProvider
 from cleanfish.providers.dreame import DreameProvider, allowed_actions, possible_choices
 from dreame_client import codes
@@ -41,6 +41,10 @@ class FakeCloud:
         return parse_status(device.model, {(2, 1): 13, (2, 2): 0, (3, 1): 100, (3, 2): 1,
                                            (4, 23): 3840, (4, 25): 0, (9, 2): 83, (9, 1): 250,
                                            (4, 4): 1, **self.values})
+
+    async def get_station_tasks(self, device):
+        """Return tasks."""
+        return ("empty", "wash")
 
     async def get_consumables(self, device):
         """Return one part."""
@@ -168,6 +172,51 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
             status = await self.provider.status(self.robot)
             self.assertEqual((status.overridden, status.suction), (overridden, suction))
             self.assertEqual(status.choices == {}, overridden is not None)
+
+    async def test_washing(self):
+        """How often the mops are washed can be read and chosen within the limits."""
+        switch = '[{"k":"BackWashType","v":%d}]'
+        for values, shown, last in (
+            ({(4, 50): switch % 1, (4, 23): 15 << 8, (28, 1): 16}, "area:15", "time:50"),
+            ({(4, 50): switch % 2, (4, 23): 20 << 8, (28, 1): 27}, "time:20", "time:20"),
+            ({(4, 50): switch % 3, (4, 23): 0, (28, 1): 16}, "room", "time:50"),
+        ):
+            self.cloud.values = values
+            status = await self.provider.status(self.robot)
+            self.assertEqual(status.washing, shown)
+            offered = status.choices["washing"]
+            self.assertEqual([v for v in offered if v.startswith("time")][-1], last)
+            self.assertIn("room", offered)
+        self.cloud.values[(4, 26)] = 1      # settings per room do not concern it
+        self.assertEqual(set((await self.provider.status(self.robot)).choices), {"washing"})
+        self.cloud.values = {(2, 1): 1, **self.cloud.values}
+        self.assertEqual((await self.provider.status(self.robot)).choices, {})
+        for value in ("area:15", "room"):
+            await self.provider.change(self.robot, "washing", value)
+        self.assertEqual(self.cloud.calls, [("set_mop_washing", "7", "area", 15),
+                                            ("set_mop_washing", "7", "room", None)])
+        self.cloud.error = ValueError("too long")
+        with self.assertRaises(errors.NotAllowedError):
+            await self.provider.change(self.robot, "washing", "area:35")
+
+    async def test_reset_blocked(self):
+        """The counters cannot be set back while the robot or the station works."""
+        for values, expected in (({}, True), ({(2, 1): 8, (4, 25): 2}, True),
+                                 ({(2, 1): 1}, False), ({(2, 1): 3}, False),
+                                 ({(4, 25): 1}, False)):
+            self.cloud.values = values
+            self.assertEqual((await self.provider.status(self.robot)).can_reset, expected, values)
+
+    async def test_station_and_reset(self):
+        """Tasks and counters reach the library; the names are the same."""
+        self.assertEqual(STATION_TASKS, tuple(dreame_client.STATION_TASKS))
+        self.assertEqual(await self.provider.station_tasks(self.robot), ("empty", "wash"))
+        await self.provider.start_station_task(self.robot, "wash")
+        await self.provider.wait_for_station_task(self.robot, "wash")
+        await self.provider.reset_consumable(self.robot, "filter")
+        self.assertEqual(self.cloud.calls, [
+            ("start_station_task", "7", "wash"), ("wait_for_station_task", "7", "wash"),
+            ("reset_consumable", "7", "filter")])
 
     def test_possible_choices(self):
         """Nothing can be changed while the robot or the station works."""
@@ -370,6 +419,38 @@ class DemoTest(unittest.TestCase):
         self.assertEqual(after(1).cleaning_time, 1)
         run("stop")
         self.assertEqual((after(1).state, Command.DOCK in after(0).actions), ("idle", True))
+
+    def test_station(self):
+        """Station tasks, counters and the washing of the mops."""
+        clock = [100.0]
+        provider = DemoProvider({}, clock=lambda: clock[0])
+        robot, other = asyncio.run(provider.robots())
+
+        def tasks():
+            """Return what the station can do."""
+            return asyncio.run(provider.station_tasks(robot))
+
+        def start(task):
+            """Start a task that has to be possible."""
+            self.assertIn(task, tasks())
+            asyncio.run(provider.start_station_task(robot, task))
+
+        start("empty")
+        self.assertEqual(tasks(), ())
+        clock[0] += 300 / SPEED
+        start("wash")
+        self.assertEqual(tasks(), ())
+        clock[0] += 200 / SPEED
+        start("stop_drying")
+        start("dry")
+        self.assertIn("stop_drying", tasks())
+        asyncio.run(provider.reset_consumable(robot, "sensors"))
+        self.assertEqual([asyncio.run(provider.consumables(r))["sensors"]["percent"]
+                          for r in (robot, other)], [100, 5])
+        status = asyncio.run(provider.status(robot))
+        self.assertIn(status.washing, status.choices["washing"])
+        asyncio.run(provider.change(robot, "humidity", "wet"))
+        self.assertNotIn("area:25", asyncio.run(provider.status(robot)).choices["washing"])
 
 
 if __name__ == "__main__":

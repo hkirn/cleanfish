@@ -73,7 +73,8 @@ for updates itself. You can also [build](#development) the package yourself.
   CleanGenius or settings per room are on in the Dreamehome app, the robot ignores them; the
   app then tells you so.
   Choosing a suction level switches off the maximum suction.
-- **Notes:** Reminders of the robot are no errors. *Done* confirms them.
+- **Notes:** Reminders of the robot are no errors. *Done* confirms them. The note about the
+  detergent has no button: it is shown until the robot reports enough detergent again.
 - **Clean the washboard:** The page *Maintenance* leads to a guide that sends the robot out of
   its station and back again.
 - **Parts:** *Reset* on the page *Maintenance* sets a counter back to 100 %. Do this only after you

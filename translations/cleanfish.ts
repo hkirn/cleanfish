@@ -1469,6 +1469,10 @@
         <source>Clean</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Detergent is almost empty</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>cleanfish</name>

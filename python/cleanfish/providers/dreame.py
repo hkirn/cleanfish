@@ -331,6 +331,7 @@ class DreameProvider(RobotProvider):
             cleaned_area=s.cleaned_area,
             cleaning_time=s.cleaning_time,
             station=s.station,
+            detergent_low=s.detergent == "low_detergent",
             can_clean_station=can_clean_station,
             can_reset=is_free(s.state, s.station),
         )

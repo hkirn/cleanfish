@@ -117,6 +117,13 @@ Page {
                         onClicked: app.run("clear_warning")
                     }
                 }
+                Label {
+                    // apart from the error: both can be there, and it blocks nothing
+                    visible: !!s.detergent_low
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: qsTr("Note: %1").arg(qsTr("Detergent is almost empty"))
+                }
                 BatteryBar {
                     width: parent.width
                     soc: s.battery

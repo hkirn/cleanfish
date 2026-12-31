@@ -106,6 +106,7 @@ class _DemoRobot:
             ("sensors", 5, 1))}
         self.emptied = now      # end of the last emptying of the dust box
         self.reminder = False   # to clean the washboard, after a cleaning with mops
+        self.detergent_low = False
         self.cleaned = 0.0      # duration of the cleaning in s
         self.since = now        # start of the current state
         self.last = now
@@ -201,6 +202,7 @@ class DemoProvider(RobotProvider):
                          for i, (hours, values) in enumerate(_HISTORY)]
         now = self._now()
         self._robots = {"demo1": _DemoRobot(now, 100.0), "demo2": _DemoRobot(now, 60.0)}
+        self._robots["demo2"].detergent_low = True
 
     def _now(self) -> float:
         """Return the simulated time in s."""
@@ -247,6 +249,7 @@ class DemoProvider(RobotProvider):
             cleaned_area=int(r.cleaned / 60 * 0.9),
             cleaning_time=int(r.cleaned / 60),
             station=station,
+            detergent_low=r.detergent_low,
             can_clean_station=True,
             can_reset=is_free(r.state, station),
         )

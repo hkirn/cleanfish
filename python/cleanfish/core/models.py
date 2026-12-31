@@ -73,6 +73,7 @@ class RobotStatus:
         cleaned_area: Area of the current cleaning in m².
         cleaning_time: Duration of the current cleaning in min.
         station: What the station does with the mops, e.g. "drying".
+        detergent_low: Whether the station needs detergent soon; the robot works nevertheless.
         can_clean_station: Whether the robot knows Command.CLEAN_STATION at all; actions
             tells whether it is possible now.
         can_reset: Whether the counters of the parts can be set back now; not while the robot
@@ -98,6 +99,7 @@ class RobotStatus:
     cleaned_area: int | None = None
     cleaning_time: int | None = None
     station: str | None = None
+    detergent_low: bool = False
     can_clean_station: bool = False
     can_reset: bool = False
     consumables: dict[str, dict[str, int | None]] = field(default_factory=dict)

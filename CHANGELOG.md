@@ -8,6 +8,7 @@
 - Choose how often the mops are washed during a cleaning: by area, by time or after every room
 - Swiping left on the main page shows the last cleanings with time, kind, area, duration and
   result; tapping one shows its map
+- The main page tells when the detergent of the station is almost empty
 
 ## 0.5.7 – 2026-12-26
 

@@ -75,7 +75,8 @@ sucht nicht selbst nach Updates. Du kannst das Paket auch selbst [bauen](#entwic
   einen anderen Wert zu wählen. Das geht nur, solange der Roboter weder reinigt noch pausiert.
   Sind in der Dreamehome-App CleanGenius oder Einstellungen pro Raum aktiv, übergeht der
   Roboter sie; die App weist dann darauf hin. Eine gewählte Saugstufe schaltet die maximale Saugkraft aus.
-- **Hinweise:** Erinnerungen des Roboters sind keine Fehler. *Erledigt* bestätigt sie.
+- **Hinweise:** Erinnerungen des Roboters sind keine Fehler. *Erledigt* bestätigt sie. Der Hinweis
+  zum Reinigungsmittel hat keine Taste: Er steht da, bis der Roboter wieder genug meldet.
 - **Waschplatte reinigen:** Die Seite *Wartung* führt zu einer Anleitung, die den Roboter aus
   der Station und wieder zurück schickt.
 - **Teile:** *Zurücksetzen* auf der Seite *Wartung* stellt einen Zähler wieder auf 100 %. Tu das

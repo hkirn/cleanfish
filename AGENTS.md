@@ -119,6 +119,7 @@ tools/vendor.sh                    # downloads the pinned Python packages again
   changes earlier than the state; emptying the dust box changes neither, it has its own value.
 - The robot resets area and time to 0 a while after a cleaning.
 - This robot reports no value for the mop pads.
+- Low detergent is no error: only the value 27.4 changes to 2. This robot reports no level in %.
 - Confirmed on the real robot with the library: login, status, renewal, locate, start,
   pause, resume, dock, stop (2026-12-23 from the app: it stops where it is, dock works
   afterwards).
@@ -183,7 +184,8 @@ The history of the cleanings (0.6.0) was confirmed on the phone: swiping, list c
 official app, old maps with the way, zoom.
 
 **Next** (order decided by the maintainer on 2026-12-30)
-1. 0.6.0: finish and release it. Still to check: a new cleaning appears at the top of the history.
+1. 0.6.0: finish and release it. Still to check: the note about the
+   detergent. The history is confirmed; a new cleaning can take a while to reach the cloud.
 2. 0.7.0: clean single rooms by tapping them on the map, then zones.
 3. 0.8.0: small settings together: how often the dust box is emptied, drying time, do not disturb,
    volume, CleanGenius.

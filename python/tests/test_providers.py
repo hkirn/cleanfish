@@ -122,6 +122,15 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual({c.value for c in status.actions}
                              & {"clean_station", "clear_warning"}, extra)
 
+    async def test_detergent(self):
+        """A low level is shown next to an error and blocks nothing; values of a real robot."""
+        for values, low in (({}, False), ({(27, 4): 0}, False), ({(27, 4): 2}, True),
+                            ({(27, 4): 2, (2, 2): 114}, True)):
+            self.cloud.values = values
+            status = await self.provider.status(self.robot)
+            self.assertEqual((status.detergent_low, status.error_code), (low, values.get((2, 2), 0)))
+            self.assertIn(Command.START, status.actions)
+
     async def test_humidity(self):
         """Only unusual values are shown exactly; the washing interval has its own error."""
         for value, shown in ((16, ("moist", None)), (20, ("moist", 20)), (27, ("wet", None))):

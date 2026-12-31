@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="de">
 <context>
     <name>AboutPage</name>
@@ -1468,6 +1467,10 @@
     <message>
         <source>Clean</source>
         <translation>Reinigen</translation>
+    </message>
+    <message>
+        <source>Detergent is almost empty</source>
+        <translation>Reinigungsmittel ist fast leer</translation>
     </message>
 </context>
 <context>

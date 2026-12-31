@@ -11,6 +11,8 @@ event            payload
 ``robot``        (dict of the selected robot)
 ``status``       (dict, see core.models.RobotStatus)
 ``map``          (dict, see core.models.RobotMap)
+``history``      (list of the last cleanings, see core.models.Cleaning)
+``cleaningMap``  (str id of the cleaning, dict like ``map``)
 ``station``      (list of what the station can do now, see core.models.STATION_TASKS)
 ``commandDone``  (str command, setting, "station_" + task or "reset_" + part) the robot has confirmed it, or the status
                  shows that it was carried out although the answer was missing
@@ -19,7 +21,8 @@ event            payload
 ``savedLogin``   (bool exists) whether a login is stored for the next start
 ``error``        (str code, str operation), codes see core.errors, or "internal";
                  operation: "login", "restore", "select", "refresh", "logout",
-                 "save", "map", "station" or like ``commandDone``
+                 "save", "map", "history", "cleaning_map:" + id of the cleaning, "station" or
+                 like ``commandDone``
 ===============  ===========================================================
 
 The password only exists in memory. If the user wants to stay logged in, the
@@ -77,6 +80,15 @@ def _send_to_qml(event: str, *args: Any) -> None:
     import pyotherside  # only available inside the app
 
     pyotherside.send(event, *args)
+
+
+def _color(text: str) -> tuple[int, int, int]:
+    """Convert a color of QML.
+
+    Args:
+        text: "#rrggbb" or "#aarrggbb".
+    """
+    return tuple(bytes.fromhex(text[-6:]))
 
 
 class Backend:
@@ -415,33 +427,40 @@ class Backend:
             return
         self._send("station", list(tasks))
 
-    async def _read_map(self, wall: tuple[int, int, int]) -> None:
-        """Read and send the map without blocking the other operations.
+    async def _read_aside(
+        self,
+        operation: str,
+        event: str,
+        read: Callable[[RobotProvider, Robot], Coroutine[Any, Any, tuple[Any, ...]]],
+    ) -> None:
+        """Read something slow and send it without blocking the other operations.
 
         Args:
-            wall: Color of the walls.
+            operation: Name for the error event.
+            event: Name of the event with the result.
+            read: Reads it from a provider for a robot, returns the payload of the event.
         """
         provider, robot = self._provider, self._robot
         if provider is None:
             return
         try:
-            result = (await provider.map(robot, wall)).to_dict()
+            result = await read(provider, robot)
         except Exception as error:  # noqa: BLE001 - never lose an error
             if self._provider is not provider or self._robot is not robot:
                 return      # logged out or another robot: nobody waits for it
             code = error.code if isinstance(error, RobotError) else "internal"
             # without the text, it could contain parts of the map
-            LOG.warning("map failed: %s", type(error).__name__)
-            requestlog.failure("map", code)
+            LOG.warning("%s failed: %s", operation, type(error).__name__)
+            requestlog.failure(operation, code)
             if isinstance(error, LoginError):
                 async with self._lock:
                     if self._provider is not provider:
                         return
                     await self._expire()
-            self._send("error", code, "map")
+            self._send("error", code, operation)
             return
         if self._provider is provider and self._robot is robot:
-            self._send("map", result)
+            self._send(event, *result)
 
     def _stop_following(self) -> None:
         """Do not read the status because of the last command any more."""
@@ -695,8 +714,55 @@ class Backend:
         Args:
             wall: Color of the walls as "#rrggbb" or "#aarrggbb".
         """
+        color = _color(wall)
+
+        async def read(provider: RobotProvider, robot: Robot) -> tuple[Any, ...]:
+            """Read the current map.
+
+            Args:
+                provider: Where to read it.
+                robot: The robot.
+            """
+            return ((await provider.map(robot, color)).to_dict(),)
+
         return asyncio.run_coroutine_threadsafe(
-            self._read_map(tuple(bytes.fromhex(wall[-6:]))), self._loop)
+            self._read_aside("map", "map", read), self._loop)
+
+    def read_history(self) -> Future[None]:
+        """Read the last cleanings; answers with ``history``, otherwise like :meth:`read_map`."""
+
+        async def read(provider: RobotProvider, robot: Robot) -> tuple[Any, ...]:
+            """Read the list.
+
+            Args:
+                provider: Where to read it.
+                robot: The robot.
+            """
+            return ([c.to_dict() for c in await provider.history(robot)],)
+
+        return asyncio.run_coroutine_threadsafe(
+            self._read_aside("history", "history", read), self._loop)
+
+    def read_cleaning_map(self, cleaning_id: str, wall: str) -> Future[None]:
+        """Read the map of a cleaning; answers with ``cleaningMap``, else like :meth:`read_map`.
+
+        Args:
+            cleaning_id: Id from the list of ``history``.
+            wall: Color of the walls.
+        """
+        color = _color(wall)
+
+        async def read(provider: RobotProvider, robot: Robot) -> tuple[Any, ...]:
+            """Read the old map.
+
+            Args:
+                provider: Where to read it.
+                robot: The robot.
+            """
+            return cleaning_id, (await provider.cleaning_map(robot, cleaning_id, color)).to_dict()
+
+        return asyncio.run_coroutine_threadsafe(
+            self._read_aside(f"cleaning_map:{cleaning_id}", "cleaningMap", read), self._loop)
 
     def run_command(self, name: str) -> Future[None]:
         """Send a command; answers with ``commandDone`` or ``error``, later ``status``.
@@ -854,6 +920,21 @@ def read_map(wall: str) -> None:
         wall: Color of the walls.
     """
     _backend.read_map(wall)
+
+
+def read_history() -> None:
+    """Call :meth:`Backend.read_history`."""
+    _backend.read_history()
+
+
+def read_cleaning_map(cleaning_id: str, wall: str) -> None:
+    """Call :meth:`Backend.read_cleaning_map`.
+
+    Args:
+        cleaning_id: Id from the list of ``history``.
+        wall: Color of the walls.
+    """
+    _backend.read_cleaning_map(cleaning_id, wall)
 
 
 def run_command(name: str) -> None:

@@ -13,7 +13,7 @@ from unittest import mock
 import common  # noqa: F401 - sets the import paths
 from cleanfish import backend, requestlog
 from cleanfish.core import errors
-from cleanfish.core.models import Command, Robot, RobotMap, RobotStatus
+from cleanfish.core.models import Cleaning, Command, Robot, RobotMap, RobotStatus
 from cleanfish.config import Config
 from cleanfish.core.provider import RobotProvider
 from cleanfish.secretstore import SecretsError, SecretsLockedError
@@ -108,6 +108,16 @@ class FakeProvider(RobotProvider):
         if self.map_error:
             raise self.map_error
         return RobotMap(2, 1, robot.id.encode(), station=(1.0, 0.5))
+
+    async def history(self, robot):
+        """Return one cleaning, with the same waiting and errors as the map."""
+        await self.map(robot, None)
+        return [Cleaning("7", 1000, 52, 46, "cleaning", "completed", has_map=True)]
+
+    async def cleaning_map(self, robot, cleaning_id, wall):
+        """Return a map that contains the id."""
+        await self.map(robot, wall)
+        return RobotMap(2, 1, cleaning_id.encode())
 
     async def run(self, robot, command):
         """Remember the command, then fail if wanted."""
@@ -289,6 +299,35 @@ class BackendTest(Base):
         self.assertTrue(provider.closed)
         self.events.clear()
         self.backend.read_map("#102030").result(5)
+        self.assertEqual(self.events, [])
+
+    def test_history(self):
+        """List and maps of the cleanings arrive like the map, their errors are told apart."""
+        provider = self.login()
+        self.events.clear()
+        self.backend.read_history().result(5)
+        self.backend.read_cleaning_map("7", "#ff102030").result(5)
+        [(event, [cleaning]), (event2, number, data)] = self.events
+        self.assertEqual((event, cleaning["id"], cleaning["area"], cleaning["reason"]),
+                         ("history", "7", 46, None))
+        self.assertEqual((event2, number, data["image"]),
+                         ("cleaningMap", "7", "data:image/png;base64,Nw=="))
+        self.assertEqual(provider.walls, [None, (16, 32, 48)])
+        provider.map_error = errors.NoMapError()
+        self.events.clear()
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.backend.read_history().result(5)
+            self.backend.read_cleaning_map("7", "#102030").result(5)
+        self.assertEqual(self.events, [("error", "no_map", "history"),
+                                       ("error", "no_map", "cleaning_map:7")])
+        # too late for another robot
+        provider.map_error, provider.map_waits = None, True
+        result = self.backend.read_history()
+        self.wait_for(lambda: len(provider.walls) == 5)
+        self.do("select_robot", "b")
+        self.events.clear()
+        provider.map_waits = False
+        result.result(5)
         self.assertEqual(self.events, [])
 
     def test_login_failures(self):

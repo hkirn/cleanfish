@@ -111,6 +111,39 @@ class RobotStatus:
 
 
 @dataclass(frozen=True)
+class Cleaning:
+    """A finished cleaning. None = not recorded.
+
+    Attributes:
+        id: Identifies it among the cleanings of the robot.
+        start: Start, Unix time in s.
+        minutes: Duration in min.
+        area: Cleaned area in m².
+        kind: E.g. "cleaning" (everything), "segment_cleaning" (rooms) or "zone_cleaning".
+        result: "completed", "interrupted", "manually_ended" or "failed".
+        reason: Why it was interrupted, e.g. "robot_lifted".
+        mop: Whether mops were attached.
+        cleangenius: Whether the robot chose the settings itself.
+        has_map: Whether RobotProvider.cleaning_map can be tried.
+    """
+
+    id: str
+    start: int
+    minutes: int | None = None
+    area: int | None = None
+    kind: str | None = None
+    result: str | None = None
+    reason: str | None = None
+    mop: bool | None = None
+    cleangenius: bool = False
+    has_map: bool = False
+
+    def to_dict(self) -> dict[str, Any]:
+        """Return all fields for QML."""
+        return asdict(self)
+
+
+@dataclass(frozen=True)
 class RobotMap:
     """Map of a home, ready to be drawn. Personal data, neither log nor store it.
 

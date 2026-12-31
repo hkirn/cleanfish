@@ -685,6 +685,50 @@ DE = {
         "Die Station meldet nicht, dass sie begonnen hat. Bitte sieh nach, bevor du es noch einmal versuchst.",
     "For wet mops the robot has to wash them more often. Choose 20 or less on the page Maintenance.":
         "Für nasse Mopps muss der Roboter sie öfter waschen. Wähle auf der Seite Wartung 20 oder weniger.",
+    "Complete cleaning":
+        "Komplette Reinigung",
+    "Room cleaning":
+        "Raumreinigung",
+    "Zone cleaning":
+        "Zonenreinigung",
+    "Partial cleaning":
+        "Teilreinigung",
+    "Shortcut":
+        "Kurzbefehl",
+    "Cleaning":
+        "Reinigung",
+    "Cleanings":
+        "Reinigungen",
+    "Completed":
+        "Abgeschlossen",
+    "Interrupted":
+        "Abgebrochen",
+    "Ended by hand":
+        "Von Hand beendet",
+    "Failed":
+        "Fehlgeschlagen",
+    "Task completed":
+        "Aufgabe abgeschlossen",
+    "Robot was lifted":
+        "Roboter wurde angehoben",
+    "Robot has fallen":
+        "Roboter ist abgestürzt",
+    "A mop was removed":
+        "Ein Mopp wurde entfernt",
+    "ddd, MMM d, hh:mm":
+        "ddd, d. MMM, hh:mm",
+    "Loading…":
+        "Wird geladen…",
+    "No cleanings recorded":
+        "Keine Reinigungen aufgezeichnet",
+    "with mops":
+        "mit Mopps",
+    "without mops":
+        "ohne Mopps",
+    "No map was recorded for this cleaning.":
+        "Zu dieser Reinigung wurde keine Karte aufgezeichnet.",
+    "The map of this cleaning is not available.":
+        "Die Karte dieser Reinigung ist nicht verfügbar.",
 }
 
 path = pathlib.Path(__file__).resolve().parents[1] / "translations" / "cleanfish-de.ts"

@@ -104,6 +104,44 @@
     </message>
 </context>
 <context>
+    <name>CleaningPage</name>
+    <message>
+        <source>with mops</source>
+        <translation>mit Mopps</translation>
+    </message>
+    <message>
+        <source>without mops</source>
+        <translation>ohne Mopps</translation>
+    </message>
+    <message>
+        <source>No map was recorded for this cleaning.</source>
+        <translation>Zu dieser Reinigung wurde keine Karte aufgezeichnet.</translation>
+    </message>
+    <message>
+        <source>Reload the map</source>
+        <translation>Karte neu laden</translation>
+    </message>
+</context>
+<context>
+    <name>HistoryPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation>Aktualisieren</translation>
+    </message>
+    <message>
+        <source>Cleanings</source>
+        <translation>Reinigungen</translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation>Wird geladen…</translation>
+    </message>
+    <message>
+        <source>No cleanings recorded</source>
+        <translation>Keine Reinigungen aufgezeichnet</translation>
+    </message>
+</context>
+<context>
     <name>LicenseTextPage</name>
     <message>
         <source>Open project website</source>
@@ -1178,6 +1216,67 @@
         <source>Automatically</source>
         <translation>Automatisch</translation>
     </message>
+    <message>
+        <source>Complete cleaning</source>
+        <translation>Komplette Reinigung</translation>
+    </message>
+    <message>
+        <source>Room cleaning</source>
+        <translation>Raumreinigung</translation>
+    </message>
+    <message>
+        <source>Zone cleaning</source>
+        <translation>Zonenreinigung</translation>
+    </message>
+    <message>
+        <source>Partial cleaning</source>
+        <translation>Teilreinigung</translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation>Kurzbefehl</translation>
+    </message>
+    <message>
+        <source>Cleaning</source>
+        <translation>Reinigung</translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation>Abgeschlossen</translation>
+    </message>
+    <message>
+        <source>Interrupted</source>
+        <translation>Abgebrochen</translation>
+    </message>
+    <message>
+        <source>Ended by hand</source>
+        <translation>Von Hand beendet</translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation>Fehlgeschlagen</translation>
+    </message>
+    <message>
+        <source>Task completed</source>
+        <translation>Aufgabe abgeschlossen</translation>
+    </message>
+    <message>
+        <source>Robot was lifted</source>
+        <translation>Roboter wurde angehoben</translation>
+    </message>
+    <message>
+        <source>Robot has fallen</source>
+        <translation>Roboter ist abgestürzt</translation>
+    </message>
+    <message>
+        <source>A mop was removed</source>
+        <translation>Ein Mopp wurde entfernt</translation>
+    </message>
+    <message>
+        <source>ddd, MMM d, hh:mm</source>
+        <extracomment>Format of date and time, see the Qt documentation of QDateTime::toString</extracomment>
+        <translation>ddd, d. MMM, hh:mm</translation>
+    </message>
 </context>
 <context>
     <name>ResetDialog</name>
@@ -1452,6 +1551,10 @@
     <message>
         <source>The station does not report that it has begun. Please look at it before you try again.</source>
         <translation>Die Station meldet nicht, dass sie begonnen hat. Bitte sieh nach, bevor du es noch einmal versuchst.</translation>
+    </message>
+    <message>
+        <source>The map of this cleaning is not available.</source>
+        <translation>Die Karte dieser Reinigung ist nicht verfügbar.</translation>
     </message>
 </context>
 </TS>

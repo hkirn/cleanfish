@@ -7,6 +7,10 @@ Page {
     id: page
     allowedOrientations: Orientation.All
 
+    // The history is reached by swiping to the left.
+    onStatusChanged: if (status === PageStatus.Active && !pageStack.nextPage(page))
+                         pageStack.pushAttached(Qt.resolvedUrl("HistoryPage.qml"))
+
     readonly property var s: app.status
     readonly property bool known: s.state !== undefined
     readonly property string worn: known ? app.mostWorn() : ""

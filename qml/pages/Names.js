@@ -291,6 +291,80 @@ function washing(value) {
 }
 
 /**
+ * Tell what was cleaned.
+ * @param {string} name  see core.models.Cleaning.kind, may be missing
+ * @returns {string} translated text
+ */
+function cleaningKind(name) {
+    switch (name) {
+    case "cleaning": return qsTr("Complete cleaning")
+    case "segment_cleaning": return qsTr("Room cleaning")
+    case "zone_cleaning": return qsTr("Zone cleaning")
+    case "spot_cleaning": return qsTr("Spot cleaning")
+    case "partial_cleaning": return qsTr("Partial cleaning")
+    case "shortcut": return qsTr("Shortcut")
+    case "summon_clean": return qsTr("Called for cleaning")
+    }
+    return name ? text(name) : qsTr("Cleaning")
+}
+
+/**
+ * Tell how a cleaning ended.
+ * @param {string} name  see core.models.Cleaning.result, may be missing
+ * @returns {string} translated text, "–" without a name
+ */
+function cleaningResult(name) {
+    switch (name) {
+    case "completed": return qsTr("Completed")
+    case "interrupted": return qsTr("Interrupted")
+    case "manually_ended": return qsTr("Ended by hand")
+    case "failed": return qsTr("Failed")
+    }
+    return text(name)
+}
+
+/**
+ * Tell why a cleaning was interrupted.
+ * @param {string} name  see core.models.Cleaning.reason
+ * @returns {string} translated text
+ */
+function interruptReason(name) {
+    switch (name) {
+    case "task_completed": return qsTr("Task completed")
+    case "robot_lifted": return qsTr("Robot was lifted")
+    case "robot_fallen": return qsTr("Robot has fallen")
+    case "cliff_sensor_error": return qsTr("Check the cliff sensors")
+    case "mop_pad_removed": return qsTr("A mop was removed")
+    case "mop_pad_fallen_off":
+    case "mop_pad_fallen_off_by_table":
+    case "mop_pad_fallen_off_by_obstacle":
+    case "mop_pad_fallen_off_crossing_obstacle":
+    case "mop_pad_abnormally_removed": return qsTr("A mop has come off")
+    case "mop_pad_stuck": return qsTr("A mop does not turn")
+    case "brush_entangled_by_obstacle":
+    case "brush_entangled_by_carpet":
+    case "brush_entangled_by_object": return qsTr("Main brush is blocked")
+    case "laser_distance_sensor_error": return qsTr("Laser sensor error")
+    case "robot_is_stuck_on_step": return qsTr("Stuck on a threshold")
+    case "robot_is_stuck_on_obstacle": return qsTr("Stuck at an obstacle")
+    case "base_station_powered_off": return qsTr("Station has no power")
+    case "abnormal_docking": return qsTr("Could not return to the station")
+    case "cannot_find_base_station": return qsTr("Station not found")
+    }
+    return text(name)
+}
+
+/**
+ * Format the start of a cleaning.
+ * @param {number} seconds  Unix time in s
+ * @returns {string} weekday, date and time in the language of the phone
+ */
+function startTime(seconds) {
+    //: Format of date and time, see the Qt documentation of QDateTime::toString
+    return new Date(seconds * 1000).toLocaleString(Qt.locale(), qsTr("ddd, MMM d, hh:mm"))
+}
+
+/**
  * Make any name readable. Names that are new in the library stay English.
  * @param {string} name  e.g. "blocked_3", may be missing
  * @returns {string} text, "–" without a name

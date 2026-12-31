@@ -307,6 +307,51 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
             with self.assertRaises(expected):
                 await provider.map(robot, (1, 2, 3))
 
+    async def test_history(self):
+        """Cleanings keep the name of their map file inside the provider."""
+        provider = DreameProvider({"username": "me", "password": "pw", "region": "eu"},
+                                  client=FakeCloud)
+        [robot] = await provider.robots()
+        entry = dreame_client.Cleaning(1000, 52, 46, "cleaning", "interrupted", "robot_lifted",
+                                       "cleangenius", None, True, "secret,key", {})
+        old = replace(entry, start=900, file=None, method="default_mode")
+        asked = []
+
+        async def history(_device):
+            """Return two cleanings."""
+            return [entry, old]
+
+        async def cleaning_map(_device, cleaning):
+            """Return a map or fail."""
+            asked.append(cleaning)
+            if provider._cloud.error:
+                raise provider._cloud.error
+            return dreame_client.VacuumMap(1, 1, 50, 0, 0, pixels=b"\1")
+
+        provider._cloud.get_history, provider._cloud.get_cleaning_map = history, cleaning_map
+        with self.assertRaises(errors.NoMapError):      # the list was not read yet
+            await provider.cleaning_map(robot, "1000", (1, 2, 3))
+        first, second = await provider.history(robot)
+        self.assertNotIn("secret", repr(first) + str(first.to_dict()))
+        self.assertEqual((first.id, first.start, first.reason, first.cleangenius, first.has_map),
+                         ("1000", 1000, "robot_lifted", True, True))
+        self.assertEqual((second.cleangenius, second.has_map), (False, False))
+        self.assertEqual((await provider.cleaning_map(robot, "1000", (1, 2, 3))).width, 1)
+        self.assertEqual(asked, [entry])
+        provider._cloud.error = dreame_client.ServerError("x")
+        with self.assertRaises(errors.NoMapError):
+            await provider.cleaning_map(robot, "1000", (1, 2, 3))
+
+    async def test_demo_history(self):
+        """The demo robots have invented cleanings, not all with a map."""
+        provider = DemoProvider({})
+        robot = (await provider.robots())[0]
+        cleanings = await provider.history(robot)
+        self.assertEqual(cleanings, sorted(cleanings, key=lambda c: -c.start))
+        self.assertTrue((await provider.cleaning_map(robot, cleanings[0].id, (0, 0, 0))).way)
+        with self.assertRaises(errors.NoMapError):
+            await provider.cleaning_map(robot, cleanings[-1].id, (0, 0, 0))
+
     async def test_demo(self):
         """The demo robot stands in its station, later at the end of its way."""
         clock = [0.0]

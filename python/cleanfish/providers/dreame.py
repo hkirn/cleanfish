@@ -10,11 +10,11 @@ import dreame_client
 
 from cleanfish import requestlog
 from cleanfish.core import errors
-from cleanfish.core.models import Command, Robot, RobotMap, RobotStatus
+from cleanfish.core.models import Cleaning, Command, Robot, RobotMap, RobotStatus
 from cleanfish.core.provider import RobotProvider
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Awaitable, Callable, Iterator
 
 LIBRARY_VERSION = dreame_client.__version__
 
@@ -269,6 +269,8 @@ class DreameProvider(RobotProvider):
             on_request=lambda r: requestlog.request(r.name, r.seconds, r.result, r.attempt),
         )
         self._devices: dict[str, dreame_client.Device] = {}
+        #: robot id -> id of the cleaning -> cleaning, see history()
+        self._cleanings: dict[str, dict[str, dreame_client.Cleaning]] = {}
         self._washing_paused: set[str] = set()      # ids of robots, see run()
         self._warnings: dict[str, int] = {}     # robot id -> warning that can be confirmed
 
@@ -389,15 +391,59 @@ class DreameProvider(RobotProvider):
             robot: Robot from :meth:`robots`.
             wall: Color of the walls.
         """
+        data = await self._load_map(self._cloud.get_map(self._devices[robot.id]))
+        requestlog.map_loaded(len(data.tracks))
+        # takes a moment, other operations have to go on
+        return await asyncio.to_thread(convert_map, data, wall)
+
+    async def _load_map(
+        self, request: Awaitable[dreame_client.VacuumMap]
+    ) -> dreame_client.VacuumMap:
+        """Wait for a map.
+
+        Args:
+            request: Call of the library.
+
+        Raises:
+            NoMapError: There is no usable map.
+        """
         try:
             with _translated_errors():
-                data = await self._cloud.get_map(self._devices[robot.id])
+                return await request
         except errors.RobotError as error:
             if type(error) is errors.RobotError:    # without a more exact reason
                 raise errors.NoMapError from None
             raise
-        requestlog.map_loaded(len(data.tracks))
-        # takes a moment, other operations have to go on
+
+    async def history(self, robot: Robot) -> list[Cleaning]:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+        """
+        with _translated_errors():
+            found = await self._cloud.get_history(self._devices[robot.id])
+        self._cleanings[robot.id] = {str(c.start): c for c in found}
+        return [Cleaning(
+            id=str(c.start), start=c.start, minutes=c.minutes, area=c.area, kind=c.kind,
+            result=c.result, reason=c.reason, mop=c.mop,
+            cleangenius=c.method == "cleangenius", has_map=bool(c.file)) for c in found]
+
+    async def cleaning_map(
+        self, robot: Robot, cleaning_id: str, wall: tuple[int, int, int]
+    ) -> RobotMap:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            cleaning_id: Cleaning.id from the last :meth:`history`.
+            wall: Color of the walls.
+        """
+        cleaning = self._cleanings.get(robot.id, {}).get(cleaning_id)
+        if cleaning is None:
+            raise errors.NoMapError
+        data = await self._load_map(
+            self._cloud.get_cleaning_map(self._devices[robot.id], cleaning))
         return await asyncio.to_thread(convert_map, data, wall)
 
     async def run(self, robot: Robot, command: Command) -> None:

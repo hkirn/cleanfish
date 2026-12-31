@@ -30,6 +30,15 @@ ApplicationWindow {
     property bool mapLoading: false
     property double mapRequested: 0     // time in ms of the last request, 0 = load it with the next status
     property string mapState: ""        // state of the robot at that time
+    property var history: []            // the last cleanings, see core.models.Cleaning
+    property bool historyLoading: false
+    property string historyError: ""
+    property double historyTime: 0      // time in ms of the last answer, 0 = none
+    property string historyState: ""    // state of the robot at the last request
+    property var cleaningMap: ({})      // map of the cleaning cleaningMapId, only in memory
+    property string cleaningMapId: ""
+    property bool cleaningMapLoading: false
+    property string cleaningMapError: ""
     readonly property bool loggedIn: robot.id !== undefined
 
     signal commandDone(string command)  // the robot confirmed a command
@@ -217,6 +226,53 @@ ApplicationWindow {
                 : age >= 29 && (cleaning || status.state !== mapState))) loadMap()
     }
 
+    /** Read the last cleanings; the backend answers with "history" or "error". */
+    function loadHistory() {
+        if (!loggedIn || historyLoading) return
+        historyError = ""
+        historyLoading = true
+        historyState = status.state || ""
+        py.call("cleanfish.backend.read_history", [])
+    }
+
+    /**
+     * Load the visible list of the cleanings again if it may be outdated: after a change of the
+     * state, because the robot records a cleaning some time after its end.
+     * @param {bool} opened  the page or the app has just become visible: also if the list is
+     *                       older than a minute
+     */
+    function updateHistory(opened) {
+        if (!applicationActive) return
+        if ((opened && Date.now() - historyTime > 60000)
+                || (status.state && status.state !== historyState)) loadHistory()
+    }
+
+    /**
+     * Read the map of a finished cleaning; the backend answers with "cleaningMap" or "error".
+     * @param {string} id  id from the list "history"
+     */
+    function loadCleaningMap(id) {
+        if (cleaningMapId === id && (cleaningMapLoading || cleaningMap.image)) return
+        cleaningMap = ({})
+        cleaningMapId = id
+        cleaningMapError = ""
+        cleaningMapLoading = true
+        py.call("cleanfish.backend.read_cleaning_map", [id, Theme.primaryColor.toString()])
+    }
+
+    /** Forget the cleanings, they belong to another robot. */
+    function clearHistory() {
+        history = []
+        historyLoading = false
+        historyError = ""
+        historyTime = 0
+        historyState = ""
+        cleaningMap = ({})
+        cleaningMapId = ""
+        cleaningMapLoading = false
+        cleaningMapError = ""
+    }
+
     /** Forget the map, it belongs to another robot. */
     function clearMap() {
         map = ({})
@@ -284,7 +340,9 @@ ApplicationWindow {
                                             "use it any more.")
         case "no_robot":      return qsTr("There is no robot vacuum in this account. Set it up in " +
                                             "the Dreamehome app first and check the region.")
-        case "no_map":        return qsTr("The robot sent no map. Please try again in a moment.")
+        case "no_map":        return operation.indexOf("cleaning_map:") === 0
+                                     ? qsTr("The map of this cleaning is not available.")
+                                     : qsTr("The robot sent no map. Please try again in a moment.")
         case "no_connection": return qsTr("No connection to the server.")
         case "rate_limited":  return qsTr("Too many requests. Please wait a while.")
         case "unavailable":   return qsTr("The robot does not answer. Is it switched on and online?")
@@ -312,6 +370,7 @@ ApplicationWindow {
         pendingCommand = ""
         stationTasks = []
         clearMap()
+        clearHistory()
         pageStack.replaceAbove(null, Qt.resolvedUrl("pages/LoginPage.qml"))
     }
 
@@ -360,6 +419,7 @@ ApplicationWindow {
                 app.stationTasks = []
                 app.statusTime = ""
                 app.clearMap()
+                app.clearHistory()
                 app.robot = robot
             })
             setHandler("status", function(status) {
@@ -378,6 +438,16 @@ ApplicationWindow {
                 app.mapLoading = false
                 // requested before the app was in the background
                 if (app.mapRequested === 0) app.updateMap()
+            })
+            setHandler("history", function(cleanings) {
+                app.history = cleanings
+                app.historyTime = Date.now()
+                app.historyLoading = false
+            })
+            setHandler("cleaningMap", function(id, map) {
+                if (id !== app.cleaningMapId) return    // another one was opened meanwhile
+                app.cleaningMap = map
+                app.cleaningMapLoading = false
             })
             setHandler("commandDone", function(command) {
                 app.pendingSent = true
@@ -399,6 +469,17 @@ ApplicationWindow {
                 if (operation === "map" && code !== "auth") {
                     app.mapLoading = false
                     app.mapError = errorText(code, operation)
+                    return
+                }
+                if (operation === "history" && code !== "auth") {
+                    app.historyLoading = false
+                    app.historyError = errorText(code, operation)
+                    return
+                }
+                if (operation.indexOf("cleaning_map:") === 0 && code !== "auth") {
+                    if (operation !== "cleaning_map:" + app.cleaningMapId) return
+                    app.cleaningMapLoading = false
+                    app.cleaningMapError = errorText(code, operation)
                     return
                 }
                 // perhaps it was carried out: the buttons stay blocked until the next status

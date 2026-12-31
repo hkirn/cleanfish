@@ -6,6 +6,8 @@
 - Empty the dust box, wash the mops, start and stop drying them
 - Set the counter of a part back after it was replaced or cleaned
 - Choose how often the mops are washed during a cleaning: by area, by time or after every room
+- Swiping left on the main page shows the last cleanings with time, kind, area, duration and
+  result; tapping one shows its map
 
 ## 0.5.7 – 2026-12-26
 

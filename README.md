@@ -25,6 +25,7 @@ What is new: [changelog](CHANGELOG.md).
 - Let the station empty the dust box and wash or dry the mops
 - Choose how often the mops are washed during a cleaning
 - Map with rooms, station, robot and the way of the last cleaning
+- History of the last cleanings with time, kind, area, duration, result and map
 - Several robots in one account
 - Cover with battery, state and pause or continue
 - Demo robots to try the app without an account
@@ -91,6 +92,10 @@ for updates itself. You can also [build](#development) the package yourself.
   uploads a file and the app sends three requests, in addition to those for the status. Names
   and types of the rooms come from the Dreamehome app. Carpets, no-go zones and furniture are
   not shown.
+- **History:** Swipe left on the main page to see up to 30 finished cleanings, the newest first. Tap
+  one to see its map. The list comes from the cloud, the robot is not asked. A new cleaning can
+  appear some time after its end, in the Dreamehome app too. Older maps may no
+  longer be available, and they show the rooms as they were divided and named then.
 - **Refresh:** The app refreshes while it is visible, every 15, 30 or 60 seconds. After a
   failed refresh it tries again once a minute until it works.
 - **Settings:** There you can also switch on a few seconds to cancel before a new cleaning.

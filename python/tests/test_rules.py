@@ -48,6 +48,16 @@ class RulesTest(unittest.TestCase):
             for name in table.values():
                 self.assertTrue({name, re.sub(r"_[0-9]+$", "", name)} & known, name)
 
+    def test_qml_knows_the_history(self):
+        """Every result and every reason of an interruption has a text in QML."""
+        from dreame_client import codes
+
+        text = (ROOT / "qml/pages/Names.js").read_text()
+        for function, table in (("cleaningResult", codes.CLEANING_RESULTS),
+                                ("interruptReason", codes.INTERRUPT_REASONS)):
+            body = text.split(f"function {function}(")[1].split("\n}\n")[0]
+            self.assertLessEqual(set(table.values()), set(re.findall(r'case "(\w+)"', body)))
+
     def test_qml_knows_all_tasks(self):
         """Every task of the station has a button."""
         from cleanfish.core.models import STATION_TASKS

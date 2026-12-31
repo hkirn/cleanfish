@@ -104,6 +104,44 @@
     </message>
 </context>
 <context>
+    <name>CleaningPage</name>
+    <message>
+        <source>with mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>without mops</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No map was recorded for this cleaning.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reload the map</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>HistoryPage</name>
+    <message>
+        <source>Refresh</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cleanings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Loading…</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No cleanings recorded</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>LicenseTextPage</name>
     <message>
         <source>Open project website</source>
@@ -1178,6 +1216,67 @@
         <source>Automatically</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Complete cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Room cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Zone cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Partial cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Shortcut</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Completed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Interrupted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ended by hand</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Task completed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot was lifted</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Robot has fallen</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A mop was removed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>ddd, MMM d, hh:mm</source>
+        <extracomment>Format of date and time, see the Qt documentation of QDateTime::toString</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ResetDialog</name>
@@ -1451,6 +1550,10 @@
     </message>
     <message>
         <source>The station does not report that it has begun. Please look at it before you try again.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The map of this cleaning is not available.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

@@ -5,12 +5,12 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from typing import TYPE_CHECKING, Any
 
-from .errors import NotAllowedError
+from .errors import NoMapError, NotAllowedError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from .models import Command, Robot, RobotMap, RobotStatus
+    from .models import Cleaning, Command, Robot, RobotMap, RobotStatus
 
 
 class RobotProvider(ABC):
@@ -122,6 +122,29 @@ class RobotProvider(ABC):
         Raises:
             NoMapError: The robot sent no usable map.
         """
+
+    async def history(self, robot: Robot) -> list[Cleaning]:
+        """List the last cleanings, the newest first; may run at the same time as others.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+        """
+        return []
+
+    async def cleaning_map(
+        self, robot: Robot, cleaning_id: str, wall: tuple[int, int, int]
+    ) -> RobotMap:
+        """Read the map of a finished cleaning; may run at the same time as others.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            cleaning_id: Cleaning.id from the last :meth:`history`.
+            wall: Color of the walls, see :meth:`map`.
+
+        Raises:
+            NoMapError: There is no usable map of it.
+        """
+        raise NoMapError
 
     @abstractmethod
     async def run(self, robot: Robot, command: Command) -> None:

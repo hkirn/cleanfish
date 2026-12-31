@@ -5,7 +5,8 @@ from __future__ import annotations
 import time
 from typing import TYPE_CHECKING, Any
 
-from cleanfish.core.models import Command, Robot, RobotMap, RobotStatus
+from cleanfish.core.errors import NoMapError
+from cleanfish.core.models import Cleaning, Command, Robot, RobotMap, RobotStatus
 from cleanfish.core.provider import RobotProvider
 
 from .dreame import (
@@ -39,6 +40,19 @@ _EMPTYING = 200
 #: State -> (duration in simulated s, next state)
 _NEXT = {"returning": (120, "washing"), "washing": (180, "drying"),
          "drying": (3600, "charging_completed"), "station_cleaning": (60, "idle")}
+
+
+#: Invented cleanings: (hours ago, Cleaning without id and start)
+_HISTORY = (
+    (20, {"minutes": 52, "area": 46, "kind": "cleaning", "result": "completed", "mop": True,
+          "has_map": True}),
+    (45, {"minutes": 14, "area": 12, "kind": "segment_cleaning", "result": "manually_ended",
+          "mop": True, "has_map": True}),
+    (70, {"minutes": 9, "area": 7, "kind": "cleaning", "result": "interrupted",
+          "reason": "robot_lifted", "mop": False, "has_map": True}),
+    (96, {"minutes": 49, "area": 45, "kind": "cleaning", "result": "completed", "mop": True,
+          "cleangenius": True}),
+)
 
 
 def _demo_map(docked: bool, cleaned: float) -> MapData:
@@ -182,6 +196,9 @@ class DemoProvider(RobotProvider):
             clock: Returns the time in s, replaced in tests.
         """
         self._clock = clock
+        started = int(time.time())
+        self._history = [Cleaning(str(i), started - hours * 3600, **values)
+                         for i, (hours, values) in enumerate(_HISTORY)]
         now = self._now()
         self._robots = {"demo1": _DemoRobot(now, 100.0), "demo2": _DemoRobot(now, 60.0)}
 
@@ -295,6 +312,29 @@ class DemoProvider(RobotProvider):
         r = self._robots[robot.id]
         r.advance(self._now())
         return convert_map(_demo_map(r.docked, r.cleaned), wall)
+
+    async def history(self, robot: Robot) -> list[Cleaning]:
+        """See the base class; new cleanings are not added.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+        """
+        return list(self._history)
+
+    async def cleaning_map(
+        self, robot: Robot, cleaning_id: str, wall: tuple[int, int, int]
+    ) -> RobotMap:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            cleaning_id: Cleaning.id from :meth:`history`.
+            wall: Color of the walls.
+        """
+        cleaning = next((c for c in self._history if c.id == cleaning_id and c.has_map), None)
+        if cleaning is None:
+            raise NoMapError
+        return convert_map(_demo_map(True, cleaning.minutes * 60), wall)
 
     async def run(self, robot: Robot, command: Command) -> None:
         """See the base class.

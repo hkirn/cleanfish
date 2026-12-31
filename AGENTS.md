@@ -164,16 +164,33 @@ The tasks of the station and the frequency of the mop washing (0.6.0) were confi
 - `updateMap()` in `cleanfish.qml` decides when the map is loaded: with the first status, every
   30 s during a cleaning, after a change of the state, when the app becomes visible again, and
   10 minutes after a failure. `mapRequested = 0` means "with the next status".
-- `Backend._read_map` runs outside the operation lock, because it can take seconds, and drops
+- `Backend._read_aside` (map, history, maps of old cleanings) runs outside the operation lock, because it can take seconds, and drops
   its result if another robot was selected meanwhile.
+- `HistoryPage.qml` is attached to the main page (`pushAttached`). The main page attaches
+  it when it becomes active, unless it is still there. It loads the list only while
+  it is visible (`updateHistory()`): when it is opened or the app comes back, if the list is older
+  than a minute, and after every change of the state. The robot records a cleaning some time after
+  its end; on 2026-12-30 it was missing in the official app too while the mops were drying. The names of the map files stay in the provider, QML only gets
+  `Cleaning.has_map`.
+- `MapView.qml` is the map with zoom, used by the map page and by `CleaningPage.qml`.
 - After an interrupted washing of the mops, e.g. by an empty water tank, "Start" has to send
   `continue_washing` (`RobotStatus.continues`).
 - Sailjail hides `/usr/share/licenses` and everything else outside `/usr/share/cleanfish`. Files
   the app reads have to be in its own folder; neither host tests nor the emulator test show this.
 - For new buttons use `ActionTile` or `CommandButton`, not Silica's `Button`.
 
-**Next:** page with the history of the cleanings (second part of 0.6.0), then cleaning single
-rooms.
+The history of the cleanings (0.6.0) was confirmed on the phone: swiping, list compared with the
+official app, old maps with the way, zoom.
+
+**Next** (order decided by the maintainer on 2026-12-30)
+1. 0.6.0: finish and release it. Still to check: a new cleaning appears at the top of the history.
+2. 0.7.0: clean single rooms by tapping them on the map, then zones.
+3. 0.8.0: small settings together: how often the dust box is emptied, drying time, do not disturb,
+   volume, CleanGenius.
+4. Then decide whether live data (MQTT) and notifications are worth it.
+
+Left out on purpose: editing schedules (format unknown), changing the saved map (a mistake could
+damage it), setting up a robot.
 
 ## 7. Decisions
 | Date | Decision | Reason |

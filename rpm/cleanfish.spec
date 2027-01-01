@@ -6,7 +6,7 @@ Name:       cleanfish
 
 Summary:    Status and control of Dreame robot vacuums
 Version:    0.6.0
-Release:    7
+Release:    8
 License:    MIT
 URL:        https://github.com/hkirn/cleanfish
 Source0:    %{name}-%{version}.tar.bz2

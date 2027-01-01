@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.6.0 – not released yet
+## 0.6.0 – 2027-01-01
 
 - The page *Maintenance* is divided into parts, station and settings
 - Empty the dust box, wash the mops, start and stop drying them

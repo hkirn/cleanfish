@@ -147,7 +147,7 @@ Tested on a Jolla Phone (Sailfish OS 5.2, aarch64) with a Dreame L10s Ultra Gen 
 buttons, mode, suction, humidity, the guide for the washboard, maintenance, map, cover, log.
 Everything else was only checked with a simulated cloud or the demo robots.
 
-**Never tried with a real robot:** resetting a counter, confirming a note (`clear_warning`), the hint for CleanGenius,
+**Never tried with a real robot:** confirming a note (`clear_warning`), the hint for CleanGenius,
 the error `not_arrived`, "Stop" while the washing of the mops is interrupted, "Station" while an
 error is still reported, other models and regions.
 
@@ -184,8 +184,8 @@ The history of the cleanings (0.6.0) was confirmed on the phone: swiping, list c
 official app, old maps with the way, zoom.
 
 **Next** (order decided by the maintainer on 2026-12-30)
-1. 0.6.0: finish and release it. Still to check: the note about the
-   detergent. The history is confirmed; a new cleaning can take a while to reach the cloud.
+1. 0.6.0: released on 2027-01-01. Still to check when it occurs: the note about the detergent on the
+   phone. A new cleaning can take a while to reach the history of the cloud.
 2. 0.7.0: clean single rooms by tapping them on the map, then zones.
 3. 0.8.0: small settings together: how often the dust box is emptied, drying time, do not disturb,
    volume, CleanGenius, automatic adding of detergent (property 4.37; this robot reports 1 = on).

@@ -30,6 +30,7 @@ _ROOM_COLORS = ((51, 154, 240), (81, 207, 102), (252, 196, 25), (240, 101, 149),
 #: Error of the library -> error of the app; the first match counts
 _ERRORS = (
     (dreame_client.AuthError, errors.LoginError),
+    (dreame_client.NoAnswerError, errors.NoAnswerError),     # before its base class
     (dreame_client.NoConnectionError, errors.NoConnectionError),
     (dreame_client.RateLimitedError, errors.RateLimitedError),
     (dreame_client.DeviceUnavailableError, errors.UnavailableError),

@@ -119,6 +119,8 @@ for updates itself. You can also [build](#development) the package yourself.
 
 ## Problems
 - **"The login has expired":** Log in again with your password.
+- **"The Dreame server does not answer at the moment":** This is usually an outage of the cloud,
+  the Dreamehome app then has problems too. The buttons on the robot still work.
 - **"There is no robot vacuum in this account":** Set up the robot in the Dreamehome app first
   and log in with the same account and region.
 - **"It is unclear whether the robot received the command":** The app never repeats a

@@ -123,6 +123,8 @@ sucht nicht selbst nach Updates. Du kannst das Paket auch selbst [bauen](#entwic
 
 ## Probleme
 - **„Die Anmeldung ist abgelaufen“:** Melde dich mit deinem Passwort neu an.
+- **„Der Server von Dreame antwortet gerade nicht“:** Meist ist die Cloud gestört, dann hat auch
+  die Dreamehome-App Probleme. Die Tasten am Roboter funktionieren weiterhin.
 - **„In diesem Konto gibt es keinen Saugroboter“:** Richte den Roboter zuerst in der
   Dreamehome-App ein und melde dich mit demselben Konto und derselben Region an.
 - **„Es ist unklar, ob der Befehl beim Roboter angekommen ist“:** Die App wiederholt einen

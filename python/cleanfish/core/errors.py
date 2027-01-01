@@ -41,6 +41,12 @@ class NoConnectionError(RobotError):
     code = "no_connection"
 
 
+class NoAnswerError(RobotError):
+    """The server was reached but does not answer, e.g. during an outage."""
+
+    code = "no_answer"
+
+
 class RateLimitedError(RobotError):
     """The server refuses requests for a while."""
 

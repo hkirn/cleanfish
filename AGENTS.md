@@ -188,7 +188,7 @@ official app, old maps with the way, zoom.
    detergent. The history is confirmed; a new cleaning can take a while to reach the cloud.
 2. 0.7.0: clean single rooms by tapping them on the map, then zones.
 3. 0.8.0: small settings together: how often the dust box is emptied, drying time, do not disturb,
-   volume, CleanGenius.
+   volume, CleanGenius, automatic adding of detergent (property 4.37; this robot reports 1 = on).
 4. Then decide whether live data (MQTT) and notifications are worth it.
 
 Left out on purpose: editing schedules (format unknown), changing the saved map (a mistake could

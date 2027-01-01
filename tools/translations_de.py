@@ -405,6 +405,8 @@ DE = {
         "In diesem Konto gibt es keinen Saugroboter. Richte ihn zuerst in der Dreamehome-App ein und prüfe die Region.",
     "No connection to the server.":
         "Keine Verbindung zum Server.",
+    "The Dreame server does not answer at the moment. Please try again later.":
+        "Der Server von Dreame antwortet gerade nicht. Bitte versuche es später noch einmal.",
     "Too many requests. Please wait a while.":
         "Zu viele Anfragen. Bitte warte eine Weile.",
     "The robot does not answer. Is it switched on and online?":

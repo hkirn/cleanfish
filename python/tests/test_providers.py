@@ -150,6 +150,7 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
         for old, new in (
             (dreame_client.AuthError("secret"), errors.LoginError),
             (dreame_client.NoConnectionError("secret"), errors.NoConnectionError),
+            (dreame_client.NoAnswerError("secret"), errors.NoAnswerError),
             (dreame_client.RateLimitedError("secret"), errors.RateLimitedError),
             (dreame_client.DeviceUnavailableError("secret"), errors.UnavailableError),
             (dreame_client.NotConfirmedError("secret"), errors.NotConfirmedError),

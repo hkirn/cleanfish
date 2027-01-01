@@ -1559,5 +1559,9 @@
         <source>The map of this cleaning is not available.</source>
         <translation>Die Karte dieser Reinigung ist nicht verfügbar.</translation>
     </message>
+    <message>
+        <source>The Dreame server does not answer at the moment. Please try again later.</source>
+        <translation>Der Server von Dreame antwortet gerade nicht. Bitte versuche es später noch einmal.</translation>
+    </message>
 </context>
 </TS>

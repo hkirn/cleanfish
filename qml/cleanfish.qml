@@ -344,6 +344,8 @@ ApplicationWindow {
                                      ? qsTr("The map of this cleaning is not available.")
                                      : qsTr("The robot sent no map. Please try again in a moment.")
         case "no_connection": return qsTr("No connection to the server.")
+        case "no_answer":     return qsTr("The Dreame server does not answer at the moment. Please " +
+                                          "try again later.")
         case "rate_limited":  return qsTr("Too many requests. Please wait a while.")
         case "unavailable":   return qsTr("The robot does not answer. Is it switched on and online?")
         case "not_allowed":   return qsTr("This is not possible in the current state of the robot.")

@@ -9,6 +9,7 @@
 - Swiping left on the main page shows the last cleanings with time, kind, area, duration and
   result; tapping one shows its map
 - The main page tells when the detergent of the station is almost empty
+- The app tells a Dreame server that does not answer from a missing connection
 - Fix: a reminder without meaning for the robot could hide an error
 
 ## 0.5.7 – 2026-12-26

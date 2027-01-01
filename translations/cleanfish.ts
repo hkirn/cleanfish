@@ -1560,5 +1560,9 @@
         <source>The map of this cleaning is not available.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The Dreame server does not answer at the moment. Please try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 </TS>

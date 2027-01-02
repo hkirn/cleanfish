@@ -4,7 +4,8 @@
 
 - Clean single rooms: tap them on the large map
 - The map page tells when a cleaning is running; the map highlights the rooms that are cleaned
-- Main page, map and history name the rooms the robot did not reach and why, e.g. a closed door
+- Main page, map and history name the rooms the robot did not reach and why, e.g. a closed
+  door; the map shows these rooms hatched
 
 ## 0.6.0 – 2027-01-01
 

@@ -27,6 +27,7 @@ BackgroundItem {
         factor: card.factor
         labels: false
         chosen: app.status.task === "rooms" ? app.activeRooms : []
+        missed: app.missed
     }
     Label {
         visible: !card.known

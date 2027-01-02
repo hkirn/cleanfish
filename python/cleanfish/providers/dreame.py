@@ -57,6 +57,12 @@ _WETNESS_SET = {5, 16, 27}
 #: Distance between the intervals for the washing of the mops that can be chosen
 _WASH_STEP = 5
 
+#: Rooms that were not reached: stripes and the gaps between them. Two colors, so that it is
+#: clear on every color of a room.
+_MISSED_COLORS = ((240, 40, 40, 255), (0, 0, 0, 110))
+#: Number of stripes along the longer side of the map
+_STRIPES = 32
+
 #: Longer side of the picture with the way in pixels
 _MAX_WAY_SIZE = 2048
 
@@ -103,7 +109,8 @@ def convert_map(
         robot=place(data.robot.x, data.robot.y) if data.robot else None,
         station=place(data.station.x, data.station.y) if data.station else None,
         way=_draw_way(data, wall) if data.tracks else b"",
-        grid=grid, marks=marks, active=data.active, missed=data.missed)
+        grid=grid, marks=marks, active=data.active, missed=data.missed,
+        hatching=_draw_missed(data) if data.missed else b"")
 
 
 def _draw_way(data: dreame_client.VacuumMap, color: tuple[int, int, int]) -> bytes:
@@ -135,6 +142,36 @@ def _draw_way(data: dreame_client.VacuumMap, color: tuple[int, int, int]) -> byt
                         pixels[start:start + brush] = line
     return dreame_client.VacuumMap(width, height, 1, 0, 0, pixels=bytes(pixels)).png(
         {1: (*color, 180)})
+
+
+def _draw_missed(data: dreame_client.VacuumMap) -> bytes:
+    """Hatch the rooms the robot did not reach.
+
+    Args:
+        data: Map of the library with such rooms.
+
+    Returns:
+        PNG that covers the same area as the map, but with finer pixels; the rest is transparent.
+    """
+    detail = max(1, min(8, _MAX_WAY_SIZE // max(data.size)))
+    width, height = (side * detail for side in data.size)
+    period = max(4, max(width, height) // _STRIPES)
+    stripe = b"\1" * (period * 2 // 5)
+    stripes = (stripe + b"\2" * (period - len(stripe))) * (width // period + 2)
+    shifted = [int.from_bytes(stripes[i:i + width], "big") for i in range(period)]
+    inside = bytes(3 if n in data.missed else 0 for n in range(256))
+    rows = []
+    for row in data.rows():
+        fine = bytearray(width)
+        for i in range(detail):
+            fine[i::detail] = row.translate(inside)
+        mask = int.from_bytes(fine, "big")
+        for _ in range(detail):
+            # 3 & color = color, 0 & color = 0; all pixels of a row at once
+            rows.append((mask & shifted[len(rows) % period]).to_bytes(width, "big"))
+    # the library expects the lowest row first
+    return dreame_client.VacuumMap(width, height, 1, 0, 0, pixels=b"".join(reversed(rows))).png(
+        {1: _MISSED_COLORS[0], 2: _MISSED_COLORS[1]})
 
 
 def allowed_actions(

@@ -10,7 +10,7 @@ Item {
     property real factor: 1             // screen pixels per map pixel
     property bool labels: true          // show the names of the rooms
     property var chosen: []             // ids of the rooms to highlight
-    property var missed: []             // see core.models.RobotMap.missed
+    property var missed: []             // see core.models.RobotMap.missed; hatched if not empty
     readonly property bool known: shown.width !== undefined
 
     visible: known
@@ -36,14 +36,14 @@ Item {
     Repeater {
         model: drawing.labels && drawing.shown.rooms || []
         Label {
+            readonly property bool picked: drawing.chosen.indexOf(modelData.id) >= 0
             x: modelData.x * drawing.factor - width / 2
             y: modelData.y * drawing.factor - height / 2
             font.pixelSize: Theme.fontSizeExtraSmall
-            font.bold: drawing.chosen.indexOf(modelData.id) >= 0
+            font.bold: picked || drawing.missed.some(function(entry) { return entry.room === modelData.id })
             style: Text.Outline
             styleColor: Theme.colorScheme === Theme.LightOnDark ? "#80000000" : "#80ffffff"
-            text: (font.bold ? "✓ " : drawing.missed.some(function(entry) {
-                return entry.room === modelData.id }) ? "✕ " : "") + Names.room(modelData)
+            text: (picked ? "✓ " : "") + Names.room(modelData)
         }
     }
 

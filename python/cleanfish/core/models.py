@@ -184,6 +184,7 @@ class RobotMap:
             only together with ``grid``.
         active: Ids of the rooms that are cleaned now; only valid if RobotStatus.task is "rooms".
         missed: Rooms the robot did not reach in the cleaning of this map: id -> reason.
+        hatching: These rooms hatched as PNG, like ``way``; empty without such rooms.
     """
 
     width: int
@@ -197,6 +198,7 @@ class RobotMap:
     marks: dict[int, bytes] = field(default_factory=dict, repr=False)
     active: tuple[int, ...] = ()
     missed: dict[int, str] = field(default_factory=dict)
+    hatching: bytes = field(default=b"", repr=False)
 
     def to_dict(self) -> dict[str, Any]:
         """Return all fields for QML; the pictures become data URLs."""
@@ -220,6 +222,7 @@ class RobotMap:
         return {
             "width": self.width, "height": self.height,
             "image": url(self.image), "way": url(self.way),
+            "hatching": url(self.hatching),
             "rooms": [{**room, "mark": url(self.marks.get(room["id"], b""))}
                       for room in self.rooms],
             "grid": self.grid, "active": list(self.active),

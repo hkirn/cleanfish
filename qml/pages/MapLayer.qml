@@ -10,7 +10,8 @@ Item {
     /** Make this layer the visible one if its pictures are loaded, also after an error. */
     function showIfReady() {
         if (!content.image || drawing.map !== content || drawing.shown === content) return
-        if (rooms.status === Image.Loading || way.status === Image.Loading) return
+        if (rooms.status === Image.Loading || way.status === Image.Loading
+                || hatching.status === Image.Loading) return
         for (var i = 0; i < marks.count; i++)
             if (!marks.itemAt(i) || marks.itemAt(i).status === Image.Loading) return
         drawing.shown = content
@@ -29,8 +30,16 @@ Item {
         source: sheet.content.image || ""
         onStatusChanged: sheet.showIfReady()
     }
+    Image {
+        id: hatching    // rooms that were not reached
+        anchors.fill: parent
+        visible: sheet.drawing.missed.length > 0
+        cache: false
+        source: sheet.content.hatching || ""
+        onStatusChanged: sheet.showIfReady()
+    }
     Repeater {
-        id: marks       // highlighted rooms, below the way
+        id: marks       // highlighted rooms, above the hatching, below the way
         model: sheet.content.grid ? sheet.content.rooms : []
         Image {
             anchors.fill: parent

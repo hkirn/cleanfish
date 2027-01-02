@@ -274,8 +274,8 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
 class MapTest(unittest.IsolatedAsyncioTestCase):
     """Map for the app."""
 
-    def lines(self, png):
-        """Return the middle of the line in each row of a picture that has one.
+    def pixels(self, png):
+        """Return the rows of a picture.
 
         Args:
             png: Picture with one byte per pixel.
@@ -284,9 +284,16 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
         start = png.index(b"IDAT")
         size = struct.unpack(">I", png[start - 4:start])[0]
         data = zlib.decompress(png[start + 4:start + 4 + size])
-        rows = [data[i * (width + 1) + 1:(i + 1) * (width + 1)] for i in range(height)]
+        return [data[i * (width + 1) + 1:(i + 1) * (width + 1)] for i in range(height)]
+
+    def lines(self, png):
+        """Return the middle of the line in each row of a picture that has one.
+
+        Args:
+            png: Picture with one byte per pixel.
+        """
         return [(round((row.index(1) + row.rindex(1)) / 2), y)
-                for y, row in enumerate(rows) if 1 in row]
+                for y, row in enumerate(self.pixels(png)) if 1 in row]
 
     async def test_dreame(self):
         """Positions are pixels of the picture, errors have a code of their own."""
@@ -326,6 +333,12 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
         result = await provider.map(robot, (1, 2, 3))
         self.assertEqual(result.to_dict()["active"], [1])
         self.assertEqual(result.to_dict()["missed"], [{"room": 1, "reason": "blocked_by_door"}])
+        # only this room is hatched: same area as the way, otherwise transparent
+        self.assertEqual(result.hatching[16:24], result.way[16:24])
+        for row in self.pixels(result.hatching):
+            self.assertEqual((set(row[:16]), set(row[16:])), ({1, 2}, {0}))
+        data = replace(data, missed={})
+        self.assertEqual((await provider.map(robot, (1, 2, 3))).hatching, b"")
         inside = chr(256 + 1)       # the upper row comes first
         self.assertEqual(result.grid, inside * 2 + ".." + inside * 2 + "..")
         self.assertTrue(result.to_dict()["rooms"][0]["mark"].startswith("data:image/png"))

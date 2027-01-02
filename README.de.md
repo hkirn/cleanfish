@@ -102,6 +102,7 @@ sucht nicht selbst nach Updates. Du kannst das Paket auch selbst [bauen](#entwic
   *Fortsetzen* und *Stopp* wirken wie bei einer kompletten Reinigung.
 - **Nicht erreichte Räume:** Kam der Roboter in einen Raum nicht hinein, nennt die App ihn mit dem
   Grund, zum Beispiel einer geschlossenen Tür, auf der Hauptseite, der Karte und im Verlauf.
+  Auf der Karte ist dieser Raum rot schraffiert.
 - **Verlauf:** Wische auf der Hauptseite nach links, um bis zu 30 beendete Reinigungen zu sehen, die
   neueste zuerst. Tippe auf eine, um ihre Karte zu sehen. Die Liste kommt aus der Cloud, der
   Roboter wird nicht gefragt. Eine neue Reinigung erscheint womöglich erst einige Zeit nach ihrem

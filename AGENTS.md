@@ -70,6 +70,8 @@ The library has its own repository, `hkirn/python-dreame-client` (package `dream
    Only the maintenance page asks for it (`readStation()`), and `Backend._run_task` asks again
    right before it sends one. It then waits until the robot reports the beginning; without that
    the error is `not_started`, also if the answer to the command was missing.
+   *Single rooms* (`Backend.clean_rooms`, `status.can_clean_rooms`): only ids of the last map the
+   provider has read, and only if the robot has saved that map (`VacuumMap.saved`).
    *Resetting a counter* cannot be undone: always ask before (`ResetDialog.qml`);
    blocked while the robot works or is paused (`status.can_reset`).
 5. A refused password must not be sent again automatically (account lock).
@@ -173,6 +175,8 @@ The tasks of the station and the frequency of the mop washing (0.6.0) were confi
   than a minute, and after every change of the state. The robot records a cleaning some time after
   its end; on 2026-12-30 it was missing in the official app too while the mops were drying. The names of the map files stay in the provider, QML only gets
   `Cleaning.has_map`.
+- Choosing rooms: `RobotMap.grid` tells QML which room is under the finger, `marks` are pictures
+  that highlight one room. Old maps of the history have neither.
 - `MapView.qml` is the map with zoom, used by the map page and by `CleaningPage.qml`.
 - After an interrupted washing of the mops, e.g. by an empty water tank, "Start" has to send
   `continue_washing` (`RobotStatus.continues`).
@@ -186,7 +190,8 @@ official app, old maps with the way, zoom.
 **Next** (order decided by the maintainer on 2026-12-30)
 1. 0.6.0: released on 2027-01-01. Still to check when it occurs: the note about the detergent on the
    phone. A new cleaning can take a while to reach the history of the cloud.
-2. 0.7.0: clean single rooms by tapping them on the map, then zones.
+2. 0.7.0: clean single rooms by tapping them on the map (one room confirmed on the real robot
+   with the library, the choice on the phone not yet), then zones.
 3. 0.8.0: small settings together: how often the dust box is emptied, drying time, do not disturb,
    volume, CleanGenius, automatic adding of detergent (property 4.37; this robot reports 1 = on).
 4. Then decide whether live data (MQTT) and notifications are worth it.

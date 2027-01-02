@@ -125,6 +125,10 @@ class FakeProvider(RobotProvider):
         if self.run_error:
             raise self.run_error
 
+    async def clean_rooms(self, robot, rooms):
+        """Remember the rooms, then fail if wanted."""
+        await self.run(robot, rooms)
+
     async def change(self, robot, setting, value):
         """Remember the setting."""
         self.sent.append((robot.id, setting, value))
@@ -359,6 +363,24 @@ class BackendTest(Base):
         self.assertEqual((provider.sent, provider.reads), ([("a", Command.START)], 1))
         self.assertEqual([e[0] for e in self.do("run_command", "pause")], ["status", "commandDone"])
         self.assertEqual(provider.reads, 2)
+
+    def test_rooms(self):
+        """Rooms are sent once and only if the state allows it."""
+        provider = self.login()
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("clean_rooms", [1.0])[-1], ("error", "not_allowed", "rooms"))
+        self.assertEqual(provider.sent, [])
+        provider.changed = {"can_clean_rooms": True}
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.assertEqual(self.do("clean_rooms", [])[-1], ("error", "not_allowed", "rooms"))
+        self.assertEqual(self.do("clean_rooms", [2.0, 1])[-1], ("commandDone", "rooms"))
+        self.assertEqual(provider.sent, [("a", [2, 1])])
+        provider.run_error = errors.NotConfirmedError()
+        self.backend.follow_up_delays = (0.05,)
+        with self.assertLogs("cleanfish.backend", "WARNING"):
+            self.do("clean_rooms", [1])
+        self.wait_for(lambda: ("error", "not_arrived", "rooms") in self.events)
+        self.assertEqual(len(provider.sent), 2)
 
     def test_command_not_allowed(self):
         """A command that does not fit is checked again and not sent."""

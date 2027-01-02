@@ -24,6 +24,7 @@ What is new: [changelog](CHANGELOG.md).
 - Remaining life of brushes, filter and sensors, reset their counters
 - Let the station empty the dust box and wash or dry the mops
 - Choose how often the mops are washed during a cleaning
+- Clean single rooms by tapping them on the map
 - Map with rooms, station, robot and the way of the last cleaning
 - History of the last cleanings with time, kind, area, duration, result and map
 - Several robots in one account
@@ -31,7 +32,7 @@ What is new: [changelog](CHANGELOG.md).
 - Demo robots to try the app without an account
 - English and German
 
-Not possible yet: cleaning single rooms, schedules.
+Not possible yet: cleaning zones, schedules.
 
 ## Requirements
 - A phone with Sailfish OS and a 64-bit processor (aarch64). Tested on a Jolla Phone with
@@ -93,6 +94,9 @@ for updates itself. You can also [build](#development) the package yourself.
   uploads a file and the app sends three requests, in addition to those for the status. Names
   and types of the rooms come from the Dreamehome app. Carpets, no-go zones and furniture are
   not shown.
+- **Clean single rooms:** Open the large map, tap the rooms and choose *Clean*. Another tap takes a
+  room back. The robot uses the current settings. This is possible while it has nothing to do and
+  has saved a map with rooms. *Pause*, *Continue* and *Stop* work as in a complete cleaning.
 - **History:** Swipe left on the main page to see up to 30 finished cleanings, the newest first. Tap
   one to see its map. The list comes from the cloud, the robot is not asked. A new cleaning can
   appear some time after its end, in the Dreamehome app too. Older maps may no

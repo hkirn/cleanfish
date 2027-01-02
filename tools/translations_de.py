@@ -689,6 +689,14 @@ DE = {
         "Die Station meldet nicht, dass sie begonnen hat. Bitte sieh nach, bevor du es noch einmal versuchst.",
     "For wet mops the robot has to wash them more often. Choose 20 or less on the page Maintenance.":
         "Für nasse Mopps muss der Roboter sie öfter waschen. Wähle auf der Seite Wartung 20 oder weniger.",
+    "Tap rooms to clean only these.":
+        "Tippe Räume an, um nur diese zu reinigen.",
+    "Clean rooms":
+        "Räume reinigen",
+    "Clean this room":
+        "Diesen Raum reinigen",
+    "Clean %1 rooms":
+        "%1 Räume reinigen",
     "Complete cleaning":
         "Komplette Reinigung",
     "Room cleaning":

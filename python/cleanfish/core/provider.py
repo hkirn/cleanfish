@@ -158,6 +158,21 @@ class RobotProvider(ABC):
             NotConfirmedError: It is unknown whether the robot got the command.
         """
 
+    async def clean_rooms(self, robot: Robot, rooms: list[int]) -> None:
+        """Clean single rooms with the current settings, sent exactly once.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            rooms: Ids of rooms from the last :meth:`map`. The caller has checked
+                RobotStatus.can_clean_rooms.
+
+        Raises:
+            NotAllowedError: The last map does not have these rooms or cannot be used for
+                this; nothing was sent.
+            NotConfirmedError: It is unknown whether the robot got it.
+        """
+        raise NotAllowedError
+
     @abstractmethod
     async def change(self, robot: Robot, setting: str, value: str) -> None:
         """Change a setting of the robot, sent exactly once.

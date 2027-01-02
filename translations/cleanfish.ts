@@ -353,6 +353,26 @@
         <source>Reload the map</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Starting the cleaning</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tap rooms to clean only these.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean this room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean %1 rooms</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clean rooms</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Names</name>

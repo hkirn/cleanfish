@@ -9,6 +9,7 @@ Item {
     property var map: ({})              // see core.models.RobotMap
     property real factor: 1             // screen pixels per map pixel
     property bool labels: true          // show the names of the rooms
+    property var chosen: []             // ids of the rooms to highlight
     readonly property bool known: shown.width !== undefined
 
     visible: known
@@ -32,14 +33,26 @@ Item {
     MapLayer { id: second; drawing: drawing }
 
     Repeater {
+        model: drawing.shown.grid ? drawing.shown.rooms : []
+        Image {
+            anchors.fill: parent
+            visible: drawing.chosen.indexOf(modelData.id) >= 0
+            smooth: false
+            cache: false
+            source: modelData.mark
+        }
+    }
+
+    Repeater {
         model: drawing.labels && drawing.shown.rooms || []
         Label {
             x: modelData.x * drawing.factor - width / 2
             y: modelData.y * drawing.factor - height / 2
             font.pixelSize: Theme.fontSizeExtraSmall
+            font.bold: drawing.chosen.indexOf(modelData.id) >= 0
             style: Text.Outline
             styleColor: Theme.colorScheme === Theme.LightOnDark ? "#80000000" : "#80ffffff"
-            text: Names.room(modelData)
+            text: (font.bold ? "✓ " : "") + Names.room(modelData)
         }
     }
 

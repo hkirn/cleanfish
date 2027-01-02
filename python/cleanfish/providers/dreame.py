@@ -59,12 +59,15 @@ _WASH_STEP = 5
 _MAX_WAY_SIZE = 2048
 
 
-def convert_map(data: dreame_client.VacuumMap, wall: tuple[int, int, int]) -> RobotMap:
+def convert_map(
+    data: dreame_client.VacuumMap, wall: tuple[int, int, int], choose: bool = False
+) -> RobotMap:
     """Prepare a map for the app.
 
     Args:
         data: Map of the library.
         wall: Color of the walls and of the way.
+        choose: Add what is needed to choose rooms, if the map allows to clean them.
     """
 
     def place(x: float, y: float) -> tuple[float, float]:
@@ -84,13 +87,21 @@ def convert_map(data: dreame_client.VacuumMap, wall: tuple[int, int, int]) -> Ro
     for room in data.rooms:
         x, y = place(room.x, room.y)
         rooms.append({"id": room.id, "name": room.name, "kind": room.kind,
-                      "number": room.number, "x": x, "y": y})
+                      "number": room.number, "x": x, "y": y, "area": room.area})
+    grid, marks = "", {}
+    if choose and data.saved and data.rooms:
+        ids = {room.id for room in data.rooms}
+        # no character 0, it would end the text on its way to QML
+        names = {n: chr(256 + n) if n in ids else "." for n in range(256)}
+        grid = b"".join(data.rows()).decode("latin-1").translate(names)
+        marks = {number: data.png({number: (*palette[number][:3], 220)}) for number in ids}
     width, height = data.size
     return RobotMap(
         width, height, data.png(palette), tuple(rooms),
         robot=place(data.robot.x, data.robot.y) if data.robot else None,
         station=place(data.station.x, data.station.y) if data.station else None,
-        way=_draw_way(data, wall) if data.tracks else b"")
+        way=_draw_way(data, wall) if data.tracks else b"",
+        grid=grid, marks=marks)
 
 
 def _draw_way(data: dreame_client.VacuumMap, color: tuple[int, int, int]) -> bytes:
@@ -270,6 +281,8 @@ class DreameProvider(RobotProvider):
             on_request=lambda r: requestlog.request(r.name, r.seconds, r.result, r.attempt),
         )
         self._devices: dict[str, dreame_client.Device] = {}
+        #: robot id -> ids of the rooms that can be cleaned, from the last map
+        self._rooms: dict[str, set[int]] = {}
         #: robot id -> id of the cleaning -> cleaning, see history()
         self._cleanings: dict[str, dict[str, dreame_client.Cleaning]] = {}
         self._washing_paused: set[str] = set()      # ids of robots, see run()
@@ -335,6 +348,7 @@ class DreameProvider(RobotProvider):
             detergent_low=s.detergent == "low_detergent",
             can_clean_station=can_clean_station,
             can_reset=is_free(s.state, s.station),
+            can_clean_rooms=is_free(s.state, s.station),
         )
 
     async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:
@@ -395,8 +409,9 @@ class DreameProvider(RobotProvider):
         """
         data = await self._load_map(self._cloud.get_map(self._devices[robot.id]))
         requestlog.map_loaded(len(data.tracks))
+        self._rooms[robot.id] = {room.id for room in data.rooms} if data.saved else set()
         # takes a moment, other operations have to go on
-        return await asyncio.to_thread(convert_map, data, wall)
+        return await asyncio.to_thread(convert_map, data, wall, True)
 
     async def _load_map(
         self, request: Awaitable[dreame_client.VacuumMap]
@@ -472,6 +487,18 @@ class DreameProvider(RobotProvider):
         }[command]
         with _translated_errors():
             await send(self._devices[robot.id])
+
+    async def clean_rooms(self, robot: Robot, rooms: list[int]) -> None:
+        """See the base class.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            rooms: Ids from the last map.
+        """
+        if not rooms or not set(rooms) <= self._rooms.get(robot.id, set()):
+            raise errors.NotAllowedError
+        with _translated_errors():
+            await self._cloud.clean_rooms(self._devices[robot.id], rooms)
 
     async def change(self, robot: Robot, setting: str, value: str) -> None:
         """See the base class.

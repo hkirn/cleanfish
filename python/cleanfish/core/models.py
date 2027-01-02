@@ -78,6 +78,7 @@ class RobotStatus:
             tells whether it is possible now.
         can_reset: Whether the counters of the parts can be set back now; not while the robot
             works or is paused.
+        can_clean_rooms: Whether a cleaning of single rooms can begin now.
         consumables: Wearing part -> {"percent": rest in %, "hours": rest in h}.
     """
 
@@ -102,6 +103,7 @@ class RobotStatus:
     detergent_low: bool = False
     can_clean_station: bool = False
     can_reset: bool = False
+    can_clean_rooms: bool = False
     consumables: dict[str, dict[str, int | None]] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
@@ -161,6 +163,10 @@ class RobotMap:
         station: (x, y) or None.
         way: Lines the robot has driven as PNG for the same area as ``image``, but with finer
             pixels and a transparent background; empty without lines.
+        grid: For each pixel of ``image``, row by row, the room there as character 256 + id, "."
+            outside of the rooms. Empty if the rooms of this map cannot be cleaned.
+        marks: Room id -> PNG of this room alone to highlight it, same size as ``image``;
+            only together with ``grid``.
     """
 
     width: int
@@ -170,6 +176,8 @@ class RobotMap:
     robot: tuple[float, float] | None = None
     station: tuple[float, float] | None = None
     way: bytes = field(default=b"", repr=False)
+    grid: str = field(default="", repr=False)
+    marks: dict[int, bytes] = field(default_factory=dict, repr=False)
 
     def to_dict(self) -> dict[str, Any]:
         """Return all fields for QML; the pictures become data URLs."""
@@ -193,6 +201,8 @@ class RobotMap:
         return {
             "width": self.width, "height": self.height,
             "image": url(self.image), "way": url(self.way),
-            "rooms": [dict(room) for room in self.rooms],
+            "rooms": [{**room, "mark": url(self.marks.get(room["id"], b""))}
+                      for room in self.rooms],
+            "grid": self.grid,
             "robot": place(self.robot), "station": place(self.station),
         }

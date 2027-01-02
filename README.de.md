@@ -25,6 +25,7 @@ Was ist neu: [Changelog](CHANGELOG.md) (englisch).
 - Restlaufzeit von Bürsten, Filter und Sensoren, Zähler zurücksetzen
 - Die Station den Staubbehälter leeren und die Mopps waschen oder trocknen lassen
 - Wählen, wie oft die Mopps während einer Reinigung gewaschen werden
+- Einzelne Räume reinigen, durch Antippen auf der Karte
 - Karte mit Räumen, Station, Roboter und dem Weg der letzten Reinigung
 - Verlauf der letzten Reinigungen mit Zeitpunkt, Art, Fläche, Dauer, Ergebnis und Karte
 - Mehrere Roboter in einem Konto
@@ -32,7 +33,7 @@ Was ist neu: [Changelog](CHANGELOG.md) (englisch).
 - Demo-Roboter, um die App ohne Konto auszuprobieren
 - Deutsch und Englisch
 
-Noch nicht möglich: einzelne Räume reinigen, Zeitpläne.
+Noch nicht möglich: Zonen reinigen, Zeitpläne.
 
 ## Voraussetzungen
 - Ein Telefon mit Sailfish OS und 64-Bit-Prozessor (aarch64). Getestet auf einem Jolla
@@ -95,6 +96,10 @@ sucht nicht selbst nach Updates. Du kannst das Paket auch selbst [bauen](#entwic
   Absicht, um die Cloud nicht zu sehr zu belasten: Für jede Karte lädt der Roboter eine Datei
   hoch, und die App stellt drei Anfragen, zusätzlich zu denen für den Status. Namen und Typen
   der Räume kommen aus der Dreamehome-App. Teppiche, Sperrzonen und Möbel werden nicht gezeigt.
+- **Einzelne Räume reinigen:** Öffne die große Karte, tippe die Räume an und wähle *Reinigen*.
+  Nochmaliges Antippen nimmt einen Raum zurück. Der Roboter verwendet die aktuellen Einstellungen.
+  Das geht, solange er nichts zu tun hat und eine Karte mit Räumen gespeichert hat. *Pause*,
+  *Fortsetzen* und *Stopp* wirken wie bei einer kompletten Reinigung.
 - **Verlauf:** Wische auf der Hauptseite nach links, um bis zu 30 beendete Reinigungen zu sehen, die
   neueste zuerst. Tippe auf eine, um ihre Karte zu sehen. Die Liste kommt aus der Cloud, der
   Roboter wird nicht gefragt. Eine neue Reinigung erscheint womöglich erst einige Zeit nach ihrem

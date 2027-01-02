@@ -148,6 +148,18 @@ ApplicationWindow {
     }
 
     /**
+     * Clean single rooms with the current settings. The backend checks it again and never
+     * repeats it.
+     * @param {Array} rooms  ids from map.rooms
+     */
+    function cleanRooms(rooms) {
+        errorMessage = ""
+        pendingSent = false
+        pendingCommand = "rooms"
+        py.call("cleanfish.backend.clean_rooms", [rooms])
+    }
+
+    /**
      * List the values that can be chosen for a setting of the robot now.
      * @param {string} setting  "mode", "suction", "humidity" or "washing"
      * @returns {Array} names of the library, empty if it cannot be changed

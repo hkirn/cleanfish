@@ -6,9 +6,12 @@ SilicaFlickable {
     id: view
 
     property alias map: drawing.map         // see core.models.RobotMap
+    property alias chosen: drawing.chosen   // ids of highlighted rooms
     property bool loading: false            // shows an indicator while there is no map
     readonly property bool known: drawing.known
     readonly property bool pinching: pinchArea.pinch.active
+
+    signal roomTapped(int room)             // only for maps with a grid
 
     clip: true
     contentWidth: Math.max(width, drawing.width)
@@ -44,6 +47,19 @@ SilicaFlickable {
      */
     function limit(value, most) { return Math.max(0, Math.min(most, value)) }
 
+    /**
+     * Report the room under the finger.
+     * @param {real} x  place in the content
+     * @param {real} y  place in the content
+     */
+    function tap(x, y) {
+        var column = Math.floor((x - drawing.x) / factor), row = Math.floor((y - drawing.y) / factor)
+        var shown = drawing.shown
+        if (!shown.grid || column < 0 || row < 0 || column >= shown.width || row >= shown.height) return
+        var room = shown.grid.charCodeAt(row * shown.width + column) - 256
+        if (room > 0) roomTapped(room)
+    }
+
     PinchArea {
         id: pinchArea
         property real startZoom: 1.0
@@ -55,7 +71,11 @@ SilicaFlickable {
 
         MouseArea {
             anchors.fill: parent
-            onDoubleClicked: view.zoomTo(view.zoom > 1.0 ? 1.0 : 3.0, mouse.x, mouse.y)
+            onClicked: view.tap(mouse.x, mouse.y)
+            onDoubleClicked: {
+                view.tap(mouse.x, mouse.y)      // takes back the first tap
+                view.zoomTo(view.zoom > 1.0 ? 1.0 : 3.0, mouse.x, mouse.y)
+            }
         }
 
         MapDrawing {

@@ -527,6 +527,20 @@ class Backend:
         await self._send_once(command.value, lambda status: command in status.actions,
                               lambda: self._provider.run(self._robot, command))
 
+    async def _clean_rooms(self, rooms: list[int]) -> None:
+        """Check the state and start the cleaning of single rooms once.
+
+        Args:
+            rooms: Ids from RobotMap.rooms.
+
+        Raises:
+            NotAllowedError: It does not fit the state or the map; nothing was sent.
+        """
+        if not rooms:
+            raise NotAllowedError
+        await self._send_once("rooms", lambda status: status.can_clean_rooms,
+                              lambda: self._provider.clean_rooms(self._robot, rooms))
+
     async def _change(self, setting: str, value: str) -> None:
         """Check a new value for a setting against the status and send it once.
 
@@ -773,6 +787,14 @@ class Backend:
         command = Command(name)
         return self._submit(command.value, self._run(command))
 
+    def clean_rooms(self, rooms: list[float]) -> Future[None]:
+        """Clean single rooms; answers like :meth:`run_command`, its name is "rooms".
+
+        Args:
+            rooms: Ids from RobotMap.rooms; QML may send them as fractions.
+        """
+        return self._submit("rooms", self._clean_rooms([int(room) for room in rooms]))
+
     def change_setting(self, setting: str, value: str) -> Future[None]:
         """Change a setting of the robot; answers like :meth:`run_command`.
 
@@ -944,6 +966,15 @@ def run_command(name: str) -> None:
         name: Value of core.models.Command.
     """
     _backend.run_command(name)
+
+
+def clean_rooms(rooms: list[float]) -> None:
+    """Call :meth:`Backend.clean_rooms`.
+
+    Args:
+        rooms: Ids from core.models.RobotMap.rooms.
+    """
+    _backend.clean_rooms(rooms)
 
 
 def change_setting(setting: str, value: str) -> None:

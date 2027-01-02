@@ -84,7 +84,7 @@ def _demo_map(docked: bool, cleaned: float) -> MapData:
                MapRoom(3, "", "corridor", 1, 7000, 3000, 4.0),
                MapRoom(4, "Demo", "room", 4, 4000, 4750, 20.0)),
         robot=station if docked else MapPosition(*way[-1]), station=station,
-        tracks=(MapTrack("sweeping", tuple(way)),) if len(way) > 1 else ())
+        tracks=(MapTrack("sweeping", tuple(way)),) if len(way) > 1 else (), saved=True)
 
 
 class _DemoRobot:
@@ -252,6 +252,7 @@ class DemoProvider(RobotProvider):
             detergent_low=r.detergent_low,
             can_clean_station=True,
             can_reset=is_free(r.state, station),
+            can_clean_rooms=is_free(r.state, station),
         )
 
     async def consumables(self, robot: Robot) -> dict[str, dict[str, int | None]]:
@@ -314,7 +315,7 @@ class DemoProvider(RobotProvider):
         """
         r = self._robots[robot.id]
         r.advance(self._now())
-        return convert_map(_demo_map(r.docked, r.cleaned), wall)
+        return convert_map(_demo_map(r.docked, r.cleaned), wall, True)
 
     async def history(self, robot: Robot) -> list[Cleaning]:
         """See the base class; new cleanings are not added.
@@ -349,6 +350,15 @@ class DemoProvider(RobotProvider):
         now = self._now()
         self._robots[robot.id].advance(now)
         self._robots[robot.id].run(command, now)
+
+    async def clean_rooms(self, robot: Robot, rooms: list[int]) -> None:
+        """See the base class; the demo robots drive as in a complete cleaning.
+
+        Args:
+            robot: Robot from :meth:`robots`.
+            rooms: Ids from the map.
+        """
+        await self.run(robot, Command.START)
 
     async def change(self, robot: Robot, setting: str, value: str) -> None:
         """See the base class.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0 – not released yet
+
+- Clean single rooms: tap them on the large map
+
 ## 0.6.0 – 2027-01-01
 
 - The page *Maintenance* is divided into parts, station and settings

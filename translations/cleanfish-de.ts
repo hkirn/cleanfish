@@ -352,6 +352,26 @@
         <source>Reload the map</source>
         <translation>Karte neu laden</translation>
     </message>
+    <message>
+        <source>Starting the cleaning</source>
+        <translation>Reinigung wird gestartet</translation>
+    </message>
+    <message>
+        <source>Tap rooms to clean only these.</source>
+        <translation>Tippe Räume an, um nur diese zu reinigen.</translation>
+    </message>
+    <message>
+        <source>Clean this room</source>
+        <translation>Diesen Raum reinigen</translation>
+    </message>
+    <message>
+        <source>Clean %1 rooms</source>
+        <translation>%1 Räume reinigen</translation>
+    </message>
+    <message>
+        <source>Clean rooms</source>
+        <translation>Räume reinigen</translation>
+    </message>
 </context>
 <context>
     <name>Names</name>

@@ -98,7 +98,7 @@ sucht nicht selbst nach Updates. Du kannst das Paket auch selbst [bauen](#entwic
   der Räume kommen aus der Dreamehome-App. Teppiche, Sperrzonen und Möbel werden nicht gezeigt.
 - **Einzelne Räume reinigen:** Öffne die große Karte, tippe die Räume an und wähle *Reinigen*.
   Nochmaliges Antippen nimmt einen Raum zurück. Der Roboter verwendet die aktuellen Einstellungen.
-  Das geht, solange er nichts zu tun hat und eine Karte mit Räumen gespeichert hat. *Pause*,
+  Das geht, solange er nichts zu tun hat und eine Karte mit Räumen gespeichert hat. Während der Reinigung bleiben diese Räume hervorgehoben. *Pause*,
   *Fortsetzen* und *Stopp* wirken wie bei einer kompletten Reinigung.
 - **Verlauf:** Wische auf der Hauptseite nach links, um bis zu 30 beendete Reinigungen zu sehen, die
   neueste zuerst. Tippe auf eine, um ihre Karte zu sehen. Die Liste kommt aus der Cloud, der

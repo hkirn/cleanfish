@@ -44,6 +44,8 @@ _ERRORS = (
 # draining, mapping and similar need special commands that the library does not have yet.
 _CLEANING = {"sweeping", "mopping", "sweeping_and_mopping", "second_cleaning", "spot_cleaning"}
 _READY = {"idle", "charging", "charging_completed", "smart_charging", "drying", "error"}
+#: Tasks of the library that clean something
+_CLEANING_TASKS = {"complete", "rooms", "zones", "spots"}
 #: The station is busy with the mops, also if the state says something else
 _STATION_BUSY = {"washing", "clean_add_water", "returning_to_drain"}
 #: Washing the mops was interrupted, e.g. by an empty water tank. The state is then usually
@@ -101,7 +103,7 @@ def convert_map(
         robot=place(data.robot.x, data.robot.y) if data.robot else None,
         station=place(data.station.x, data.station.y) if data.station else None,
         way=_draw_way(data, wall) if data.tracks else b"",
-        grid=grid, marks=marks)
+        grid=grid, marks=marks, active=data.active)
 
 
 def _draw_way(data: dreame_client.VacuumMap, color: tuple[int, int, int]) -> bytes:
@@ -327,6 +329,7 @@ class DreameProvider(RobotProvider):
         return RobotStatus(
             state=s.state,
             actions=frozenset(actions),
+            task=s.task if s.task in _CLEANING_TASKS else None,
             continues=s.state == "paused" or s.station == _STATION_PAUSED,
             battery=s.battery,
             charging=s.charging,

@@ -30,6 +30,9 @@ ApplicationWindow {
     property bool mapLoading: false
     property double mapRequested: 0     // time in ms of the last request, 0 = load it with the next status
     property string mapState: ""        // state of the robot at that time
+    property string mapTask: ""         // its task at that time
+    property var activeRooms: []        // ids of the rooms that are cleaned now, empty = unknown or all
+    property var sentRooms: []          // ids of the last command "rooms"
     property var history: []            // the last cleanings, see core.models.Cleaning
     property bool historyLoading: false
     property string historyError: ""
@@ -156,6 +159,7 @@ ApplicationWindow {
         errorMessage = ""
         pendingSent = false
         pendingCommand = "rooms"
+        sentRooms = rooms
         py.call("cleanfish.backend.clean_rooms", [rooms])
     }
 
@@ -221,6 +225,7 @@ ApplicationWindow {
         mapLoading = true
         mapRequested = Date.now()
         mapState = status.state || ""
+        mapTask = status.task || ""
         py.call("cleanfish.backend.read_map", [Theme.primaryColor.toString()])
     }
 
@@ -292,6 +297,7 @@ ApplicationWindow {
         mapError = ""
         mapLoading = false
         mapRequested = 0
+        activeRooms = []
     }
 
     /** Forget the login. */
@@ -437,6 +443,8 @@ ApplicationWindow {
                 app.robot = robot
             })
             setHandler("status", function(status) {
+                // right after the start the robot still reports its old state for some seconds
+                if (app.status.task === "rooms" && status.task !== "rooms") app.activeRooms = []
                 app.status = status
                 app.statusTime = Qt.formatTime(new Date(), "hh:mm:ss")
                 if (app.pendingSent) app.pendingCommand = ""
@@ -448,6 +456,8 @@ ApplicationWindow {
             setHandler("station", function(tasks) { app.stationTasks = tasks })
             setHandler("map", function(map) {
                 app.map = map
+                // without such a task the map names the rooms of an earlier cleaning
+                if (app.mapTask === "rooms" && app.status.task === "rooms") app.activeRooms = map.active
                 app.mapTime = Qt.formatTime(new Date(), "hh:mm:ss")
                 app.mapLoading = false
                 // requested before the app was in the background
@@ -465,6 +475,7 @@ ApplicationWindow {
             })
             setHandler("commandDone", function(command) {
                 app.pendingSent = true
+                if (command === "rooms") app.activeRooms = app.sentRooms
                 // its answer was missing, but the status shows that it was carried out
                 if (app.errorOperation === command) app.errorMessage = ""
                 // locate changes no status; the one with a new setting has already arrived

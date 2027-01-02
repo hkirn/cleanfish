@@ -122,6 +122,13 @@ class DreameTest(unittest.IsolatedAsyncioTestCase):
             self.assertEqual({c.value for c in status.actions}
                              & {"clean_station", "clear_warning"}, extra)
 
+    async def test_task(self):
+        """Only tasks that clean something are named."""
+        for number, task in ((0, None), (1, "complete"), (3, "rooms"), (8, "rooms"), (2, "zones"),
+                             (27, None), (5, None)):
+            self.cloud.values = {(4, 7): number}
+            self.assertEqual((await self.provider.status(self.robot)).task, task)
+
     async def test_detergent(self):
         """A low level is shown next to an error and blocks nothing; values of a real robot."""
         for values, low in (({}, False), ({(27, 4): 0}, False), ({(27, 4): 2}, True),
@@ -315,8 +322,9 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((result.grid, result.to_dict()["rooms"][0]["mark"]), ("", ""))
         with self.assertRaises(errors.NotAllowedError):
             await provider.clean_rooms(robot, [1])
-        data = replace(data, saved=True)
+        data = replace(data, saved=True, active=(1,))
         result = await provider.map(robot, (1, 2, 3))
+        self.assertEqual(result.to_dict()["active"], [1])
         inside = chr(256 + 1)       # the upper row comes first
         self.assertEqual(result.grid, inside * 2 + ".." + inside * 2 + "..")
         self.assertTrue(result.to_dict()["rooms"][0]["mark"].startswith("data:image/png"))
@@ -387,7 +395,9 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(len(result.grid), result.width * result.height)
         self.assertTrue((await provider.status(robot)).can_clean_rooms)
         await provider.clean_rooms(robot, [1])
-        self.assertFalse((await provider.status(robot)).can_clean_rooms)
+        status = await provider.status(robot)
+        self.assertEqual((status.can_clean_rooms, status.task), (False, "rooms"))
+        self.assertEqual((await provider.map(robot, (0, 0, 0))).active, (1,))
         clock[0] += 600 / SPEED
         result = await provider.map(robot, (0, 0, 0))
         self.assertTrue(result.way)

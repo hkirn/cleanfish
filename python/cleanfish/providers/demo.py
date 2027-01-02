@@ -55,12 +55,13 @@ _HISTORY = (
 )
 
 
-def _demo_map(docked: bool, cleaned: float) -> MapData:
+def _demo_map(docked: bool, cleaned: float, rooms_now: tuple[int, ...] = ()) -> MapData:
     """Draw an invented home of 8 x 6 m: kitchen, hall and two rooms.
 
     Args:
         docked: The robot is in its station, else at the end of its way.
         cleaned: Duration of the cleaning in s, decides how far it has come.
+        rooms_now: Ids of the rooms that are cleaned.
     """
     width, height, grid = 160, 120, 50
     rooms = [(1, 0, 0, 80, 70), (2, 80, 0, 160, 50), (3, 80, 50, 160, 70), (4, 0, 70, 160, 120)]
@@ -84,7 +85,8 @@ def _demo_map(docked: bool, cleaned: float) -> MapData:
                MapRoom(3, "", "corridor", 1, 7000, 3000, 4.0),
                MapRoom(4, "Demo", "room", 4, 4000, 4750, 20.0)),
         robot=station if docked else MapPosition(*way[-1]), station=station,
-        tracks=(MapTrack("sweeping", tuple(way)),) if len(way) > 1 else (), saved=True)
+        tracks=(MapTrack("sweeping", tuple(way)),) if len(way) > 1 else (), saved=True,
+        active=rooms_now)
 
 
 class _DemoRobot:
@@ -107,6 +109,7 @@ class _DemoRobot:
         self.emptied = now      # end of the last emptying of the dust box
         self.reminder = False   # to clean the washboard, after a cleaning with mops
         self.detergent_low = False
+        self.rooms: tuple[int, ...] = ()        # chosen for the last cleaning, empty = all
         self.cleaned = 0.0      # duration of the cleaning in s
         self.since = now        # start of the current state
         self.last = now
@@ -163,7 +166,7 @@ class _DemoRobot:
         """
         if command is Command.START:
             if self.state != "paused":
-                self.cleaned = 0.0
+                self.cleaned, self.rooms = 0.0, ()
             self.enter(_CLEANING[self.settings["mode"]], now)
         elif command is Command.PAUSE:
             self.enter("paused", now)
@@ -232,6 +235,8 @@ class DemoProvider(RobotProvider):
         return RobotStatus(
             state=r.state,
             actions=frozenset(actions),
+            task=(None if r.state != "paused" and r.state not in _CLEANING.values()
+                  else "rooms" if r.rooms else "complete"),
             continues=r.state == "paused",
             error="clean_mop_pad" if r.reminder else None,
             error_code=114 if r.reminder else 0,
@@ -315,7 +320,7 @@ class DemoProvider(RobotProvider):
         """
         r = self._robots[robot.id]
         r.advance(self._now())
-        return convert_map(_demo_map(r.docked, r.cleaned), wall, True)
+        return convert_map(_demo_map(r.docked, r.cleaned, r.rooms), wall, True)
 
     async def history(self, robot: Robot) -> list[Cleaning]:
         """See the base class; new cleanings are not added.
@@ -359,6 +364,7 @@ class DemoProvider(RobotProvider):
             rooms: Ids from the map.
         """
         await self.run(robot, Command.START)
+        self._robots[robot.id].rooms = tuple(rooms)
 
     async def change(self, robot: Robot, setting: str, value: str) -> None:
         """See the base class.

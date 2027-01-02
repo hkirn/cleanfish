@@ -33,17 +33,6 @@ Item {
     MapLayer { id: second; drawing: drawing }
 
     Repeater {
-        model: drawing.shown.grid ? drawing.shown.rooms : []
-        Image {
-            anchors.fill: parent
-            visible: drawing.chosen.indexOf(modelData.id) >= 0
-            smooth: false
-            cache: false
-            source: modelData.mark
-        }
-    }
-
-    Repeater {
         model: drawing.labels && drawing.shown.rooms || []
         Label {
             x: modelData.x * drawing.factor - width / 2

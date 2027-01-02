@@ -177,6 +177,8 @@ The tasks of the station and the frequency of the mop washing (0.6.0) were confi
   `Cleaning.has_map`.
 - Choosing rooms: `RobotMap.grid` tells QML which room is under the finger, `marks` are pictures
   that highlight one room. Old maps of the history have neither.
+- `RobotMap.active` is only valid while `status.task` is "rooms": the robot keeps the rooms of the
+  last cleaning in its map. `app.activeRooms` takes the sent rooms until such a map has arrived.
 - `MapView.qml` is the map with zoom, used by the map page and by `CleaningPage.qml`.
 - After an interrupted washing of the mops, e.g. by an empty water tank, "Start" has to send
   `continue_washing` (`RobotStatus.continues`).

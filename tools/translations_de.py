@@ -691,6 +691,12 @@ DE = {
         "Für nasse Mopps muss der Roboter sie öfter waschen. Wähle auf der Seite Wartung 20 oder weniger.",
     "Tap rooms to clean only these.":
         "Tippe Räume an, um nur diese zu reinigen.",
+    "A cleaning is running":
+        "Gerade läuft eine Reinigung",
+    "The cleaning is paused":
+        "Die Reinigung ist angehalten",
+    "The whole home":
+        "Die ganze Wohnung",
     "Clean rooms":
         "Räume reinigen",
     "Clean this room":

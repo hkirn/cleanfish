@@ -373,6 +373,18 @@
         <source>Clean rooms</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>The cleaning is paused</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A cleaning is running</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The whole home</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>Names</name>

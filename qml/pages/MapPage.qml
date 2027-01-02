@@ -14,6 +14,7 @@ Page {
     readonly property bool ready: !!app.status.can_clean_rooms && app.pendingCommand === ""
     readonly property bool offered: !!app.map.grid && !!app.status.can_clean_rooms
     onOfferedChanged: if (!offered) chosen = []
+    readonly property bool cleaning: !!app.status.task
 
     Component.onCompleted: app.loadMap()
 
@@ -29,19 +30,20 @@ Page {
     }
 
     /**
-     * Describe the chosen rooms.
-     * @returns {string} names and area
+     * Describe rooms.
+     * @param {Array} rooms  ids
+     * @returns {string} names and area, "" if none is known
      */
-    function summary() {
+    function summary(rooms) {
         var names = [], area = 0
-        chosen.forEach(function(id) {
+        rooms.forEach(function(id) {
             (app.map.rooms || []).forEach(function(room) {
                 if (room.id !== id) return
                 names.push(Names.room(room))
                 area += room.area
             })
         })
-        return names.join(", ") + " · " + app.amount(Math.round(area), "m²")
+        return !names.length ? "" : names.join(", ") + " · " + app.amount(Math.round(area), "m²")
     }
 
     /** Start the cleaning, with time to cancel if the user wants it. */
@@ -80,7 +82,7 @@ Page {
         }
         map: app.map
         loading: app.mapLoading
-        chosen: page.chosen
+        chosen: app.status.task === "rooms" ? app.activeRooms : page.chosen
         onRoomTapped: page.toggle(room)
     }
 
@@ -91,6 +93,24 @@ Page {
         spacing: Theme.paddingMedium
 
         ErrorBanner { }
+        Label {
+            visible: page.cleaning
+            x: Theme.horizontalPageMargin
+            width: parent.width - 2 * x
+            wrapMode: Text.Wrap
+            color: Theme.highlightColor
+            text: app.status.continues ? qsTr("The cleaning is paused") : qsTr("A cleaning is running")
+        }
+        Label {
+            visible: page.cleaning && text.length > 0
+            x: Theme.horizontalPageMargin
+            width: parent.width - 2 * x
+            wrapMode: Text.Wrap
+            font.pixelSize: Theme.fontSizeSmall
+            color: Theme.secondaryHighlightColor
+            text: app.status.task === "rooms" ? page.summary(app.activeRooms)
+                  : app.status.task === "complete" ? qsTr("The whole home") : ""
+        }
         // both always have the same height: the map must not move while rooms are tapped
         Label {
             visible: page.offered
@@ -99,7 +119,7 @@ Page {
             truncationMode: TruncationMode.Fade
             font.pixelSize: Theme.fontSizeSmall
             color: Theme.highlightColor
-            text: page.chosen.length ? page.summary() : qsTr("Tap rooms to clean only these.")
+            text: page.chosen.length ? page.summary(page.chosen) : qsTr("Tap rooms to clean only these.")
         }
         ActionTile {
             visible: page.offered

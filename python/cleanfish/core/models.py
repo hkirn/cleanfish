@@ -54,6 +54,8 @@ class RobotStatus:
     Attributes:
         state: What the robot is doing, e.g. "sweeping".
         actions: Commands that are useful and safe now.
+        task: What is being cleaned: "complete", "rooms", "zones" or "spots", also during a
+            pause or while the mops are washed in between; None = no cleaning or unknown.
         continues: Whether Command.START continues something instead of beginning a cleaning.
         battery: Battery level in %.
         charging: E.g. "charging" or "not_charging".
@@ -84,6 +86,7 @@ class RobotStatus:
 
     state: str | None
     actions: frozenset[Command] = frozenset()
+    task: str | None = None
     continues: bool = False
     battery: int | None = None
     charging: str | None = None
@@ -167,6 +170,7 @@ class RobotMap:
             outside of the rooms. Empty if the rooms of this map cannot be cleaned.
         marks: Room id -> PNG of this room alone to highlight it, same size as ``image``;
             only together with ``grid``.
+        active: Ids of the rooms that are cleaned now; only valid if RobotStatus.task is "rooms".
     """
 
     width: int
@@ -178,6 +182,7 @@ class RobotMap:
     way: bytes = field(default=b"", repr=False)
     grid: str = field(default="", repr=False)
     marks: dict[int, bytes] = field(default_factory=dict, repr=False)
+    active: tuple[int, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         """Return all fields for QML; the pictures become data URLs."""
@@ -203,6 +208,6 @@ class RobotMap:
             "image": url(self.image), "way": url(self.way),
             "rooms": [{**room, "mark": url(self.marks.get(room["id"], b""))}
                       for room in self.rooms],
-            "grid": self.grid,
+            "grid": self.grid, "active": list(self.active),
             "robot": place(self.robot), "station": place(self.station),
         }

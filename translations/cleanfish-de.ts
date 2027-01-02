@@ -372,6 +372,18 @@
         <source>Clean rooms</source>
         <translation>Räume reinigen</translation>
     </message>
+    <message>
+        <source>The cleaning is paused</source>
+        <translation>Die Reinigung ist angehalten</translation>
+    </message>
+    <message>
+        <source>A cleaning is running</source>
+        <translation>Gerade läuft eine Reinigung</translation>
+    </message>
+    <message>
+        <source>The whole home</source>
+        <translation>Die ganze Wohnung</translation>
+    </message>
 </context>
 <context>
     <name>Names</name>

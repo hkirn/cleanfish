@@ -194,8 +194,8 @@ official app, old maps with the way, zoom.
 **Next** (order decided by the maintainer on 2026-12-30)
 1. 0.6.0: released on 2027-01-01. Still to check when it occurs: the note about the detergent on the
    phone. A new cleaning can take a while to reach the history of the cloud.
-2. 0.7.0: clean single rooms by tapping them on the map (one room confirmed on the real robot
-   with the library, the choice on the phone not yet), then zones.
+2. 0.7.0: released on 2027-01-02. Cleaning single rooms, the note about a running cleaning and the
+   hatched rooms that were not reached were confirmed on the phone. Next: cleaning zones.
 3. 0.8.0: small settings together: how often the dust box is emptied, drying time, do not disturb,
    volume, CleanGenius, automatic adding of detergent (property 4.37; this robot reports 1 = on).
 4. Then decide whether live data (MQTT) and notifications are worth it.

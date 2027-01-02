@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.7.0 – not released yet
+## 0.7.0 – 2027-01-02
 
 - Clean single rooms: tap them on the large map
 - The map page tells when a cleaning is running; the map highlights the rooms that are cleaned

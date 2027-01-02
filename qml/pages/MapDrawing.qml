@@ -10,6 +10,7 @@ Item {
     property real factor: 1             // screen pixels per map pixel
     property bool labels: true          // show the names of the rooms
     property var chosen: []             // ids of the rooms to highlight
+    property var missed: []             // see core.models.RobotMap.missed
     readonly property bool known: shown.width !== undefined
 
     visible: known
@@ -41,7 +42,8 @@ Item {
             font.bold: drawing.chosen.indexOf(modelData.id) >= 0
             style: Text.Outline
             styleColor: Theme.colorScheme === Theme.LightOnDark ? "#80000000" : "#80ffffff"
-            text: (font.bold ? "✓ " : "") + Names.room(modelData)
+            text: (font.bold ? "✓ " : drawing.missed.some(function(entry) {
+                return entry.room === modelData.id }) ? "✕ " : "") + Names.room(modelData)
         }
     }
 

@@ -1308,6 +1308,42 @@
         <extracomment>Format of date and time, see the Qt documentation of QDateTime::toString</extracomment>
         <translation>ddd, d. MMM, hh:mm</translation>
     </message>
+    <message>
+        <source>Not reached: %1</source>
+        <translation>Nicht erreicht: %1</translation>
+    </message>
+    <message>
+        <source>1 room not reached</source>
+        <translation>1 Raum nicht erreicht</translation>
+    </message>
+    <message>
+        <source>%1 rooms not reached</source>
+        <translation>%1 Räume nicht erreicht</translation>
+    </message>
+    <message>
+        <source>virtual wall</source>
+        <translation>virtuelle Wand</translation>
+    </message>
+    <message>
+        <source>door closed</source>
+        <translation>Tür geschlossen</translation>
+    </message>
+    <message>
+        <source>threshold</source>
+        <translation>Schwelle</translation>
+    </message>
+    <message>
+        <source>obstacle</source>
+        <translation>Hindernis</translation>
+    </message>
+    <message>
+        <source>carpet</source>
+        <translation>Teppich</translation>
+    </message>
+    <message>
+        <source>passage too low</source>
+        <translation>Durchgang zu niedrig</translation>
+    </message>
 </context>
 <context>
     <name>ResetDialog</name>

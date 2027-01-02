@@ -103,7 +103,7 @@ def convert_map(
         robot=place(data.robot.x, data.robot.y) if data.robot else None,
         station=place(data.station.x, data.station.y) if data.station else None,
         way=_draw_way(data, wall) if data.tracks else b"",
-        grid=grid, marks=marks, active=data.active)
+        grid=grid, marks=marks, active=data.active, missed=data.missed)
 
 
 def _draw_way(data: dreame_client.VacuumMap, color: tuple[int, int, int]) -> bytes:
@@ -447,7 +447,8 @@ class DreameProvider(RobotProvider):
         return [Cleaning(
             id=str(c.start), start=c.start, minutes=c.minutes, area=c.area, kind=c.kind,
             result=c.result, reason=c.reason, mop=c.mop,
-            cleangenius=c.method == "cleangenius", has_map=bool(c.file)) for c in found]
+            cleangenius=c.method == "cleangenius", has_map=bool(c.file),
+            missed=c.missed) for c in found]
 
     async def cleaning_map(
         self, robot: Robot, cleaning_id: str, wall: tuple[int, int, int]

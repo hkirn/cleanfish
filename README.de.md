@@ -100,6 +100,8 @@ sucht nicht selbst nach Updates. Du kannst das Paket auch selbst [bauen](#entwic
   Nochmaliges Antippen nimmt einen Raum zurück. Der Roboter verwendet die aktuellen Einstellungen.
   Das geht, solange er nichts zu tun hat und eine Karte mit Räumen gespeichert hat. Während der Reinigung bleiben diese Räume hervorgehoben. *Pause*,
   *Fortsetzen* und *Stopp* wirken wie bei einer kompletten Reinigung.
+- **Nicht erreichte Räume:** Kam der Roboter in einen Raum nicht hinein, nennt die App ihn mit dem
+  Grund, zum Beispiel einer geschlossenen Tür, auf der Hauptseite, der Karte und im Verlauf.
 - **Verlauf:** Wische auf der Hauptseite nach links, um bis zu 30 beendete Reinigungen zu sehen, die
   neueste zuerst. Tippe auf eine, um ihre Karte zu sehen. Die Liste kommt aus der Cloud, der
   Roboter wird nicht gefragt. Eine neue Reinigung erscheint womöglich erst einige Zeit nach ihrem

@@ -49,6 +49,13 @@ Page {
             text: Names.cleaningResult(cleaning.result)
                   + (cleaning.reason ? ": " + Names.interruptReason(cleaning.reason) : "")
         }
+        Label {
+            visible: text.length > 0
+            width: parent.width
+            wrapMode: Text.Wrap
+            font.pixelSize: Theme.fontSizeSmall
+            text: Names.missedRooms(cleaning.missed, view.map.rooms)
+        }
     }
 
     MapView {
@@ -59,6 +66,7 @@ Page {
             bottom: footer.top; bottomMargin: Theme.paddingMedium
         }
         map: page.mine ? app.cleaningMap : ({})
+        missed: map.missed || []
         loading: page.mine && app.cleaningMapLoading
     }
 

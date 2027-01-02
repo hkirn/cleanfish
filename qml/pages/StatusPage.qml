@@ -124,6 +124,12 @@ Page {
                     wrapMode: Text.Wrap
                     text: qsTr("Note: %1").arg(qsTr("Detergent is almost empty"))
                 }
+                Label {
+                    visible: app.missed.length > 0
+                    width: parent.width
+                    wrapMode: Text.Wrap
+                    text: Names.missedRooms(app.missed, app.map.rooms)
+                }
                 BatteryBar {
                     width: parent.width
                     soc: s.battery

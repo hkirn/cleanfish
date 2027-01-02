@@ -32,6 +32,8 @@ ApplicationWindow {
     property string mapState: ""        // state of the robot at that time
     property string mapTask: ""         // its task at that time
     property var activeRooms: []        // ids of the rooms that are cleaned now, empty = unknown or all
+    // rooms the last cleaning did not reach; the map may keep them when the next one begins
+    readonly property var missed: !status.task && map.missed || []
     property var sentRooms: []          // ids of the last command "rooms"
     property var history: []            // the last cleanings, see core.models.Cleaning
     property bool historyLoading: false

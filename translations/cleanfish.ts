@@ -1309,6 +1309,42 @@
         <extracomment>Format of date and time, see the Qt documentation of QDateTime::toString</extracomment>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Not reached: %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>1 room not reached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 rooms not reached</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>virtual wall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>door closed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>threshold</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>obstacle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>carpet</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>passage too low</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ResetDialog</name>

@@ -132,6 +132,8 @@ class Cleaning:
         mop: Whether mops were attached.
         cleangenius: Whether the robot chose the settings itself.
         has_map: Whether RobotProvider.cleaning_map can be tried.
+        missed: Rooms the robot did not reach: id -> reason, e.g. "blocked_by_door". Their
+            names are in the map of the cleaning.
     """
 
     id: str
@@ -144,10 +146,20 @@ class Cleaning:
     mop: bool | None = None
     cleangenius: bool = False
     has_map: bool = False
+    missed: dict[int, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
-        """Return all fields for QML."""
-        return asdict(self)
+        """Return all fields for QML; missed becomes a list of "room" and "reason"."""
+        return asdict(self) | {"missed": _missed_list(self.missed)}
+
+
+def _missed_list(missed: dict[int, str]) -> list[dict[str, Any]]:
+    """Prepare rooms that were not reached for QML.
+
+    Args:
+        missed: Room id -> reason.
+    """
+    return [{"room": room, "reason": reason} for room, reason in missed.items()]
 
 
 @dataclass(frozen=True)
@@ -171,6 +183,7 @@ class RobotMap:
         marks: Room id -> PNG of this room alone to highlight it, same size as ``image``;
             only together with ``grid``.
         active: Ids of the rooms that are cleaned now; only valid if RobotStatus.task is "rooms".
+        missed: Rooms the robot did not reach in the cleaning of this map: id -> reason.
     """
 
     width: int
@@ -183,6 +196,7 @@ class RobotMap:
     grid: str = field(default="", repr=False)
     marks: dict[int, bytes] = field(default_factory=dict, repr=False)
     active: tuple[int, ...] = ()
+    missed: dict[int, str] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         """Return all fields for QML; the pictures become data URLs."""
@@ -209,5 +223,6 @@ class RobotMap:
             "rooms": [{**room, "mark": url(self.marks.get(room["id"], b""))}
                       for room in self.rooms],
             "grid": self.grid, "active": list(self.active),
+            "missed": _missed_list(self.missed),
             "robot": place(self.robot), "station": place(self.station),
         }

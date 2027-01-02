@@ -691,6 +691,24 @@ DE = {
         "Für nasse Mopps muss der Roboter sie öfter waschen. Wähle auf der Seite Wartung 20 oder weniger.",
     "Tap rooms to clean only these.":
         "Tippe Räume an, um nur diese zu reinigen.",
+    "Not reached: %1":
+        "Nicht erreicht: %1",
+    "1 room not reached":
+        "1 Raum nicht erreicht",
+    "%1 rooms not reached":
+        "%1 Räume nicht erreicht",
+    "virtual wall":
+        "virtuelle Wand",
+    "door closed":
+        "Tür geschlossen",
+    "threshold":
+        "Schwelle",
+    "obstacle":
+        "Hindernis",
+    "carpet":
+        "Teppich",
+    "passage too low":
+        "Durchgang zu niedrig",
     "A cleaning is running":
         "Gerade läuft eine Reinigung",
     "The cleaning is paused":

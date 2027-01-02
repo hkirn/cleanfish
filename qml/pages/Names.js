@@ -355,6 +355,47 @@ function interruptReason(name) {
 }
 
 /**
+ * Tell which rooms the robot did not reach.
+ * @param {Array} missed  see core.models.Cleaning.missed
+ * @param {Array} rooms  rooms of the map, may be missing
+ * @returns {string} names with reasons, only the number if a name is not known, "" without rooms
+ */
+function missedRooms(missed, rooms) {
+    if (!missed || !missed.length) return ""
+    var texts = []
+    missed.forEach(function(entry) {
+        (rooms || []).forEach(function(other) {
+            if (other.id === entry.room) texts.push(room(other) + " (" + missReason(entry.reason) + ")")
+        })
+    })
+    if (texts.length === missed.length) return qsTr("Not reached: %1").arg(texts.join(", "))
+    return missed.length === 1 ? qsTr("1 room not reached")
+                               : qsTr("%1 rooms not reached").arg(missed.length)
+}
+
+/**
+ * Tell why a room was not reached.
+ * @param {string} name  name used by the library
+ * @returns {string} translated text
+ */
+function missReason(name) {
+    switch (name) {
+    case "blocked_by_virtual_wall": return qsTr("virtual wall")
+    case "blocked_by_door": return qsTr("door closed")
+    case "blocked_by_threshold":
+    case "failed_to_cross_threshold": return qsTr("threshold")
+    case "blocked_by_obstacle":
+    case "blocked_by_hidden_obstacle":
+    case "blocked_by_dynamic_obstacle": return qsTr("obstacle")
+    case "blocked_by_carpet":
+    case "blocked_by_detected_carpet": return qsTr("carpet")
+    case "passage_too_low":
+    case "step_too_low": return qsTr("passage too low")
+    }
+    return text(name)
+}
+
+/**
  * Format the start of a cleaning.
  * @param {number} seconds  Unix time in s
  * @returns {string} weekday, date and time in the language of the phone

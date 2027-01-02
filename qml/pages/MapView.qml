@@ -7,6 +7,7 @@ SilicaFlickable {
 
     property alias map: drawing.map         // see core.models.RobotMap
     property alias chosen: drawing.chosen   // ids of highlighted rooms
+    property alias missed: drawing.missed   // rooms that were not reached
     property bool loading: false            // shows an indicator while there is no map
     readonly property bool known: drawing.known
     readonly property bool pinching: pinchArea.pinch.active

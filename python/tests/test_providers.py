@@ -322,9 +322,10 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((result.grid, result.to_dict()["rooms"][0]["mark"]), ("", ""))
         with self.assertRaises(errors.NotAllowedError):
             await provider.clean_rooms(robot, [1])
-        data = replace(data, saved=True, active=(1,))
+        data = replace(data, saved=True, active=(1,), missed={1: "blocked_by_door"})
         result = await provider.map(robot, (1, 2, 3))
         self.assertEqual(result.to_dict()["active"], [1])
+        self.assertEqual(result.to_dict()["missed"], [{"room": 1, "reason": "blocked_by_door"}])
         inside = chr(256 + 1)       # the upper row comes first
         self.assertEqual(result.grid, inside * 2 + ".." + inside * 2 + "..")
         self.assertTrue(result.to_dict()["rooms"][0]["mark"].startswith("data:image/png"))
@@ -347,7 +348,8 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
         [robot] = await provider.robots()
         entry = dreame_client.Cleaning(1000, 52, 46, "cleaning", "interrupted", "robot_lifted",
                                        "cleangenius", None, True, "secret,key", {})
-        old = replace(entry, start=900, file=None, method="default_mode")
+        entry = replace(entry, missed={2: "blocked_by_door"})
+        old = replace(entry, missed={}, start=900, file=None, method="default_mode")
         asked = []
 
         async def history(_device):
@@ -369,6 +371,8 @@ class MapTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((first.id, first.start, first.reason, first.cleangenius, first.has_map),
                          ("1000", 1000, "robot_lifted", True, True))
         self.assertEqual((second.cleangenius, second.has_map), (False, False))
+        self.assertEqual([c.to_dict()["missed"] for c in (first, second)],
+                         [[{"room": 2, "reason": "blocked_by_door"}], []])
         self.assertEqual((await provider.cleaning_map(robot, "1000", (1, 2, 3))).width, 1)
         self.assertEqual(asked, [entry])
         provider._cloud.error = dreame_client.ServerError("x")

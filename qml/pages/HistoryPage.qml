@@ -87,6 +87,15 @@ Page {
                     text: Names.cleaningResult(modelData.result)
                           + (modelData.reason ? ": " + Names.interruptReason(modelData.reason) : "")
                 }
+                Label {
+                    // names would need the map of that time, they are on the next page
+                    visible: text.length > 0
+                    width: parent.width
+                    truncationMode: TruncationMode.Fade
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: item.highlighted ? Theme.secondaryHighlightColor : Theme.primaryColor
+                    text: Names.missedRooms(modelData.missed)
+                }
             }
             Icon {
                 id: arrow

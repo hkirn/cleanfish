@@ -83,6 +83,7 @@ Page {
         map: app.map
         loading: app.mapLoading
         chosen: app.status.task === "rooms" ? app.activeRooms : page.chosen
+        missed: app.missed
         onRoomTapped: page.toggle(room)
     }
 
@@ -110,6 +111,14 @@ Page {
             color: Theme.secondaryHighlightColor
             text: app.status.task === "rooms" ? page.summary(app.activeRooms)
                   : app.status.task === "complete" ? qsTr("The whole home") : ""
+        }
+        Label {
+            visible: app.missed.length > 0
+            x: Theme.horizontalPageMargin
+            width: parent.width - 2 * x
+            wrapMode: Text.Wrap
+            font.pixelSize: Theme.fontSizeSmall
+            text: Names.missedRooms(app.missed, app.map.rooms)
         }
         // both always have the same height: the map must not move while rooms are tapped
         Label {

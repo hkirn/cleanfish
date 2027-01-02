@@ -97,6 +97,8 @@ for updates itself. You can also [build](#development) the package yourself.
 - **Clean single rooms:** Open the large map, tap the rooms and choose *Clean*. Another tap takes a
   room back. The robot uses the current settings. This is possible while it has nothing to do and
   has saved a map with rooms. During the cleaning these rooms stay highlighted. *Pause*, *Continue* and *Stop* work as in a complete cleaning.
+- **Rooms not reached:** If the robot could not get into a room, the app names it with the reason,
+  e.g. a closed door, on the main page, on the map and in the history.
 - **History:** Swipe left on the main page to see up to 30 finished cleanings, the newest first. Tap
   one to see its map. The list comes from the cloud, the robot is not asked. A new cleaning can
   appear some time after its end, in the Dreamehome app too. Older maps may no

@@ -47,7 +47,7 @@ _HISTORY = (
     (20, {"minutes": 52, "area": 46, "kind": "cleaning", "result": "completed", "mop": True,
           "has_map": True}),
     (45, {"minutes": 14, "area": 12, "kind": "segment_cleaning", "result": "manually_ended",
-          "mop": True, "has_map": True}),
+          "mop": True, "has_map": True, "missed": {2: "blocked_by_door"}}),
     (70, {"minutes": 9, "area": 7, "kind": "cleaning", "result": "interrupted",
           "reason": "robot_lifted", "mop": False, "has_map": True}),
     (96, {"minutes": 49, "area": 45, "kind": "cleaning", "result": "completed", "mop": True,
@@ -55,13 +55,15 @@ _HISTORY = (
 )
 
 
-def _demo_map(docked: bool, cleaned: float, rooms_now: tuple[int, ...] = ()) -> MapData:
+def _demo_map(docked: bool, cleaned: float, rooms_now: tuple[int, ...] = (),
+              missed: dict[int, str] | None = None) -> MapData:
     """Draw an invented home of 8 x 6 m: kitchen, hall and two rooms.
 
     Args:
         docked: The robot is in its station, else at the end of its way.
         cleaned: Duration of the cleaning in s, decides how far it has come.
         rooms_now: Ids of the rooms that are cleaned.
+        missed: Rooms that were not reached.
     """
     width, height, grid = 160, 120, 50
     rooms = [(1, 0, 0, 80, 70), (2, 80, 0, 160, 50), (3, 80, 50, 160, 70), (4, 0, 70, 160, 120)]
@@ -86,7 +88,7 @@ def _demo_map(docked: bool, cleaned: float, rooms_now: tuple[int, ...] = ()) -> 
                MapRoom(4, "Demo", "room", 4, 4000, 4750, 20.0)),
         robot=station if docked else MapPosition(*way[-1]), station=station,
         tracks=(MapTrack("sweeping", tuple(way)),) if len(way) > 1 else (), saved=True,
-        active=rooms_now)
+        active=rooms_now, missed=missed or {})
 
 
 class _DemoRobot:
@@ -320,7 +322,9 @@ class DemoProvider(RobotProvider):
         """
         r = self._robots[robot.id]
         r.advance(self._now())
-        return convert_map(_demo_map(r.docked, r.cleaned, r.rooms), wall, True)
+        # whoever chooses the bathroom finds its door closed
+        missed = {2: "blocked_by_door"} if 2 in r.rooms else {}
+        return convert_map(_demo_map(r.docked, r.cleaned, r.rooms, missed), wall, True)
 
     async def history(self, robot: Robot) -> list[Cleaning]:
         """See the base class; new cleanings are not added.
@@ -343,7 +347,7 @@ class DemoProvider(RobotProvider):
         cleaning = next((c for c in self._history if c.id == cleaning_id and c.has_map), None)
         if cleaning is None:
             raise NoMapError
-        return convert_map(_demo_map(True, cleaning.minutes * 60), wall)
+        return convert_map(_demo_map(True, cleaning.minutes * 60, missed=cleaning.missed), wall)
 
     async def run(self, robot: Robot, command: Command) -> None:
         """See the base class.
